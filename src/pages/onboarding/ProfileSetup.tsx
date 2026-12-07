@@ -65,9 +65,12 @@ export default function ProfileSetup() {
       {/* Header */}
       <div className="px-5 pt-6 pb-4">
         <div className="flex items-center justify-between mb-6">
-          <button onClick={() => step > 0 ? setStep(step - 1) : navigate(-1)}
+          {/* No back on the first step: the dashboard sends unnamed users here, so going back would loop. */}
+          <button onClick={() => step > 0 && setStep(step - 1)}
             aria-label={t("ps.back")}
-            className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center">
+            aria-hidden={step === 0}
+            tabIndex={step === 0 ? -1 : 0}
+            className={`w-10 h-10 rounded-xl bg-muted flex items-center justify-center ${step === 0 ? "invisible" : ""}`}>
             <ArrowLeft className="h-5 w-5 text-foreground" />
           </button>
           {/* Progress */}

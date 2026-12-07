@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useProfile, useIncomeLogs, useSavingsGoals, useLoans, useTransactions, useNotifications } from "@/hooks/use-cloud-data";
 import MobileLayout from "@/components/MobileLayout";
 import { Plus, PiggyBank, CreditCard, ArrowUpRight, ArrowDownLeft, TrendingUp, Bell, Coins, Shield, Gift, LayoutGrid, Moon, Sun, Minus, LogOut, ChevronRight, Wallet, Zap, Mic, Landmark, Award, GraduationCap } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSafeToSpend } from "@/hooks/use-safe-to-spend";
 import { FEATURES } from "@/lib/features";
 import { LESSONS, readDone } from "@/lib/skills";
@@ -24,6 +24,11 @@ export default function Dashboard() {
   const { signOut } = useAuth();
 
   const { data: profile } = useProfile();
+  // New users who signed up by email skip profile setup (they go through email verification
+  // first). Send anyone without a name there once, so the app knows who they are.
+  useEffect(() => {
+    if (profile && !profile.name?.trim()) navigate("/onboarding/profile", { replace: true });
+  }, [profile, navigate]);
   const { data: incomes = [] } = useIncomeLogs();
   const { data: savings = [] } = useSavingsGoals();
   const { data: loans = [] } = useLoans();
