@@ -128,7 +128,7 @@ export default function Expenses() {
 
       {showAdd && (
         <div className="fixed inset-0 bg-foreground/50 z-50 flex items-end">
-          <div className="bg-card w-full max-w-md mx-auto rounded-t-3xl p-6 animate-slide-up">
+          <div className="bg-card w-full max-w-md mx-auto rounded-t-3xl p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] max-h-[90dvh] overflow-y-auto overscroll-contain animate-slide-up">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-lg font-bold text-foreground">{t('expense.addExpense')}</h2>
               <button onClick={() => setShowAdd(false)}><X className="h-5 w-5 text-muted-foreground" /></button>

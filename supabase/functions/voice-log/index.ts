@@ -76,25 +76,42 @@ Deno.serve(async (req) => {
       return json({ error: "EMPTY" }, 400);
     }
 
-    const models = [Deno.env.get("VOICE_MODEL") ?? "gemini-3.8-flash", Deno.env.get("VOICE_FALLBACK_MODEL") ?? "gemini-3.5-flash-lite"];
+    // Gemini can be very slow at times. Each call gets a time limit, we move to the lighter
+    // model quickly, and the whole thing stops well before the platform's wall-clock limit.
+    const primary = Deno.env.get("VOICE_MODEL") ?? "gemini-3.8-flash";
+    const fallback = Deno.env.get("VOICE_FALLBACK_MODEL") ?? "gemini-3.5-flash-lite";
+    const deadline = Date.now() + 40_000;
+    let useThinkingConfig = true;
     let res: Response | null = null;
-    for (const [i, model] of [models[0], models[0], models[1]].entries()) {
-      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts }],
-          generationConfig: { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0 },
-        }),
-      });
-      if (res.ok || ![429, 500, 503].includes(res.status) || i === 2) break;
-      await res.body?.cancel();
-      await new Promise((r) => setTimeout(r, 700));
+    let lastStatus = 0;
+    for (const model of [primary, fallback, fallback]) {
+      const remaining = deadline - Date.now();
+      if (remaining < 3_000) break;
+      const generationConfig: Record<string, unknown> = { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0 };
+      if (useThinkingConfig) generationConfig.thinkingConfig = { thinkingLevel: "low" };
+      try {
+        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig }),
+          signal: AbortSignal.timeout(Math.min(15_000, remaining)),
+        });
+      } catch (e) {
+        console.error("voice-log AI timeout/network:", model, String(e));
+        res = null; lastStatus = 504;
+        continue;
+      }
+      if (res.ok) break;
+      lastStatus = res.status;
+      const errText = await res.text();
+      console.error("voice-log AI error:", model, res.status, errText.slice(0, 300));
+      // Older models reject thinkingConfig: try again without it.
+      if (res.status === 400 && useThinkingConfig && /thinking/i.test(errText)) { useThinkingConfig = false; res = null; continue; }
+      if (![429, 500, 503, 504].includes(res.status)) break;
+      res = null;
     }
     if (!res || !res.ok) {
-      const status = res?.status ?? 0;
-      console.error("voice-log AI error:", status, res ? await res.text() : "");
-      return json({ error: status === 429 || status === 503 ? "BUSY" : "AI_ERROR" }, 502);
+      return json({ error: [429, 503, 504].includes(lastStatus) ? "BUSY" : "AI_ERROR" }, 502);
     }
 
     const out = await res.json();

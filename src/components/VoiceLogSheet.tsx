@@ -128,7 +128,7 @@ export default function VoiceLogSheet({ open, onClose }: { open: boolean; onClos
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/40 backdrop-blur-sm" onClick={() => stage !== "thinking" && onClose()}>
       <motion.div
         initial={{ y: 300 }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 160, damping: 22 }}
-        className="w-full max-w-md bg-card rounded-t-3xl p-5 pb-8 shadow-elevated"
+        className="w-full max-w-md bg-card rounded-t-3xl p-5 pb-[calc(2rem+env(safe-area-inset-bottom))] max-h-[90dvh] overflow-y-auto overscroll-contain shadow-elevated"
         onClick={(e) => e.stopPropagation()}
         role="dialog" aria-modal="true" aria-label={t("voice.title")}
       >
