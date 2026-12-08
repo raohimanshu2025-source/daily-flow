@@ -332,7 +332,7 @@ export default function Loans() {
       )}
 
       {lending && showApply && (
-        <div className="fixed inset-0 bg-foreground/50 z-50 flex items-end">
+        <div className="fixed inset-0 bg-foreground/50 z-[60] flex items-end">
           <div className="bg-card w-full max-w-md mx-auto rounded-t-3xl p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] max-h-[90dvh] overflow-y-auto overscroll-contain animate-slide-up">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-lg font-bold text-foreground">Apply for Loan</h2>
@@ -463,7 +463,7 @@ function RepayModal({ loanId, loan, onClose }: { loanId: string; loan: any; onCl
   };
 
   return (
-    <div className="fixed inset-0 bg-foreground/50 z-50 flex items-end">
+    <div className="fixed inset-0 bg-foreground/50 z-[60] flex items-end">
       <div className="bg-card w-full max-w-md mx-auto rounded-t-3xl p-6 animate-slide-up max-h-[92vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-foreground">Repay Loan</h2>
