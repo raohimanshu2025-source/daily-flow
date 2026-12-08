@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useCloseOnBack } from "@/lib/back-stack";
 import { useSavingsGoals, useAddSavingsGoal, useAddToSavings } from "@/hooks/use-cloud-data";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/hooks/use-language";
@@ -7,12 +8,15 @@ import { Plus, X, PiggyBank, Target, Heart, BookOpen, Sparkles } from "lucide-re
 import { toast } from "sonner";
 
 const categoryIcons: Record<string, any> = { emergency: Heart, festival: Sparkles, school: BookOpen, medical: Heart, other: Target };
-const categoryLabels: Record<string, string> = { emergency: "Emergency Fund", festival: "Festival Fund", school: "School Fees", medical: "Medical Fund", other: "Other" };
+const CATEGORIES = ["emergency", "festival", "school", "medical", "other"];
+const categoryLabel = (c: string) => t(`sgoal.${c}`);
 
 export default function Savings() {
   useLanguage();
   const [showCreate, setShowCreate] = useState(false);
   const [showDeposit, setShowDeposit] = useState<string | null>(null);
+  useCloseOnBack(showCreate, () => setShowCreate(false));
+  useCloseOnBack(!!showDeposit, () => setShowDeposit(null));
   const [depositGoalName, setDepositGoalName] = useState("");
   const [goalName, setGoalName] = useState("");
   const [targetAmount, setTargetAmount] = useState("");
@@ -32,7 +36,7 @@ export default function Savings() {
       setShowCreate(false);
       setGoalName("");
       setTargetAmount("");
-      toast.success("Goal created!");
+      toast.success(t("toast.goalCreated"));
     } catch (err: any) { toast.error(err.message); }
   };
 
@@ -42,7 +46,7 @@ export default function Savings() {
       await addToSavings.mutateAsync({ goalId: showDeposit, amount: parseInt(depositAmount), goalName: depositGoalName });
       setShowDeposit(null);
       setDepositAmount("");
-      toast.success("Saved!");
+      toast.success(t("toast.saved"));
     } catch (err: any) { toast.error(err.message); }
   };
 
@@ -108,19 +112,19 @@ export default function Savings() {
             </div>
             <div className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-foreground mb-1 block">Category</label>
+                <label className="text-sm font-medium text-foreground mb-1 block">{t("form.category")}</label>
                 <div className="flex flex-wrap gap-2">
-                  {Object.keys(categoryLabels).map((c) => (
-                    <button key={c} onClick={() => { setCategory(c); setGoalName(categoryLabels[c]); }}
+                  {CATEGORIES.map((c) => (
+                    <button key={c} onClick={() => { setCategory(c); setGoalName(categoryLabel(c)); }}
                       className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${category === c ? "gradient-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
-                      {categoryLabels[c]}
+                      {categoryLabel(c)}
                     </button>
                   ))}
                 </div>
               </div>
-              <input value={goalName} onChange={(e) => setGoalName(e.target.value)} placeholder="Goal name"
+              <input value={goalName} onChange={(e) => setGoalName(e.target.value)} placeholder={t("sgoal.namePh")}
                 className="w-full px-4 py-3.5 rounded-xl bg-muted text-foreground font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary" />
-              <input type="number" value={targetAmount} onChange={(e) => setTargetAmount(e.target.value)} placeholder="Target amount (₹)"
+              <input type="number" value={targetAmount} onChange={(e) => setTargetAmount(e.target.value)} placeholder={t("sgoal.targetPh")}
                 className="w-full px-4 py-3.5 rounded-xl bg-muted text-foreground font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary" />
               <div>
                 <label className="text-sm font-medium text-foreground mb-1 block">{t('savings.autoSave')} (₹)</label>
@@ -133,7 +137,7 @@ export default function Savings() {
               </div>
               <button onClick={handleCreate} disabled={!goalName || !targetAmount || addGoal.isPending}
                 className="w-full py-4 rounded-xl gradient-primary text-primary-foreground font-bold text-lg disabled:opacity-40 active:scale-[0.98] transition-all">
-                {addGoal.isPending ? 'Creating...' : t('savings.createGoal')}
+                {addGoal.isPending ? t('form.creating') : t('savings.createGoal')}
               </button>
             </div>
           </div>
@@ -153,11 +157,11 @@ export default function Savings() {
                   className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${depositAmount === v ? "gradient-accent text-accent-foreground" : "bg-muted text-muted-foreground"}`}>₹{v}</button>
               ))}
             </div>
-            <input type="number" value={depositAmount} onChange={(e) => setDepositAmount(e.target.value)} placeholder="Or enter custom amount"
+            <input type="number" value={depositAmount} onChange={(e) => setDepositAmount(e.target.value)} placeholder={t("sgoal.customPh")}
               className="w-full px-4 py-3.5 rounded-xl bg-muted text-foreground font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary mb-4" />
             <button onClick={handleDeposit} disabled={!depositAmount || addToSavings.isPending}
               className="w-full py-4 rounded-xl gradient-accent text-accent-foreground font-bold text-lg disabled:opacity-40 active:scale-[0.98] transition-all">
-              {addToSavings.isPending ? 'Saving...' : t('common.save')}
+              {addToSavings.isPending ? t('form.saving') : t('common.save')}
             </button>
           </div>
         </div>

@@ -32,7 +32,7 @@ export default function Notifications() {
           </div>
           {notifications.some(n => !n.read) && (
             <button onClick={() => markRead.mutate()} className="flex items-center gap-1 text-sm text-primary font-medium">
-              <CheckCheck className="h-4 w-4" /> Mark all read
+              <CheckCheck className="h-4 w-4" /> {t("notif.markAll")}
             </button>
           )}
         </div>
@@ -57,7 +57,7 @@ export default function Notifications() {
                 <button
                   onClick={(e) => { e.stopPropagation(); del.mutate(n.id); }}
                   className="shrink-0 w-6 h-6 rounded-full hover:bg-muted flex items-center justify-center"
-                  aria-label="Delete notification"
+                  aria-label={t("notif.delete")}
                 >
                   <X className="h-3.5 w-3.5 text-muted-foreground" />
                 </button>

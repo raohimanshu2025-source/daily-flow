@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useCloseOnBack } from "@/lib/back-stack";
 import { useExpenses, useAddExpense } from "@/hooks/use-cloud-data";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/hooks/use-language";
@@ -22,6 +23,7 @@ const categories = Object.keys(categoryConfig);
 export default function Expenses() {
   useLanguage();
   const [showAdd, setShowAdd] = useState(false);
+  useCloseOnBack(showAdd, () => setShowAdd(false));
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("food");
   const [note, setNote] = useState("");
@@ -45,7 +47,7 @@ export default function Expenses() {
       setShowAdd(false);
       setAmount("");
       setNote("");
-      toast.success("Expense added!");
+      toast.success(t("toast.expenseAdded"));
     } catch (err: any) { toast.error(err.message); }
   };
 
@@ -136,7 +138,7 @@ export default function Expenses() {
             <div className="space-y-4">
               <div>
                 <label className="text-sm font-medium text-foreground mb-1 block">{t('income.amount')}</label>
-                <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Enter amount" autoFocus
+                <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={t("form.enterAmount")} autoFocus
                   className="w-full px-4 py-3.5 rounded-xl bg-muted text-foreground text-lg font-semibold placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary" />
               </div>
               <div>
@@ -151,13 +153,13 @@ export default function Expenses() {
                 </div>
               </div>
               <div>
-                <label className="text-sm font-medium text-foreground mb-1 block">Note</label>
-                <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="What was this for?"
+                <label className="text-sm font-medium text-foreground mb-1 block">{t("form.note")}</label>
+                <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("form.notePh")}
                   className="w-full px-4 py-3.5 rounded-xl bg-muted text-foreground font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary" />
               </div>
               <button onClick={handleAdd} disabled={!amount || addExpense.isPending}
                 className="w-full py-4 rounded-xl gradient-warm text-primary-foreground font-bold text-lg disabled:opacity-40 active:scale-[0.98] transition-all mt-2">
-                {addExpense.isPending ? 'Adding...' : t('expense.addExpense')}
+                {addExpense.isPending ? t('form.adding') : t('expense.addExpense')}
               </button>
             </div>
           </div>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useCloseOnBack } from "@/lib/back-stack";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { Mic, Square, Loader2, Keyboard, Check, RotateCcw, X } from "lucide-react";
@@ -35,6 +36,7 @@ const blobToBase64 = (blob: Blob) =>
 
 /** Bottom sheet: speak (or type) one money entry, review the draft, tap Save. */
 export default function VoiceLogSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  useCloseOnBack(open, onClose);
   const [stage, setStage] = useState<"idle" | "recording" | "thinking" | "review">("idle");
   const [typing, setTyping] = useState(false);
   const [text, setText] = useState("");

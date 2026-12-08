@@ -63,7 +63,7 @@ export default function Analytics() {
           {[
             { icon: TrendingUp, label: t('analytics.avgDaily'), value: `₹${avgDailyIncome.toLocaleString("en-IN")}`, bg: "gradient-success", emoji: "💰" },
             { icon: PiggyBank, label: t('analytics.savingsRate'), value: `${savingsRate}%`, bg: "gradient-primary", emoji: "📈" },
-            { icon: ArrowUpRight, label: "Total Expenses", value: `₹${totalExpenses.toLocaleString("en-IN")}`, bg: "gradient-warm", emoji: "💸" },
+            { icon: ArrowUpRight, label: t("an.totalExpenses"), value: `₹${totalExpenses.toLocaleString("en-IN")}`, bg: "gradient-warm", emoji: "💸" },
             { icon: CreditCard, label: t('analytics.outstandingLoans'), value: `₹${activeLoansAmount.toLocaleString("en-IN")}`, bg: "gradient-cool", emoji: "🏦" },
           ].map((stat, i) => (
             <motion.div key={stat.label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.05 }}
@@ -80,7 +80,7 @@ export default function Analytics() {
 
         {/* Income vs Expense Chart */}
         <motion.div variants={fadeUp} className="bg-card rounded-2xl p-4 shadow-card border border-border/50 mb-5">
-          <h3 className="font-black text-foreground mb-4">Weekly Income vs Expenses 📉</h3>
+          <h3 className="font-black text-foreground mb-4">{t("an.weekly")} 📉</h3>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={last7Days} barGap={2}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(250, 20%, 92%)" />
@@ -88,8 +88,8 @@ export default function Analytics() {
               <YAxis tick={{ fontSize: 10 }} />
               <Tooltip />
               <Legend wrapperStyle={{ fontSize: 10 }} />
-              <Bar dataKey="income" name="Income" fill="hsl(152, 69%, 45%)" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="expense" name="Expense" fill="hsl(340, 82%, 52%)" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="income" name={t("an.income")} fill="hsl(152, 69%, 45%)" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="expense" name={t("an.expense")} fill="hsl(340, 82%, 52%)" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </motion.div>
@@ -97,7 +97,7 @@ export default function Analytics() {
         {/* Income Trend */}
         {monthlyData.length > 0 && (
           <motion.div variants={fadeUp} className="bg-card rounded-2xl p-4 shadow-card border border-border/50 mb-5">
-            <h3 className="font-black text-foreground mb-4">Income Trend 📈</h3>
+            <h3 className="font-black text-foreground mb-4">{t("an.trend")} 📈</h3>
             <ResponsiveContainer width="100%" height={180}>
               <AreaChart data={monthlyData}>
                 <defs>
@@ -119,7 +119,7 @@ export default function Analytics() {
         {/* Expense Breakdown */}
         {pieData.length > 0 && (
           <motion.div variants={fadeUp} className="bg-card rounded-2xl p-4 shadow-card border border-border/50 mb-5">
-            <h3 className="font-black text-foreground mb-4">Expense Breakdown 🍩</h3>
+            <h3 className="font-black text-foreground mb-4">{t("an.breakdown")} 🍩</h3>
             <ResponsiveContainer width="100%" height={220}>
               <PieChart>
                 <Pie data={pieData} cx="50%" cy="50%" innerRadius={50} outerRadius={80} paddingAngle={3} dataKey="value">
@@ -159,7 +159,7 @@ export default function Analytics() {
                 </div>
               );
             })}
-            {savings.length === 0 && <p className="text-sm text-muted-foreground text-center py-4">No savings goals yet</p>}
+            {savings.length === 0 && <p className="text-sm text-muted-foreground text-center py-4">{t("an.noGoals")}</p>}
           </div>
         </motion.div>
 
@@ -184,7 +184,7 @@ export default function Analytics() {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground text-center py-4">No loans yet</p>
+            <p className="text-sm text-muted-foreground text-center py-4">{t("an.noLoans")}</p>
           )}
         </motion.div>
       </motion.div>

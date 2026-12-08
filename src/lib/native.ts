@@ -4,6 +4,7 @@ import { SplashScreen } from '@capacitor/splash-screen';
 import { App } from '@capacitor/app';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { Preferences } from '@capacitor/preferences';
+import { closeTopPopup } from './back-stack';
 
 export const isNative = () => Capacitor.isNativePlatform();
 export const platform = () => Capacitor.getPlatform(); // 'ios' | 'android' | 'web'
@@ -19,10 +20,13 @@ export async function initNative() {
     await SplashScreen.hide({ fadeOutDuration: 300 });
   } catch {}
 
-  // Android hardware back button: exit on root, else go back.
+  // Android hardware back button: close an open popup first; on Home (or the
+  // welcome page) leave the app; otherwise go back one screen.
   try {
     App.addListener('backButton', ({ canGoBack }) => {
-      if (!canGoBack) App.exitApp();
+      if (closeTopPopup()) return;
+      const p = window.location.pathname;
+      if (!canGoBack || p === '/dashboard' || p === '/') App.exitApp();
       else window.history.back();
     });
   } catch {}

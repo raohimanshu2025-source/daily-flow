@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useCloseOnBack } from "@/lib/back-stack";
 import { FEATURES } from "@/lib/features";
 import { useNavigate } from "react-router-dom";
 import { GraduationCap } from "lucide-react";
@@ -158,6 +159,8 @@ export default function Loans() {
   const [selectedDuration, setSelectedDuration] = useState(14);
   const [agreedTerms, setAgreedTerms] = useState(false);
   const [repayLoanId, setRepayLoanId] = useState<string | null>(null);
+  useCloseOnBack(showApply, () => setShowApply(false));
+  useCloseOnBack(!!repayLoanId, () => setRepayLoanId(null));
 
   const { data: loans = [] } = useLoans();
   const { data: profile } = useProfile();

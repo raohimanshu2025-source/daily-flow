@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useCloseOnBack } from "@/lib/back-stack";
 import { useIncomeLogs, useAddIncome } from "@/hooks/use-cloud-data";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/hooks/use-language";
@@ -6,9 +7,15 @@ import MobileLayout from "@/components/MobileLayout";
 import { Plus, X, TrendingUp, Wallet, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 
+// Stored in English (data); shown in the chosen language.
+const SOURCE_KEYS: Record<string, string> = { Construction: "construction", Delivery: "delivery", "Auto Driving": "auto", "Shop Work": "shop", Painting: "painting", Other: "other" };
+const SOURCES = Object.keys(SOURCE_KEYS);
+const sourceLabel = (s: string) => (SOURCE_KEYS[s] ? t(`src.${SOURCE_KEYS[s]}`) : s);
+
 export default function Income() {
   useLanguage();
   const [showAdd, setShowAdd] = useState(false);
+  useCloseOnBack(showAdd, () => setShowAdd(false));
   const [amount, setAmount] = useState("");
   const [source, setSource] = useState("");
   const [paymentType, setPaymentType] = useState<"cash" | "upi">("cash");
@@ -21,7 +28,7 @@ export default function Income() {
   const weekIncome = incomes.filter(i => new Date(i.date) > new Date(Date.now() - 7 * 86400000)).reduce((s, i) => s + i.amount, 0);
   const monthIncome = incomes.filter(i => new Date(i.date) > new Date(Date.now() - 30 * 86400000)).reduce((s, i) => s + i.amount, 0);
 
-  const sources = ["Construction", "Delivery", "Auto Driving", "Shop Work", "Painting", "Other"];
+  const sources = SOURCES;
 
   const handleAdd = async () => {
     if (!amount || !source) return;
@@ -30,7 +37,7 @@ export default function Income() {
       setShowAdd(false);
       setAmount("");
       setSource("");
-      toast.success("Income added!");
+      toast.success(t("toast.incomeAdded"));
     } catch (err: any) {
       toast.error(err.message);
     }
@@ -67,7 +74,7 @@ export default function Income() {
                 <TrendingUp className="h-5 w-5 text-success" />
               </div>
               <div className="flex-1">
-                <p className="text-sm font-medium text-foreground">{inc.source}</p>
+                <p className="text-sm font-medium text-foreground">{sourceLabel(inc.source)}</p>
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   {inc.payment_type === "cash" ? <Wallet className="h-3 w-3" /> : <Smartphone className="h-3 w-3" />}
                   {(inc.payment_type || 'cash').toUpperCase()} · {new Date(inc.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
@@ -90,7 +97,7 @@ export default function Income() {
             <div className="space-y-4">
               <div>
                 <label className="text-sm font-medium text-foreground mb-1 block">{t('income.amount')}</label>
-                <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Enter amount" autoFocus
+                <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={t("form.enterAmount")} autoFocus
                   className="w-full px-4 py-3.5 rounded-xl bg-muted text-foreground text-lg font-semibold placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary" />
               </div>
               <div>
@@ -99,7 +106,7 @@ export default function Income() {
                   {sources.map((s) => (
                     <button key={s} onClick={() => setSource(s)}
                       className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${source === s ? "gradient-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
-                      {s}
+                      {sourceLabel(s)}
                     </button>
                   ))}
                 </div>
@@ -118,7 +125,7 @@ export default function Income() {
               </div>
               <button onClick={handleAdd} disabled={!amount || !source || addIncome.isPending}
                 className="w-full py-4 rounded-xl gradient-primary text-primary-foreground font-bold text-lg disabled:opacity-40 active:scale-[0.98] transition-all mt-2">
-                {addIncome.isPending ? 'Adding...' : t('dash.addIncome')}
+                {addIncome.isPending ? t('form.adding') : t('dash.addIncome')}
               </button>
             </div>
           </div>
