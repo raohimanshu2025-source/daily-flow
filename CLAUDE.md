@@ -48,6 +48,7 @@ Users have low digital literacy: big tap targets, little text, Hindi + English t
 
 ## Backend (since 2026-10-03)
 - Own Supabase project `pgwhilwdivniwzrwimae` (Mumbai, ap-south-1); site hosted on Netlify at https://rozanapay.netlify.app (auto-deploys from `main`). Lovable Cloud is no longer used.
+- Auth email (since 2026-12-09): custom SMTP via Resend from `noreply@rozanapay.app` (domain `rozanapay.app` on Name.com, GitHub Student Pack free year; renewal is ~₹2,600/yr, consider `rozanapay.in`). DNS: DKIM TXT `resend._domainkey`, CNAMEs `send` + `rsend`, DMARC `p=none`. Supabase email rate limit 100/hour. The Resend API key lives only in Supabase SMTP settings.
 - `supabase/migrations/20261003000000_security_and_money_fixes.sql` documents the security/money fixes on top of the original 13 migrations.
 - Loans: users may only INSERT `pending` loans of ₹500–10,000 (trigger `guard_loan_insert`). Statuses: pending → disbursed → (overdue) → repaid; also approved/rejected/closed.
 - Ledger: `post_loan_entry` is server-only. Borrowers repay via `repay_loan()`, which only works while `app_settings.simulated_repayments = 'on'`. When a real payment gateway is added, repayments must be posted from its webhook and that setting turned off.
