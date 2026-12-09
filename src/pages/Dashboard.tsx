@@ -23,12 +23,13 @@ export default function Dashboard() {
   const { theme, toggle: toggleTheme } = useTheme();
   const { signOut } = useAuth();
 
-  const { data: profile } = useProfile();
+  const { data: profile, isFetching: profileFetching } = useProfile();
   // New users who signed up by email skip profile setup (they go through email verification
   // first). Send anyone without a name there once, so the app knows who they are.
   useEffect(() => {
-    if (profile && !profile.name?.trim()) navigate("/onboarding/profile", { replace: true });
-  }, [profile, navigate]);
+    // Only decide on fresh data, never on a cached copy that is being refreshed.
+    if (profile && !profileFetching && !profile.name?.trim()) navigate("/onboarding/profile", { replace: true });
+  }, [profile, profileFetching, navigate]);
   const { data: incomes = [] } = useIncomeLogs();
   const { data: savings = [] } = useSavingsGoals();
   const { data: loans = [] } = useLoans();

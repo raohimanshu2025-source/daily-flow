@@ -32,7 +32,12 @@ export function useUpdateProfile() {
         .eq('user_id', user!.id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['profile'] }),
+    onSuccess: (_d, updates) => {
+      // Update the cached profile right away so screens that open next (the dashboard)
+      // see the new name instead of the old empty one, then refetch to be sure.
+      qc.setQueryData(['profile', user?.id], (old: Record<string, unknown> | undefined) => (old ? { ...old, ...updates } : old));
+      return qc.invalidateQueries({ queryKey: ['profile'] });
+    },
   });
 }
 
