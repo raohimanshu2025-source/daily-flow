@@ -3,7 +3,7 @@ import { txLabel } from "@/lib/tx-label";
 import { dateLocale } from "@/lib/i18n";
 import { motion } from "framer-motion";
 import { useAuth } from "@/hooks/use-auth";
-import { useProfile, useIncomeLogs, useSavingsGoals, useLoans, useTransactions, useNotifications } from "@/hooks/use-cloud-data";
+import { useProfile, useIncomeLogs, useSavingsGoals, useLoans, useTransactions, useNotifications, useExpenses } from "@/hooks/use-cloud-data";
 import MobileLayout from "@/components/MobileLayout";
 import { Plus, PiggyBank, CreditCard, ArrowUpRight, ArrowDownLeft, TrendingUp, Bell, Coins, Shield, Gift, LayoutGrid, Moon, Sun, Minus, LogOut, ChevronRight, Wallet, Zap, Mic, Landmark, Award, GraduationCap } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -38,6 +38,7 @@ export default function Dashboard() {
   const { data: loans = [] } = useLoans();
   const { data: transactions = [] } = useTransactions();
   const { data: notifications = [] } = useNotifications();
+  const { data: expensesAll = [] } = useExpenses();
 
   const todayStr = new Date().toISOString().split('T')[0];
   const todayIncome = incomes.filter(i => i.date.startsWith(todayStr)).reduce((s, i) => s + i.amount, 0);
@@ -50,7 +51,10 @@ export default function Dashboard() {
   const totalIncome = incomes.reduce((s, i) => s + i.amount, 0);
   const totalLoanBorrowed = loans.filter(l => ['disbursed', 'active', 'overdue', 'repaid', 'closed'].includes(l.status || '')).reduce((s, l) => s + l.amount, 0);
   const totalLoanRepaid = loans.reduce((s, l) => s + l.repaid_amount, 0);
-  const balance = totalIncome - totalSavings - totalLoanRepaid + totalLoanBorrowed;
+  // A personal record, not money held by RozanaPay: income logged, minus expenses and savings,
+  // adjusted for loans (none while lending is off).
+  const totalExpenses = expensesAll.reduce((s, e) => s + e.amount, 0);
+  const balance = totalIncome - totalExpenses - totalSavings - totalLoanRepaid + totalLoanBorrowed;
   const unreadNotifs = notifications.filter(n => !n.read).length;
   const creditScore = profile?.credit_score || 300;
   const creditPercent = (creditScore / 900) * 100;

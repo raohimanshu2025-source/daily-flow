@@ -86,7 +86,7 @@ const translations = {
 
   // Dashboard
   'dash.greeting': { en: 'Good morning', hi: 'नमस्ते' },
-  'dash.balance': { en: 'Available Balance', hi: 'उपलब्ध शेष' },
+  'dash.balance': { en: 'Money left (your record)', hi: 'बचा पैसा (आपका हिसाब)' },
   'dash.todayIncome': { en: "Today's Income", hi: 'आज की आय' },
   'dash.totalSavings': { en: 'Total Savings', hi: 'कुल बचत' },
   'dash.addIncome': { en: 'Add Income', hi: 'आय जोड़ें' },
@@ -375,7 +375,7 @@ const translations = {
   'cex.generating': { en: 'Generating…', hi: 'बन रही है…' },
   'cex.downloadPdf': { en: 'Download Credit Report (PDF)', hi: 'क्रेडिट रिपोर्ट डाउनलोड करें (PDF)' },
   'cex.share': { en: 'Share with Bank / NBFC', hi: 'बैंक / NBFC को भेजें' },
-  'cex.shareHint': { en: 'Share your financial identity with banks & NBFCs to access formal credit', hi: 'बैंक और NBFC को अपनी रिपोर्ट भेजें, ताकि आपको उनसे लोन मिल सके' },
+  'cex.shareHint': { en: 'Send your report to a bank or NBFC yourself if you apply for credit. They decide; we do not share it for you.', hi: 'लोन के लिए आवेदन करते समय यह रिपोर्ट खुद बैंक या NBFC को भेजें। फ़ैसला वही करेंगे; हम इसे आपकी ओर से नहीं भेजते।' },
   'cex.shareTitle': { en: 'RozanaPay Credit Report', hi: 'RozanaPay क्रेडिट रिपोर्ट' },
   'cex.reportDone': { en: 'Credit report downloaded', hi: 'क्रेडिट रिपोर्ट डाउनलोड हो गई' },
   'cex.reportFail': { en: 'Could not generate report', hi: 'रिपोर्ट नहीं बन पाई' },
