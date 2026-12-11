@@ -74,6 +74,10 @@ Users have low digital literacy: big tap targets, little text, Hindi + English t
 3. Never commit private keys. `.env` only holds public values (URL, publishable key, project id). Secrets go into Supabase function secrets.
 4. Do not hand-edit `src/integrations/supabase/types.ts` — regenerate it.
 5. Keep every user-visible string in both Hindi and English via `src/lib/i18n.ts`.
+6. AI never approves or denies credit on its own. Credit decisions stay reviewable and with a human or the licensed lending partner; AI may only explain or organise information.
+7. Never claim the app is production-ready, secure or compliant based only on a code review; say what was and was not verified.
+8. Money flows must show clear states to the user: pending, successful, failed, reversed (and "needs attention" where relevant). No silent failures.
+9. End every implementation task with a short report: what changed, how it works, tests/checks run and results, security/data risks considered, and what still needs manual verification.
 
 ## Known gaps (next work)
 Done since the move: honest landing stats, Privacy/Terms (`/privacy`, `/terms`, content in `src/lib/legal.ts`), account deletion (`delete-account` function), real Transactions page, honest loan KFS (no fake lender/grievance contacts), Capacitor appId `in.rozanapay.app` with no Lovable `server` block.
