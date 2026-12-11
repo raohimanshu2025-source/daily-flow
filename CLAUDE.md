@@ -78,6 +78,7 @@ Users have low digital literacy: big tap targets, little text, Hindi + English t
 7. Never claim the app is production-ready, secure or compliant based only on a code review; say what was and was not verified.
 8. Money flows must show clear states to the user: pending, successful, failed, reversed (and "needs attention" where relevant). No silent failures.
 9. End every implementation task with a short report: what changed, how it works, tests/checks run and results, security/data risks considered, and what still needs manual verification.
+10. Before any change that touches lending, credit scoring, payments, balances, KYC, UPI/bank access, consent or personal data, run the checklist in `docs/COMPLIANCE_REVIEW.md` and include its output (entity role, sources checked with dates, open questions for counsel/partner, safe interim scope). Never write "RBI approved" or "fully compliant". Balances in the app are the user's own record; RozanaPay holds no funds.
 
 ## Known gaps (next work)
 Done since the move: honest landing stats, Privacy/Terms (`/privacy`, `/terms`, content in `src/lib/legal.ts`), account deletion (`delete-account` function), real Transactions page, honest loan KFS (no fake lender/grievance contacts), Capacitor appId `in.rozanapay.app` with no Lovable `server` block.
