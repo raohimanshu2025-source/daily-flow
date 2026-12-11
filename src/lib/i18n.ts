@@ -190,7 +190,7 @@ const translations = {
 
   // Voice logging
   'voice.cta': { en: 'Speak to log income or spending', hi: 'बोलकर कमाई या खर्च लिखें' },
-  'voice.ctaHint': { en: 'e.g. "Earned 650 from delivery today"', hi: 'जैसे "आज डिलीवरी से 650 कमाए"' },
+  'voice.ctaHint': { en: 'Speak, type, or add a payout screenshot', hi: 'बोलें, लिखें या पेमेंट का स्क्रीनशॉट डालें' },
   'voice.title': { en: 'Speak to log', hi: 'बोलकर लिखें' },
   'voice.example': { en: 'Say it in Hindi or English: "आज डिलीवरी से 650 कमाए" or "Spent 40 on tea".', hi: 'हिंदी या अंग्रेज़ी में बोलें: "आज डिलीवरी से 650 कमाए" या "चाय पर 40 खर्च"।' },
   'voice.tapToSpeak': { en: 'Tap and speak', hi: 'दबाएँ और बोलें' },
