@@ -118,6 +118,7 @@ export default function Expenses() {
                   <p className="text-sm font-medium text-foreground truncate">{exp.note}</p>
                   <p className="text-xs text-muted-foreground">
                     {t(`expense.${exp.category}`)} · {new Date(exp.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                    {(exp as any).pending && <span className="ml-1 text-warning font-semibold">· {t("off.pending")}</span>}
                   </p>
                 </div>
                 <p className="text-sm font-semibold text-destructive">-₹{exp.amount.toLocaleString("en-IN")}</p>

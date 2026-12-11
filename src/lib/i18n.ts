@@ -3,6 +3,22 @@ export type Language = 'en' | 'hi';
 
 const translations = {
 
+  // Daily reminder + offline saving
+  'rem.notifTitle': { en: "Logged today's earnings?", hi: 'आज की कमाई लिखी?' },
+  'rem.notifBody': { en: 'Takes 5 seconds. Tap to add.', hi: 'सिर्फ़ 5 सेकंड लगेंगे। जोड़ने के लिए टैप करें।' },
+  'rem.tipTitle': { en: 'Daily reminder at 8 pm', hi: 'रोज़ रात 8 बजे याद दिलाएं' },
+  'rem.tipBody': { en: 'We remind you to write down what you earned.', hi: 'हम आपको कमाई लिखना याद दिलाएंगे।' },
+  'rem.turnOn': { en: 'Turn on', hi: 'चालू करें' },
+  'rem.close': { en: 'Close', hi: 'बंद करें' },
+  'rem.onToast': { en: 'Reminder set for about 8 pm every day', hi: 'हर दिन लगभग रात 8 बजे याद दिलाएंगे' },
+  'rem.denied': { en: 'Please allow notifications for RozanaPay in phone settings', hi: 'कृपया फ़ोन सेटिंग में RozanaPay की सूचनाएं चालू करें' },
+  'rem.settingTitle': { en: 'Daily reminder', hi: 'रोज़ का रिमाइंडर' },
+  'rem.settingOn': { en: 'On, about 8 pm every day', hi: 'चालू, हर दिन लगभग रात 8 बजे' },
+  'rem.settingOff': { en: 'Off', hi: 'बंद' },
+  'off.queued': { en: 'No internet. Saved on your phone, will send automatically.', hi: 'इंटरनेट नहीं है। फ़ोन में सेव हो गया, अपने आप भेज देंगे।' },
+  'off.synced': { en: 'Entries saved offline have been sent', hi: 'बिना इंटरनेट सेव की गई एंट्री भेज दी गईं' },
+  'off.pending': { en: 'waiting to send', hi: 'भेजना बाकी' },
+
   // Everyday screens (added for full Hindi coverage)
   'src.construction': { en: 'Construction', hi: 'निर्माण कार्य' },
   'src.delivery': { en: 'Delivery', hi: 'डिलीवरी' },

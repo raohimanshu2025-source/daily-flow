@@ -2,7 +2,9 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { listenForReminderTaps, refreshReminderText } from "@/lib/reminders";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import Welcome from "./pages/Welcome";
 import PhoneLogin from "./pages/onboarding/PhoneLogin";
@@ -61,6 +63,17 @@ function HomeRoute() {
   return user ? <Navigate to="/dashboard" replace /> : <Welcome />;
 }
 
+function ReminderTaps() {
+  const navigate = useNavigate();
+  useEffect(() => { listenForReminderTaps(navigate); }, [navigate]);
+  useEffect(() => {
+    const onLang = () => { refreshReminderText(); };
+    window.addEventListener('langchange', onLang);
+    return () => window.removeEventListener('langchange', onLang);
+  }, []);
+  return null;
+}
+
 function AppRoutes() {
   return (
     <Routes>
@@ -111,6 +124,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <ReminderTaps />
           <AppRoutes />
         </BrowserRouter>
       </TooltipProvider>

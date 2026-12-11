@@ -78,6 +78,7 @@ export default function Income() {
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   {inc.payment_type === "cash" ? <Wallet className="h-3 w-3" /> : <Smartphone className="h-3 w-3" />}
                   {(inc.payment_type || 'cash').toUpperCase()} · {new Date(inc.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                  {(inc as any).pending && <span className="ml-1 text-warning font-semibold">· {t("off.pending")}</span>}
                 </p>
               </div>
               <p className="text-sm font-semibold text-success">+₹{inc.amount.toLocaleString("en-IN")}</p>

@@ -2,6 +2,100 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './use-auth';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { track } from '@/lib/track';
+import { useEffect } from 'react';
+import { toast } from 'sonner';
+import { t } from '@/lib/i18n';
+import { outbox, newIds, isNetworkError, isDuplicate, type OutboxEntry } from '@/lib/outbox';
+
+// ====== OFFLINE SAVING ======
+// Send one income/expense entry. Rows carry fixed ids, so a retry after a dropped
+// connection hits "duplicate key" instead of creating a second row.
+async function sendEntry(e: OutboxEntry) {
+  const p = e.payload as Record<string, any>;
+  const table = e.kind === 'income' ? 'income_logs' : 'expenses';
+  const row = e.kind === 'income'
+    ? { id: e.id, user_id: e.userId, date: e.date, amount: p.amount, source: p.source, payment_type: p.payment_type }
+    : { id: e.id, user_id: e.userId, date: e.date, amount: p.amount, category: p.category, note: p.note };
+  const { error } = await (supabase as any).from(table).insert(row);
+  if (error && !isDuplicate(error)) throw error;
+  const { error: txErr } = await supabase.from('transactions').insert({
+    id: e.txId, user_id: e.userId, date: e.date, type: e.kind, amount: p.amount,
+    description: e.kind === 'income' ? `Income from ${p.source}` : (p.note || p.category),
+  });
+  if (txErr && !isDuplicate(txErr)) throw txErr;
+}
+
+function trackEntry(e: OutboxEntry, offline: boolean) {
+  const p = e.payload as Record<string, any>;
+  if (e.kind === 'income') track('income_logged', { via: e.via, payment_type: p.payment_type, ...(offline ? { offline: true } : {}) });
+  else track('expense_logged', { via: e.via, category: p.category, ...(offline ? { offline: true } : {}) });
+}
+
+// Save now, or keep on the phone when there is no internet. Returns whether it was queued.
+async function saveOrQueue(e: OutboxEntry): Promise<{ queued: boolean }> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) { outbox.add(e); return { queued: true }; }
+  try {
+    await sendEntry(e);
+    return { queued: false };
+  } catch (err) {
+    if (isNetworkError(err)) { outbox.add(e); return { queued: true }; }
+    throw err;
+  }
+}
+
+let flushing = false;
+async function flushOutbox(userId: string): Promise<number> {
+  if (flushing || (typeof navigator !== 'undefined' && navigator.onLine === false)) return 0;
+  flushing = true;
+  let sent = 0;
+  try {
+    for (const e of outbox.forUser(userId)) {
+      try {
+        await sendEntry(e);
+        outbox.remove(e.id);
+        trackEntry(e, true);
+        sent++;
+      } catch (err) {
+        if (isNetworkError(err)) break; // still offline: try again later
+        // The server refused this entry for good (e.g. invalid): drop it so it doesn't block the rest.
+        outbox.remove(e.id);
+      }
+    }
+  } finally {
+    flushing = false;
+  }
+  return sent;
+}
+
+/** Mount once on signed-in screens: sends saved-offline entries when the connection returns. */
+export function useOutboxSync() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  useEffect(() => {
+    if (!user) return;
+    const run = async () => {
+      if (!outbox.forUser(user.id).length) return;
+      const sent = await flushOutbox(user.id);
+      if (sent > 0) {
+        toast.success(t('off.synced'));
+        qc.invalidateQueries({ queryKey: ['income'] });
+        qc.invalidateQueries({ queryKey: ['expenses'] });
+        qc.invalidateQueries({ queryKey: ['transactions'] });
+      }
+    };
+    run();
+    window.addEventListener('online', run);
+    const timer = window.setInterval(run, 60_000);
+    return () => { window.removeEventListener('online', run); window.clearInterval(timer); };
+  }, [user, qc]);
+}
+
+function pendingRows(userId: string | undefined, kind: 'income' | 'expense') {
+  return outbox.forUser(userId, kind).map((e) => ({
+    ...(e.payload as Record<string, any>),
+    id: e.id, user_id: e.userId, date: e.date, created_at: e.createdAt, pending: true,
+  }));
+}
 
 // ====== PROFILE ======
 export function useProfile() {
@@ -44,6 +138,7 @@ export function useUpdateProfile() {
 // ====== INCOME ======
 export function useIncomeLogs() {
   const { user } = useAuth();
+  const qc = useQueryClient();
   return useQuery({
     queryKey: ['income', user?.id],
     queryFn: async () => {
@@ -52,9 +147,12 @@ export function useIncomeLogs() {
         .select('*')
         .eq('user_id', user!.id)
         .order('date', { ascending: false });
-      if (error) throw error;
+      // Offline: keep showing what we had (plus pending entries) instead of an error.
+      if (error) { if (isNetworkError(error)) return (qc.getQueryData(['income', user?.id]) as any[]) ?? []; throw error; }
       return data;
     },
+    // Show entries saved offline (not yet sent) at the top, marked pending.
+    select: (rows: any[]) => [...pendingRows(user?.id, 'income'), ...rows.filter((r) => !outbox.forUser(user?.id).some((e) => e.id === r.id))],
     enabled: !!user,
   });
 }
@@ -64,23 +162,16 @@ export function useAddIncome() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (log: { amount: number; source: string; payment_type: string; via?: 'tap' | 'voice' | 'text' }) => {
-      const { error } = await supabase.from('income_logs').insert({
-        user_id: user!.id,
-        amount: log.amount,
-        source: log.source,
-        payment_type: log.payment_type,
-      });
-      if (error) throw error;
-      // Also add transaction
-      await supabase.from('transactions').insert({
-        user_id: user!.id,
-        type: 'income',
-        amount: log.amount,
-        description: `Income from ${log.source}`,
-      });
+      const entry: OutboxEntry = {
+        ...newIds(), kind: 'income', userId: user!.id, date: new Date().toISOString(), createdAt: new Date().toISOString(),
+        via: log.via ?? 'tap', payload: { amount: log.amount, source: log.source, payment_type: log.payment_type },
+      };
+      const res = await saveOrQueue(entry);
+      return { ...res, entry };
     },
-    onSuccess: (_d, log) => {
-      track('income_logged', { via: log.via ?? 'tap', payment_type: log.payment_type });
+    onSuccess: (res) => {
+      if (res.queued) toast.info(t('off.queued'));
+      else trackEntry(res.entry, false);
       qc.invalidateQueries({ queryKey: ['income'] });
       qc.invalidateQueries({ queryKey: ['transactions'] });
     },
@@ -300,6 +391,7 @@ export function useTransactions() {
 // ====== EXPENSES ======
 export function useExpenses() {
   const { user } = useAuth();
+  const qc = useQueryClient();
   return useQuery({
     queryKey: ['expenses', user?.id],
     queryFn: async () => {
@@ -308,9 +400,11 @@ export function useExpenses() {
         .select('*')
         .eq('user_id', user!.id)
         .order('date', { ascending: false });
-      if (error) throw error;
+      // Offline: keep showing what we had (plus pending entries) instead of an error.
+      if (error) { if (isNetworkError(error)) return (qc.getQueryData(['expenses', user?.id]) as any[]) ?? []; throw error; }
       return data;
     },
+    select: (rows: any[]) => [...pendingRows(user?.id, 'expense'), ...rows.filter((r) => !outbox.forUser(user?.id).some((e) => e.id === r.id))],
     enabled: !!user,
   });
 }
@@ -319,16 +413,17 @@ export function useAddExpense() {
   const { user } = useAuth();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ via: _via, ...exp }: { amount: number; category: string; note: string; via?: 'tap' | 'voice' | 'text' }) => {
-      const { error } = await supabase.from('expenses').insert({ ...exp, user_id: user!.id });
-      if (error) throw error;
-      await supabase.from('transactions').insert({
-        user_id: user!.id, type: 'expense', amount: exp.amount,
-        description: exp.note || exp.category,
-      });
+    mutationFn: async ({ via, ...exp }: { amount: number; category: string; note: string; via?: 'tap' | 'voice' | 'text' }) => {
+      const entry: OutboxEntry = {
+        ...newIds(), kind: 'expense', userId: user!.id, date: new Date().toISOString(), createdAt: new Date().toISOString(),
+        via: via ?? 'tap', payload: { amount: exp.amount, category: exp.category, note: exp.note },
+      };
+      const res = await saveOrQueue(entry);
+      return { ...res, entry };
     },
-    onSuccess: (_d, exp) => {
-      track('expense_logged', { via: exp.via ?? 'tap', category: exp.category });
+    onSuccess: (res) => {
+      if (res.queued) toast.info(t('off.queued'));
+      else trackEntry(res.entry, false);
       qc.invalidateQueries({ queryKey: ['expenses'] });
       qc.invalidateQueries({ queryKey: ['transactions'] });
     },

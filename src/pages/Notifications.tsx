@@ -2,6 +2,7 @@ import { useNotifications, useMarkNotificationsRead, useMarkOneNotificationRead,
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/hooks/use-language";
 import MobileLayout from "@/components/MobileLayout";
+import ReminderCard from "@/components/ReminderCard";
 import { ArrowLeft, CheckCheck, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -36,6 +37,8 @@ export default function Notifications() {
             </button>
           )}
         </div>
+
+        <ReminderCard variant="setting" />
 
         <div className="space-y-3">
           {notifications.map((n) => (
