@@ -1,8 +1,11 @@
 import { useState } from "react";
+import { dateLocale } from "@/lib/i18n";
 import MobileLayout from "@/components/MobileLayout";
 import { useSupportTickets, useCreateTicket } from "@/hooks/use-cloud-data";
 import { toast } from "@/hooks/use-toast";
-import { LifeBuoy, Phone, Mail, Clock, CheckCircle2, AlertCircle } from "lucide-react";
+import { LifeBuoy, Mail, Clock, CheckCircle2, AlertCircle, User } from "lucide-react";
+import { LEGAL_CONFIG } from "@/lib/legal";
+import { FEATURES } from "@/lib/features";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/hooks/use-language";
 
@@ -71,20 +74,23 @@ export default function Support() {
           </p>
         </div>
 
-        {/* Grievance officer — RBI Digital Lending Guidelines */}
+        {/* Grievance officer: real contact from src/lib/legal.ts (no placeholder numbers) */}
         <div className="bg-card rounded-xl p-4 shadow-card space-y-2">
           <p className="text-sm font-bold text-foreground">{t("sup.officer")}</p>
-          <p className="text-xs text-muted-foreground">
-            {t("sup.officerNote")}
-          </p>
+          <p className="text-xs text-muted-foreground">{t("sup.officerNote2")}</p>
           <div className="text-sm text-foreground space-y-1 pt-1">
-            <p className="flex items-center gap-2"><Mail className="h-4 w-4 text-primary" /> grievance@rozanapay.in</p>
-            <p className="flex items-center gap-2"><Phone className="h-4 w-4 text-primary" /> 1800-000-0000 {t("sup.phoneHours")}</p>
+            {LEGAL_CONFIG.grievanceOfficer && (
+              <p className="flex items-center gap-2"><User className="h-4 w-4 text-primary" /> {LEGAL_CONFIG.grievanceOfficer}</p>
+            )}
+            <a href={`mailto:${LEGAL_CONFIG.contactEmail}`} className="flex items-center gap-2 break-all">
+              <Mail className="h-4 w-4 text-primary shrink-0" /> {LEGAL_CONFIG.contactEmail}
+            </a>
             <p className="flex items-center gap-2"><Clock className="h-4 w-4 text-primary" /> {t("sup.sla")}</p>
           </div>
-          <p className="text-[11px] text-muted-foreground pt-1">
-            {t("sup.escalate")}
-          </p>
+          {/* RBI escalation applies to loans from a regulated lender, so show it only once lending is live */}
+          {FEATURES.lending && (
+            <p className="text-[11px] text-muted-foreground pt-1">{t("sup.escalate")}</p>
+          )}
         </div>
 
         {/* New ticket */}
@@ -160,8 +166,8 @@ export default function Support() {
               )}
               <p className="text-[11px] text-muted-foreground">
                 {t("sup.raisedDue")
-                  .replace("{raised}", new Date(tk.created_at).toLocaleDateString("en-IN"))
-                  .replace("{due}", new Date(tk.sla_due_at).toLocaleDateString("en-IN"))}
+                  .replace("{raised}", new Date(tk.created_at).toLocaleDateString(dateLocale()))
+                  .replace("{due}", new Date(tk.sla_due_at).toLocaleDateString(dateLocale()))}
               </p>
             </div>
           ))}

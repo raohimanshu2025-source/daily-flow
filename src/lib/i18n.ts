@@ -2,6 +2,15 @@
 export type Language = 'en' | 'hi';
 
 const translations = {
+  'sav.activeGoals': { en: 'active goals', hi: 'चालू लक्ष्य' },
+  'sav.autoSave': { en: 'Auto-save ₹{n}/day', hi: 'रोज़ ₹{n} अपने आप बचत' },
+  'sav.addBtn': { en: '+ Add', hi: '+ जोड़ें' },
+  'pay.cash': { en: 'CASH', hi: 'नकद' },
+  'pay.upi': { en: 'UPI', hi: 'UPI' },
+  'tx.incomeFrom': { en: 'Income from {x}', hi: '{x} से कमाई' },
+  'tx.savedTo': { en: 'Saved to {x}', hi: '{x} में बचत' },
+  'sup.officerNote2': { en: 'Write to us about any problem with the app. We reply within 30 days.', hi: 'ऐप से जुड़ी किसी भी परेशानी के लिए हमें लिखें। हम 30 दिन के अंदर जवाब देंगे।' },
+  'score.outOf900': { en: 'out of 900', hi: '900 में से' },
 
   // Daily reminder + offline saving
   'rem.notifTitle': { en: "Logged today's earnings?", hi: 'आज की कमाई लिखी?' },
@@ -756,6 +765,11 @@ const translations = {
 type TranslationKey = keyof typeof translations;
 
 const LANG_KEY = 'rozanapay_lang';
+
+/** Locale for dates: Hindi month/day names when the app is in Hindi. */
+export function dateLocale(): string {
+  return getLang() === 'hi' ? 'hi-IN' : 'en-IN';
+}
 
 export function getLang(): Language {
   return (localStorage.getItem(LANG_KEY) as Language) || 'en';

@@ -1,4 +1,6 @@
 import MobileLayout from "@/components/MobileLayout";
+import { txLabel } from "@/lib/tx-label";
+import { dateLocale } from "@/lib/i18n";
 import { ArrowDownLeft, ArrowUpRight, PiggyBank, CreditCard, Receipt, Loader2 } from "lucide-react";
 import { useTransactions } from "@/hooks/use-cloud-data";
 import { t } from "@/lib/i18n";
@@ -48,9 +50,9 @@ export default function Transactions() {
                   <Icon className="h-5 w-5" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-foreground truncate">{txn.description}</p>
+                  <p className="text-sm font-medium text-foreground truncate">{txLabel(txn.description)}</p>
                   <p className="text-xs text-muted-foreground">
-                    {new Date(txn.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                    {new Date(txn.date).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" })}
                     {" · "}{t(`txn.type.${type}`)}
                     {pending && <> · {t("txn.pending")}</>}
                     {failed && <> · {t("txn.failed")}</>}

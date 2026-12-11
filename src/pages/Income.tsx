@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { dateLocale } from "@/lib/i18n";
 import { useCloseOnBack } from "@/lib/back-stack";
 import { useIncomeLogs, useAddIncome } from "@/hooks/use-cloud-data";
 import { t } from "@/lib/i18n";
@@ -77,7 +78,7 @@ export default function Income() {
                 <p className="text-sm font-medium text-foreground">{sourceLabel(inc.source)}</p>
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   {inc.payment_type === "cash" ? <Wallet className="h-3 w-3" /> : <Smartphone className="h-3 w-3" />}
-                  {(inc.payment_type || 'cash').toUpperCase()} · {new Date(inc.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                  {t((inc.payment_type || 'cash') === 'upi' ? 'pay.upi' : 'pay.cash')} · {new Date(inc.date).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" })}
                   {(inc as any).pending && <span className="ml-1 text-warning font-semibold">· {t("off.pending")}</span>}
                 </p>
               </div>
@@ -119,7 +120,7 @@ export default function Income() {
                     <button key={tp} onClick={() => setPaymentType(tp)}
                       className={`flex-1 py-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2 ${paymentType === tp ? "gradient-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
                       {tp === "cash" ? <Wallet className="h-4 w-4" /> : <Smartphone className="h-4 w-4" />}
-                      {tp.toUpperCase()}
+                      {t(tp === 'upi' ? 'pay.upi' : 'pay.cash')}
                     </button>
                   ))}
                 </div>

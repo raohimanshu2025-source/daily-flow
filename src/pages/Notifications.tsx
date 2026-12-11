@@ -1,4 +1,5 @@
 import { useNotifications, useMarkNotificationsRead, useMarkOneNotificationRead, useDeleteNotification } from "@/hooks/use-cloud-data";
+import { dateLocale } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/hooks/use-language";
 import MobileLayout from "@/components/MobileLayout";
@@ -53,7 +54,7 @@ export default function Notifications() {
                   <p className="text-sm font-semibold text-foreground">{n.title}</p>
                   <p className="text-xs text-muted-foreground mt-0.5">{n.message}</p>
                   <p className="text-[10px] text-muted-foreground mt-1">
-                    {new Date(n.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                    {new Date(n.created_at).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                   </p>
                 </div>
                 {!n.read && <div className="w-2 h-2 rounded-full bg-primary shrink-0 mt-1" />}

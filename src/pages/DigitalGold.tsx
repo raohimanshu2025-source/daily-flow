@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { dateLocale } from "@/lib/i18n";
 import MobileLayout from "@/components/MobileLayout";
 import { Coins, TrendingUp, ArrowUpRight } from "lucide-react";
 import { featureStore } from "@/lib/store-features";
@@ -94,7 +95,7 @@ export default function DigitalGold() {
                 <div key={inv.id} className="flex items-center justify-between bg-card rounded-xl p-3 shadow-card">
                   <div>
                     <p className="text-sm font-medium text-foreground">{inv.goldGrams}g gold</p>
-                    <p className="text-xs text-muted-foreground">{new Date(inv.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</p>
+                    <p className="text-xs text-muted-foreground">{new Date(inv.date).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" })}</p>
                   </div>
                   <p className="text-sm font-semibold text-foreground">₹{inv.amountInr.toLocaleString("en-IN")}</p>
                 </div>

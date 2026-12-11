@@ -1,4 +1,6 @@
 import { useIncomeLogs, useSavingsGoals, useLoans, useTransactions, useExpenses } from "@/hooks/use-cloud-data";
+import { categoryLabel } from "@/lib/tx-label";
+import { dateLocale } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/hooks/use-language";
 import MobileLayout from "@/components/MobileLayout";
@@ -26,13 +28,13 @@ export default function Analytics() {
     const dateStr = d.toISOString().split("T")[0];
     const dayIncome = incomes.filter(inc => inc.date.startsWith(dateStr)).reduce((s, inc) => s + inc.amount, 0);
     const dayExpense = expenses.filter(exp => exp.date.startsWith(dateStr)).reduce((s, exp) => s + exp.amount, 0);
-    return { day: d.toLocaleDateString("en-IN", { weekday: "short" }), income: dayIncome, expense: dayExpense };
+    return { day: d.toLocaleDateString(dateLocale(), { weekday: "short" }), income: dayIncome, expense: dayExpense };
   });
 
   // Monthly income trend
   const monthlyIncome: Record<string, number> = {};
   incomes.forEach(i => {
-    const month = new Date(i.date).toLocaleDateString('en-IN', { month: 'short' });
+    const month = new Date(i.date).toLocaleDateString(dateLocale(), { month: 'short' });
     monthlyIncome[month] = (monthlyIncome[month] || 0) + i.amount;
   });
   const monthlyData = Object.entries(monthlyIncome).map(([month, amount]) => ({ month, amount }));
@@ -42,7 +44,7 @@ export default function Analytics() {
   expenses.forEach(e => {
     categorySpend[e.category] = (categorySpend[e.category] || 0) + e.amount;
   });
-  const pieData = Object.entries(categorySpend).map(([name, value]) => ({ name, value }));
+  const pieData = Object.entries(categorySpend).map(([name, value]) => ({ name: categoryLabel(name), value }));
 
   // Stats
   const avgDailyIncome = incomes.length > 0 ? Math.round(incomes.reduce((s, i) => s + i.amount, 0) / Math.min(incomes.length, 30)) : 0;

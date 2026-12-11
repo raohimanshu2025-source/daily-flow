@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { dateLocale } from "@/lib/i18n";
 import { motion } from "framer-motion";
 import { Landmark, Lock, ExternalLink, CheckCircle2, HelpCircle, Info, Pencil } from "lucide-react";
 import MobileLayout from "@/components/MobileLayout";
@@ -243,7 +244,7 @@ export default function Benefits() {
 
         <div className="flex gap-2 text-[11px] text-muted-foreground bg-muted rounded-xl p-3 mt-5">
           <Info className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-          <span>{tf("ben.disclaimer", { date: new Date(BENEFITS_CHECKED_ON).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) })}</span>
+          <span>{tf("ben.disclaimer", { date: new Date(BENEFITS_CHECKED_ON).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" }) })}</span>
         </div>
       </div>
     </MobileLayout>

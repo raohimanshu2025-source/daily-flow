@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { dateLocale } from "@/lib/i18n";
 import { useCloseOnBack } from "@/lib/back-stack";
 import { FEATURES } from "@/lib/features";
 import { useNavigate } from "react-router-dom";
@@ -87,7 +88,7 @@ function CreditScorePanel({ latest, recomputing, onRecompute }: { latest: any; r
                 {t(`score.band.${latest.band}`)}
               </span>
               <span className="text-[10px] text-muted-foreground">
-                {new Date(latest.computed_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                {new Date(latest.computed_at).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" })}
               </span>
             </div>
           ) : (
@@ -297,7 +298,7 @@ export default function Loans() {
                 </div>
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>{loan.duration} days · {loan.interest_rate}% interest</span>
-                  <span>Applied {new Date(loan.applied_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
+                  <span>Applied {new Date(loan.applied_at).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" })}</span>
                 </div>
                 {['active','disbursed','overdue'].includes(loan.status || '') && (
                   <div className="mt-3">
@@ -519,7 +520,7 @@ function RepayModal({ loanId, loan, onClose }: { loanId: string; loan: any; onCl
             <div className="text-xs text-muted-foreground space-y-1">
               <p>VPA: <span className="font-medium text-foreground">{mandate.vpa}</span></p>
               <p>Max per debit: <span className="font-medium text-foreground">₹{Math.round(mandate.max_amount_paise / 100).toLocaleString("en-IN")}</span></p>
-              <p>Created {new Date(mandate.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</p>
+              <p>Created {new Date(mandate.created_at).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" })}</p>
               <button
                 onClick={handleRevoke}
                 disabled={revokeMandate.isPending}
@@ -568,7 +569,7 @@ function RepayModal({ loanId, loan, onClose }: { loanId: string; loan: any; onCl
               <div key={e.id} className="flex justify-between items-center text-xs py-2 border-b border-border/40">
                 <div>
                   <p className="font-medium text-foreground capitalize">{e.entry_type.replace('_', ' ')}</p>
-                  <p className="text-muted-foreground">{new Date(e.posted_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
+                  <p className="text-muted-foreground">{new Date(e.posted_at).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
                 </div>
                 <div className="text-right">
                   <p className={`font-semibold ${e.credit_paise > 0 ? 'text-success' : 'text-foreground'}`}>

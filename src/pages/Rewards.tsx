@@ -1,4 +1,5 @@
 import MobileLayout from "@/components/MobileLayout";
+import { dateLocale } from "@/lib/i18n";
 import { Smartphone, Zap, Droplets, Star, Flame, Trophy, Gift, Coffee, ShoppingBag } from "lucide-react";
 import { useRewards, useAddReward, useIncomeLogs } from "@/hooks/use-cloud-data";
 import { toast } from "sonner";
@@ -154,7 +155,7 @@ export default function Rewards() {
                   <div>
                     <p className="text-sm font-medium text-foreground">{r.reason}</p>
                     <p className="text-xs text-muted-foreground">
-                      {new Date(r.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                      {new Date(r.date).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" })}
                     </p>
                   </div>
                   <p className={`text-sm font-bold ${Number(r.coins) > 0 ? "text-success" : "text-destructive"}`}>

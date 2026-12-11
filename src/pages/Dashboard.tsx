@@ -1,4 +1,6 @@
 import { useNavigate } from "react-router-dom";
+import { txLabel } from "@/lib/tx-label";
+import { dateLocale } from "@/lib/i18n";
 import { motion } from "framer-motion";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile, useIncomeLogs, useSavingsGoals, useLoans, useTransactions, useNotifications } from "@/hooks/use-cloud-data";
@@ -257,9 +259,11 @@ export default function Dashboard() {
                 </div>
               </div>
               <div>
-                <p className="text-[10px] text-muted-foreground font-semibold">out of 900</p>
-                <p className={`text-xs font-bold ${creditScore >= 700 ? 'text-success' : creditScore >= 500 ? 'text-warning' : 'text-destructive'}`}>
-                  {creditScore >= 700 ? '🟢 Good' : creditScore >= 500 ? '🟡 Fair' : '🔴 Poor'}
+                <p className="text-[10px] text-muted-foreground font-semibold">{t('score.outOf900')}</p>
+                {/* Same bands as the server scorecard (compute_credit_score) and the Credit Score page */}
+                <p className={`text-xs font-bold ${creditScore >= 700 ? 'text-success' : creditScore >= 600 ? 'text-warning' : 'text-destructive'}`}>
+                  {creditScore >= 700 ? '🟢' : creditScore >= 600 ? '🟡' : '🔴'}{' '}
+                  {t(creditScore >= 800 ? 'score.band.excellent' : creditScore >= 700 ? 'score.band.good' : creditScore >= 600 ? 'score.band.fair' : creditScore >= 500 ? 'score.band.poor' : 'score.band.very_poor')}
                 </p>
               </div>
             </div>
@@ -384,9 +388,9 @@ export default function Dashboard() {
                      <CreditCard className="h-5 w-5 text-white" />}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-foreground truncate">{txn.description}</p>
+                    <p className="text-sm font-bold text-foreground truncate">{txLabel(txn.description)}</p>
                     <p className="text-[11px] text-muted-foreground font-medium">
-                      {new Date(txn.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                      {new Date(txn.date).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" })}
                     </p>
                   </div>
                   <p className={`text-sm font-black ${txn.type === 'income' ? 'text-success' : txn.type === 'expense' ? 'text-destructive' : 'text-foreground'}`}>

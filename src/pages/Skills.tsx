@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { dateLocale } from "@/lib/i18n";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { GraduationCap, ChevronDown, CheckCircle2, ExternalLink, Info, Lightbulb } from "lucide-react";
@@ -142,7 +143,7 @@ export default function Skills() {
 
         <div className="flex gap-2 text-[11px] text-muted-foreground bg-muted rounded-xl p-3">
           <Info className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-          <span>{tf("sk.note", { date: new Date(SKILLS_CHECKED_ON).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) })}</span>
+          <span>{tf("sk.note", { date: new Date(SKILLS_CHECKED_ON).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" }) })}</span>
         </div>
       </div>
     </MobileLayout>

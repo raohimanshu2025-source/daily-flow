@@ -61,7 +61,7 @@ export default function Savings() {
             <p className="text-accent-foreground/80 text-sm">{t('savings.totalSaved')}</p>
           </div>
           <h2 className="text-3xl font-bold text-accent-foreground">₹{totalSaved.toLocaleString("en-IN")}</h2>
-          <p className="text-sm text-accent-foreground/70 mt-1">{goals.length} active goals</p>
+          <p className="text-sm text-accent-foreground/70 mt-1">{goals.length} {t("sav.activeGoals")}</p>
         </div>
 
         <button onClick={() => setShowCreate(true)}
@@ -81,11 +81,11 @@ export default function Savings() {
                   </div>
                   <div className="flex-1">
                     <p className="font-semibold text-foreground">{goal.name}</p>
-                    <p className="text-xs text-muted-foreground">Auto-save ₹{goal.auto_save_amount}/day</p>
+                    <p className="text-xs text-muted-foreground">{t("sav.autoSave").replace("{n}", String(goal.auto_save_amount))}</p>
                   </div>
                   <button onClick={() => { setShowDeposit(goal.id); setDepositGoalName(goal.name); }}
                     className="px-3 py-1.5 rounded-lg gradient-primary text-primary-foreground text-xs font-semibold">
-                    + Add
+                    {t("sav.addBtn")}
                   </button>
                 </div>
                 <div className="flex items-center justify-between text-sm mb-2">
