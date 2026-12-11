@@ -257,3 +257,8 @@
     background-size: 20px 20px;
   }
 }
+
+/* Netlify's free-plan "Powered by Netlify" badge sits over the bottom navigation on phones.
+   The owner can turn it off in Netlify (Project configuration > General); this hides it
+   until that setting is changed from the account that owns the project. */
+#nl-badge-frame { display: none !important; }
