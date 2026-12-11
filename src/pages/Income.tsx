@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { validAmount } from "@/lib/dates";
+import { localDayKey } from "@/lib/dates";
 import { dateLocale } from "@/lib/i18n";
 import { useCloseOnBack } from "@/lib/back-stack";
 import { useIncomeLogs, useAddIncome } from "@/hooks/use-cloud-data";
@@ -24,8 +26,8 @@ export default function Income() {
   const { data: incomes = [] } = useIncomeLogs();
   const addIncome = useAddIncome();
 
-  const todayStr = new Date().toISOString().split('T')[0];
-  const todayIncome = incomes.filter(i => i.date.startsWith(todayStr)).reduce((s, i) => s + i.amount, 0);
+  const todayStr = localDayKey();
+  const todayIncome = incomes.filter(i => localDayKey(i.date) === todayStr).reduce((s, i) => s + i.amount, 0);
   const weekIncome = incomes.filter(i => new Date(i.date) > new Date(Date.now() - 7 * 86400000)).reduce((s, i) => s + i.amount, 0);
   const monthIncome = incomes.filter(i => new Date(i.date) > new Date(Date.now() - 30 * 86400000)).reduce((s, i) => s + i.amount, 0);
 
@@ -33,6 +35,7 @@ export default function Income() {
 
   const handleAdd = async () => {
     if (!amount || !source) return;
+    if (!validAmount(amount)) { toast.error(t('err.amountRange')); return; }
     try {
       await addIncome.mutateAsync({ amount: parseInt(amount), source, payment_type: paymentType });
       setShowAdd(false);

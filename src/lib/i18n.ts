@@ -2,6 +2,7 @@
 export type Language = 'en' | 'hi';
 
 const translations = {
+  'err.amountRange': { en: 'Enter an amount between ₹1 and ₹1,00,000', hi: '₹1 से ₹1,00,000 के बीच रकम लिखें' },
   'welcome.f.learn': { en: 'Learn & Grow', hi: 'सीखें और बढ़ें' },
   'welcome.f.learnDesc': { en: 'Short money lessons', hi: 'पैसों की छोटी सीख' },
   'welcome.stat.free': { en: 'Free to use', hi: 'मुफ़्त' },

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { validAmount } from "@/lib/dates";
 import { useCloseOnBack } from "@/lib/back-stack";
 import { useSavingsGoals, useAddSavingsGoal, useAddToSavings } from "@/hooks/use-cloud-data";
 import { t } from "@/lib/i18n";
@@ -42,6 +43,7 @@ export default function Savings() {
 
   const handleDeposit = async () => {
     if (!showDeposit || !depositAmount) return;
+    if (!validAmount(depositAmount)) { toast.error(t('err.amountRange')); return; }
     try {
       await addToSavings.mutateAsync({ goalId: showDeposit, amount: parseInt(depositAmount), goalName: depositGoalName });
       setShowDeposit(null);

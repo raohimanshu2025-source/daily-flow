@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { localDayKey } from "@/lib/dates";
 import { txLabel } from "@/lib/tx-label";
 import { dateLocale } from "@/lib/i18n";
 import { motion } from "framer-motion";
@@ -40,8 +41,8 @@ export default function Dashboard() {
   const { data: notifications = [] } = useNotifications();
   const { data: expensesAll = [] } = useExpenses();
 
-  const todayStr = new Date().toISOString().split('T')[0];
-  const todayIncome = incomes.filter(i => i.date.startsWith(todayStr)).reduce((s, i) => s + i.amount, 0);
+  const todayStr = localDayKey();
+  const todayIncome = incomes.filter(i => localDayKey(i.date) === todayStr).reduce((s, i) => s + i.amount, 0);
   const totalSavings = savings.reduce((s, g) => s + g.current_amount, 0);
   // Loans that have paid out and still count as owed (pending applications are not active loans).
   const activeLoans = loans.filter(l => ['disbursed', 'active', 'overdue'].includes(l.status || ''));

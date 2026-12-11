@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { validAmount } from "@/lib/dates";
+import { localDayKey } from "@/lib/dates";
 import { dateLocale } from "@/lib/i18n";
 import { useCloseOnBack } from "@/lib/back-stack";
 import { useExpenses, useAddExpense } from "@/hooks/use-cloud-data";
@@ -32,8 +34,8 @@ export default function Expenses() {
   const { data: expenses = [] } = useExpenses();
   const addExpense = useAddExpense();
 
-  const todayStr = new Date().toISOString().split('T')[0];
-  const todayTotal = expenses.filter(e => e.date.startsWith(todayStr)).reduce((s, e) => s + e.amount, 0);
+  const todayStr = localDayKey();
+  const todayTotal = expenses.filter(e => localDayKey(e.date) === todayStr).reduce((s, e) => s + e.amount, 0);
   const weekTotal = expenses.filter(e => new Date(e.date) > new Date(Date.now() - 7 * 86400000)).reduce((s, e) => s + e.amount, 0);
   const monthTotal = expenses.filter(e => new Date(e.date) > new Date(Date.now() - 30 * 86400000)).reduce((s, e) => s + e.amount, 0);
 
@@ -43,6 +45,7 @@ export default function Expenses() {
 
   const handleAdd = async () => {
     if (!amount) return;
+    if (!validAmount(amount)) { toast.error(t('err.amountRange')); return; }
     try {
       await addExpense.mutateAsync({ amount: parseInt(amount), category, note: note || t(`expense.${category}`) });
       setShowAdd(false);

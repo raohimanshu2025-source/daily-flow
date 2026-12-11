@@ -212,15 +212,11 @@ export function useAddToSavings() {
   const { user } = useAuth();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ goalId, amount, goalName }: { goalId: string; amount: number; goalName: string }) => {
-      // Get current amount
-      const { data: goal } = await supabase.from('savings_goals').select('current_amount').eq('id', goalId).single();
-      if (!goal) throw new Error('Goal not found');
-      const { error } = await supabase.from('savings_goals').update({ current_amount: goal.current_amount + amount }).eq('id', goalId);
+    mutationFn: async ({ goalId, amount }: { goalId: string; amount: number; goalName?: string }) => {
+      // One atomic server step (add_to_savings). The id makes a repeated tap/retry a no-op
+      // instead of saving twice.
+      const { error } = await (supabase as any).rpc('add_to_savings', { p_goal_id: goalId, p_amount: amount, p_tx_id: newIds().txId });
       if (error) throw error;
-      await supabase.from('transactions').insert({
-        user_id: user!.id, type: 'savings', amount, description: `Saved to ${goalName}`,
-      });
     },
     onSuccess: () => {
       track('savings_deposit');

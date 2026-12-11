@@ -1,4 +1,5 @@
 import { useIncomeLogs, useSavingsGoals, useLoans, useTransactions, useExpenses } from "@/hooks/use-cloud-data";
+import { localDayKey } from "@/lib/dates";
 import { categoryLabel } from "@/lib/tx-label";
 import { dateLocale } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
@@ -25,9 +26,9 @@ export default function Analytics() {
   const last7Days = Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
     d.setDate(d.getDate() - (6 - i));
-    const dateStr = d.toISOString().split("T")[0];
-    const dayIncome = incomes.filter(inc => inc.date.startsWith(dateStr)).reduce((s, inc) => s + inc.amount, 0);
-    const dayExpense = expenses.filter(exp => exp.date.startsWith(dateStr)).reduce((s, exp) => s + exp.amount, 0);
+    const dateStr = localDayKey(d);
+    const dayIncome = incomes.filter(inc => localDayKey(inc.date) === dateStr).reduce((s, inc) => s + inc.amount, 0);
+    const dayExpense = expenses.filter(exp => localDayKey(exp.date) === dateStr).reduce((s, exp) => s + exp.amount, 0);
     return { day: d.toLocaleDateString(dateLocale(), { weekday: "short" }), income: dayIncome, expense: dayExpense };
   });
 
