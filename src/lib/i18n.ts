@@ -2,6 +2,7 @@
 export type Language = 'en' | 'hi';
 
 const translations = {
+  'cex.scoreNote': { en: 'Experimental score from what you logged. Not a CIBIL/bureau score.', hi: 'आपकी लिखी जानकारी से बना प्रयोगात्मक स्कोर। यह CIBIL/ब्यूरो स्कोर नहीं है।' },
   'err.amountRange': { en: 'Enter an amount between ₹1 and ₹1,00,000', hi: '₹1 से ₹1,00,000 के बीच रकम लिखें' },
   'welcome.f.learn': { en: 'Learn & Grow', hi: 'सीखें और बढ़ें' },
   'welcome.f.learnDesc': { en: 'Short money lessons', hi: 'पैसों की छोटी सीख' },
@@ -219,7 +220,7 @@ const translations = {
   'score.yes': { en: 'Yes', hi: 'हाँ' },
   'score.no': { en: 'No', hi: 'नहीं' },
   'score.unit.days': { en: 'days', hi: 'दिन' },
-  'score.modelNote': { en: 'Scored by RozanaPay scorecard v1 — an ML model trained on simulated data while we collect real repayment history.', hi: 'रोज़ानापे स्कोरकार्ड v1 से बना — यह ML मॉडल अभी नकली (सिम्युलेटेड) डेटा पर सीखा है, जब तक असली भुगतान का इतिहास नहीं बनता।' },
+  'score.modelNote': { en: 'Scored by RozanaPay scorecard v1 — an ML model trained on simulated data while we collect real repayment history. This is not a CIBIL/bureau score and not a loan decision.', hi: 'रोज़ानापे स्कोरकार्ड v1 से बना — यह ML मॉडल अभी नकली (सिम्युलेटेड) डेटा पर सीखा है, जब तक असली भुगतान का इतिहास नहीं बनता। यह CIBIL/ब्यूरो स्कोर नहीं है और न ही लोन का फ़ैसला।' },
   'score.band.excellent': { en: 'Excellent', hi: 'बहुत अच्छा' },
   'score.band.good': { en: 'Good', hi: 'अच्छा' },
   'score.band.fair': { en: 'Fair', hi: 'ठीक' },

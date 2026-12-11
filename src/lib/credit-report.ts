@@ -41,7 +41,7 @@ export async function generateCreditReport(data: ReportData): Promise<Blob> {
   doc.setTextColor(20, 20, 20);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(13);
-  doc.text("Borrower Profile", margin, y);
+  doc.text("User Profile", margin, y);
   y += 8;
   autoTable(doc, {
     startY: y,
@@ -65,7 +65,7 @@ export async function generateCreditReport(data: ReportData): Promise<Blob> {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
   doc.setTextColor(90, 90, 90);
-  doc.text("RozanaPay Credit Score", margin + 16, y + 22);
+  doc.text("RozanaPay Score (experimental)", margin + 16, y + 22);
   doc.setFontSize(36);
   const scoreColor: [number, number, number] =
     score >= 700 ? [22, 163, 74] : score >= 500 ? [217, 119, 6] : [220, 38, 38];
@@ -115,7 +115,7 @@ export async function generateCreditReport(data: ReportData): Promise<Blob> {
   if (y > pageHeight - 200) { doc.addPage(); y = margin; }
   doc.setFont("helvetica", "bold");
   doc.setFontSize(13);
-  doc.text("Income & Cashflow (Last 90 Days)", margin, y);
+  doc.text("Income & Cashflow, self-reported (Last 90 Days)", margin, y);
   y += 8;
   autoTable(doc, {
     startY: y,
@@ -191,7 +191,7 @@ export async function generateCreditReport(data: ReportData): Promise<Blob> {
     doc.setFontSize(8);
     doc.setTextColor(120, 120, 120);
     doc.text(
-      "This report is generated from user-logged activity on RozanaPay. RozanaPay is not a lender; loans and BNPL are offered via regulated partner NBFCs/banks.",
+      "Generated from activity the user logged themselves; amounts are not verified. The RozanaPay Score is experimental (model trained on simulated data) and is NOT a credit bureau (e.g. CIBIL) score or a lending decision. RozanaPay is not a lender and holds no funds.",
       margin,
       pageHeight - 26,
       { maxWidth: pageWidth - margin * 2 }

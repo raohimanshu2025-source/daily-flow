@@ -165,6 +165,7 @@ export default function CreditExport() {
             <span>300</span>
             <span>900</span>
           </div>
+          <p className="text-[11px] text-muted-foreground mt-3">{t("cex.scoreNote")}</p>
         </div>
 
         {/* Score Factors */}
