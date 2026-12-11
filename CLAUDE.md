@@ -78,3 +78,9 @@ Users have low digital literacy: big tap targets, little text, Hindi + English t
 ## Known gaps (next work)
 Done since the move: honest landing stats, Privacy/Terms (`/privacy`, `/terms`, content in `src/lib/legal.ts`), account deletion (`delete-account` function), real Transactions page, honest loan KFS (no fake lender/grievance contacts), Capacitor appId `in.rozanapay.app` with no Lovable `server` block.
 Still open: real payment rails (Razorpay/Cashfree + webhooks into ledger, then set `simulated_repayments` off), real KYC provider (DigiLocker/Digio), SMS provider for phone OTP, Play Store assets (see the launch guide), UI tests, demo-only screens on `src/lib/store.ts` (Gold, Insurance, Bills, Group Savings, UPI QR), real NBFC partner in the KFS.
+
+## When to bring in outside code (owner's rule, 2026-12-12)
+Do not swap working parts for other repos before the pilot. Revisit only when:
+- Users ask for something we don't have (e.g. shared family savings) → look at simpleBudget's sharing idea.
+- Offline sync loses or duplicates entries in real use → study actualbudget/actual.
+- More languages are added (e.g. Marathi, Tamil) → consider moving to react-i18next.
