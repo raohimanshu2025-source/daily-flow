@@ -2,6 +2,21 @@
 export type Language = 'en' | 'hi';
 
 const translations = {
+  'esh.title': { en: 'Get your free e-Shram card', hi: 'अपना मुफ़्त ई-श्रम कार्ड बनवाएँ' },
+  'esh.body': { en: 'Government ID for gig and daily workers. Opens the door to accident cover, pension and health schemes.', hi: 'गिग और दिहाड़ी वर्कर्स का सरकारी पहचान पत्र। दुर्घटना बीमा, पेंशन और स्वास्थ्य योजनाओं का रास्ता।' },
+  'esh.how': { en: 'How to get it', hi: 'कैसे बनवाएँ' },
+  'esh.open': { en: 'Open e-Shram site', hi: 'ई-श्रम साइट खोलें' },
+  'esh.have': { en: 'I have it', hi: 'मेरे पास है' },
+  'esh.who': { en: 'For workers aged 16+ who are not in EPFO/ESIC and do not pay income tax. Registration is free; RozanaPay does not ask for your Aadhaar.', hi: '16+ उम्र के वर्कर जो EPFO/ESIC में नहीं हैं और इनकम टैक्स नहीं भरते। पंजीकरण मुफ़्त है; RozanaPay आपका आधार नहीं माँगता।' },
+  'esh.helpline': { en: 'e-Shram helpline: 14434', hi: 'ई-श्रम हेल्पलाइन: 14434' },
+  'streak.days': { en: '🔥 {n} days in a row', hi: '🔥 लगातार {n} दिन' },
+  'streak.start': { en: 'Start a streak', hi: 'सिलसिला शुरू करें' },
+  'streak.startBody': { en: 'Write down today\'s earnings. Do it daily to see your money clearly.', hi: 'आज की कमाई लिखें। रोज़ लिखेंगे तो पैसे का हिसाब साफ़ दिखेगा।' },
+  'streak.keep': { en: 'Add today\'s earnings to keep it going', hi: 'सिलसिला बनाए रखने के लिए आज की कमाई लिखें' },
+  'streak.doneToday': { en: 'Done for today. See you tomorrow!', hi: 'आज का हो गया। कल फिर मिलते हैं!' },
+  'voice.photo': { en: 'Payout screenshot', hi: 'पेमेंट का स्क्रीनशॉट' },
+  'voice.photoNote': { en: 'Photo of your app payout or UPI receipt. AI reads the amount; the photo is not saved.', hi: 'ऐप पेआउट या UPI रसीद की फ़ोटो। AI रकम पढ़ता है; फ़ोटो सेव नहीं होती।' },
+  'voice.photoBad': { en: 'Could not open that picture. Try a screenshot (JPG or PNG).', hi: 'यह फ़ोटो नहीं खुली। स्क्रीनशॉट (JPG या PNG) आज़माएँ।' },
   'cex.scoreNote': { en: 'Experimental score from what you logged. Not a CIBIL/bureau score.', hi: 'आपकी लिखी जानकारी से बना प्रयोगात्मक स्कोर। यह CIBIL/ब्यूरो स्कोर नहीं है।' },
   'err.amountRange': { en: 'Enter an amount between ₹1 and ₹1,00,000', hi: '₹1 से ₹1,00,000 के बीच रकम लिखें' },
   'welcome.f.learn': { en: 'Learn & Grow', hi: 'सीखें और बढ़ें' },
@@ -680,7 +695,7 @@ const translations = {
   'ben.showMore': { en: 'Show {n} more schemes', hi: '{n} और योजनाएं दिखाएं' },
   'ben.howTo': { en: 'How to apply', hi: 'आवेदन कैसे करें' },
   'ben.s.jandhan.steps': { en: 'Go to any bank branch or bank mitra with your Aadhaar | Ask to open a Jan Dhan (zero-balance) account | Fill the short form and collect your RuPay card', hi: 'आधार लेकर किसी बैंक शाखा या बैंक मित्र के पास जाएं | जन धन (ज़ीरो बैलेंस) खाता खोलने को कहें | छोटा फ़ॉर्म भरें और RuPay कार्ड लें' },
-  'ben.s.eshram.steps': { en: 'Open eshram.gov.in or visit a CSC | Enter your Aadhaar-linked mobile and verify the OTP | Fill your work and bank details, then download your UAN card', hi: 'eshram.gov.in खोलें या CSC जाएं | आधार से जुड़ा मोबाइल डालें और OTP से पुष्टि करें | काम और बैंक की जानकारी भरें, फिर UAN कार्ड डाउनलोड करें' },
+  'ben.s.eshram.steps': { en: 'Open eshram.gov.in (app workers: choose "New Platform Worker") or visit a CSC | Enter your Aadhaar-linked mobile and verify the OTP | Answer "No" for EPFO/ESIC, fill work and bank details, then download your UAN card', hi: 'eshram.gov.in खोलें (ऐप वाले वर्कर "New Platform Worker" चुनें) या CSC जाएं | आधार से जुड़ा मोबाइल डालें और OTP से पुष्टि करें | EPFO/ESIC पर "नहीं" चुनें, काम और बैंक की जानकारी भरें, फिर UAN कार्ड डाउनलोड करें' },
   'ben.s.ayushman.steps': { en: 'Open beneficiary.nha.gov.in | Check your name with your mobile or Aadhaar | If listed, get your Ayushman card at a CSC or empanelled hospital', hi: 'beneficiary.nha.gov.in खोलें | मोबाइल या आधार से अपना नाम देखें | नाम हो तो CSC या जुड़े अस्पताल से आयुष्मान कार्ड बनवाएं' },
   'ben.s.pmsym.steps': { en: 'Visit a CSC with Aadhaar and your bank passbook | Ask for PM-SYM enrolment; pay the first contribution there | Later contributions are auto-debited every month', hi: 'आधार और बैंक पासबुक लेकर CSC जाएं | PM-SYM में नाम लिखवाएं; पहली किस्त वहीं जमा करें | आगे की किस्त हर महीने खाते से अपने-आप कटेगी' },
   'ben.s.apy.steps': { en: 'Visit your bank branch or use net banking | Fill the Atal Pension form and choose your pension amount | The monthly amount is auto-debited', hi: 'अपनी बैंक शाखा जाएं या नेट बैंकिंग इस्तेमाल करें | अटल पेंशन फ़ॉर्म भरें और पेंशन रकम चुनें | हर महीने की रकम अपने-आप कटेगी' },
@@ -727,7 +742,7 @@ const translations = {
   'ben.s.jandhan.docs': { en: 'Aadhaar, mobile number', hi: 'आधार, मोबाइल नंबर' },
 
   'ben.s.eshram.name': { en: 'e-Shram card', hi: 'ई-श्रम कार्ड' },
-  'ben.s.eshram.get': { en: 'Official ID (UAN) for informal workers. Opens the door to welfare schemes; app-based workers need it for the announced health cover.', hi: 'असंगठित मज़दूरों का सरकारी पहचान पत्र (UAN)। कल्याण योजनाओं का रास्ता; ऐप वाले वर्कर्स के लिए घोषित स्वास्थ्य कवर के लिए ज़रूरी।' },
+  'ben.s.eshram.get': { en: 'Free government ID (UAN) for gig and informal workers. Since Nov 2025 the law recognises gig workers, and this card is the way into their welfare schemes. It stays with you across apps and cities.', hi: 'गिग और असंगठित वर्कर्स का मुफ़्त सरकारी पहचान पत्र (UAN)। नवंबर 2025 से कानून गिग वर्कर्स को मान्यता देता है, और उनकी कल्याण योजनाओं का रास्ता यही कार्ड है। ऐप या शहर बदलने पर भी साथ रहता है।' },
   'ben.s.eshram.cost': { en: 'Free', hi: 'मुफ़्त' },
   'ben.s.eshram.docs': { en: 'Aadhaar, Aadhaar-linked mobile, bank account', hi: 'आधार, आधार से जुड़ा मोबाइल, बैंक खाता' },
 

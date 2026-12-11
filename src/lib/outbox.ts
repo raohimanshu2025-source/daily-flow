@@ -11,7 +11,7 @@ export interface OutboxEntry {
   userId: string;
   date: string; // ISO time the entry was made (kept when sent later)
   createdAt: string;
-  via: "tap" | "voice" | "text";
+  via: "tap" | "voice" | "text" | "photo";
   payload: Record<string, unknown>;
 }
 

@@ -41,3 +41,10 @@ test("occupation mapping", () => {
   assert.equal(workFromOccupation("Street Vendor"), "vendor");
   assert.equal(workFromOccupation(undefined), undefined);
 });
+
+test("e-Shram: 16 and above, no upper age (PIB Aug 2026)", () => {
+  assert.ok(!ids({ ...base, age: 15 }).includes("eshram"));
+  assert.ok(ids({ ...base, age: 16 }).includes("eshram"));
+  assert.ok(ids({ ...base, age: 62 }).includes("eshram"));
+  assert.ok(!ids({ ...base, age: 62, tax: "yes" }).includes("eshram"));
+});

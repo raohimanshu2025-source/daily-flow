@@ -161,7 +161,7 @@ export function useAddIncome() {
   const { user } = useAuth();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (log: { amount: number; source: string; payment_type: string; via?: 'tap' | 'voice' | 'text' }) => {
+    mutationFn: async (log: { amount: number; source: string; payment_type: string; via?: 'tap' | 'voice' | 'text' | 'photo' }) => {
       const entry: OutboxEntry = {
         ...newIds(), kind: 'income', userId: user!.id, date: new Date().toISOString(), createdAt: new Date().toISOString(),
         via: log.via ?? 'tap', payload: { amount: log.amount, source: log.source, payment_type: log.payment_type },
@@ -409,7 +409,7 @@ export function useAddExpense() {
   const { user } = useAuth();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ via, ...exp }: { amount: number; category: string; note: string; via?: 'tap' | 'voice' | 'text' }) => {
+    mutationFn: async ({ via, ...exp }: { amount: number; category: string; note: string; via?: 'tap' | 'voice' | 'text' | 'photo' }) => {
       const entry: OutboxEntry = {
         ...newIds(), kind: 'expense', userId: user!.id, date: new Date().toISOString(), createdAt: new Date().toISOString(),
         via: via ?? 'tap', payload: { amount: exp.amount, category: exp.category, note: exp.note },

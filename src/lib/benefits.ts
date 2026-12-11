@@ -2,7 +2,7 @@
 // All visible text lives in src/lib/i18n.ts under `ben.*`.
 // Rules can change: re-check every scheme against its official site and update BENEFITS_CHECKED_ON.
 
-export const BENEFITS_CHECKED_ON = "2026-10-03";
+export const BENEFITS_CHECKED_ON = "2026-12-12";
 
 export type Work = "platform" | "driver" | "vendor" | "construction" | "shop" | "other";
 export type IncomeBand = "lt10" | "10to15" | "15to25" | "gt25";
@@ -50,7 +50,8 @@ export const SCHEMES: Scheme[] = [
     id: "eshram",
     priority: 2,
     url: "https://eshram.gov.in/",
-    match: (a) => all(between(a, 16, 59) ? "yes" : "no", notCovered(a), notTaxPayer(a)),
+    // PIB (Aug 2026): any unorganised worker aged 16+ who is not EPFO/ESIC and not an income-tax payer. No upper age.
+    match: (a) => all(a.age >= 16 ? "yes" : "no", notCovered(a), notTaxPayer(a)),
   },
   {
     id: "ayushman",

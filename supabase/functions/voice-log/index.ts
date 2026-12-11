@@ -1,4 +1,4 @@
-// Voice / free-text logging: "आज डिलीवरी से 650 कमाए" -> { kind: "income", amount: 650, source: "Delivery" }.
+// Voice / free-text / screenshot logging: "आज डिलीवरी से 650 कमाए" -> { kind: "income", amount: 650, source: "Delivery" }.
 // Returns a DRAFT only — the app shows it and the user taps Save. Nothing is written here.
 // Uses Google Gemini directly (audio understanding). Secrets: AI_API_KEY (Gemini key),
 // optional VOICE_MODEL / VOICE_FALLBACK_MODEL.
@@ -13,6 +13,8 @@ const json = (body: unknown, status = 200) =>
 
 const MAX_AUDIO_B64 = 2_000_000; // ~1.5 MB of audio ≈ 1–2 minutes of speech; we ask for ≤ 15 s
 const MAX_TEXT = 300;
+const MAX_IMAGE_B64 = 4_000_000; // the app sends a JPEG shrunk to ≤ 2000 px
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const AUDIO_TYPES: Record<string, string> = {
   "audio/webm": "audio/webm", "audio/ogg": "audio/ogg", "audio/mp4": "audio/m4a", "audio/m4a": "audio/m4a",
   "audio/mpeg": "audio/mpeg", "audio/mp3": "audio/mp3", "audio/wav": "audio/wav", "audio/aac": "audio/aac",
@@ -32,7 +34,13 @@ Rules:
 - For income, source is a short English label with a capital first letter (e.g. Delivery, Driving, Labour work, Shop sales, Tips). Default "Work".
 - For expense, category must be one of: ${EXPENSE_CATEGORIES.join(", ")}; note is a few words describing it.
 - payment_type is "upi" only if UPI/online/PhonePe/GPay/Paytm is mentioned, otherwise "cash".
-- transcript is what the user said, in the language they said it.`;
+- transcript is what the user said, in the language they said it.
+If a picture is given instead, it is usually a screenshot of a payout/earnings screen from a gig app
+(Swiggy, Zomato, Uber, Ola, Rapido, Zepto, Blinkit, Porter, Urban Company, etc.) or a UPI payment receipt:
+- Earnings/payout/"received" screen -> income; amount is the main total earned or paid out shown; source is the app name (e.g. Swiggy).
+- UPI "paid to"/"sent" receipt -> expense; pick the closest category.
+- If several totals are shown, use the biggest clearly labelled total for the period; if none is clear, use 0 and kind "unknown".
+- transcript is a short neutral description such as "Swiggy weekly payout". Never copy names, phone numbers, UPI IDs or account numbers.`;
 
 const SCHEMA = {
   type: "OBJECT",
@@ -72,6 +80,11 @@ Deno.serve(async (req) => {
       const mime = AUDIO_TYPES[base];
       if (!mime) return json({ error: "UNSUPPORTED_AUDIO" }, 415);
       parts.push({ text: "The user's voice message:" }, { inlineData: { mimeType: mime, data: body.audio } });
+    } else if (typeof body?.image === "string" && body.image.length > 0) {
+      if (body.image.length > MAX_IMAGE_B64) return json({ error: "TOO_LONG" }, 413);
+      const mime = String(body.mimeType ?? "").split(";")[0].trim().toLowerCase();
+      if (!IMAGE_TYPES.includes(mime)) return json({ error: "UNSUPPORTED_IMAGE" }, 415);
+      parts.push({ text: "The user's screenshot:" }, { inlineData: { mimeType: mime, data: body.image } });
     } else if (typeof body?.text === "string" && body.text.trim()) {
       parts.push({ text: `The user typed: """${body.text.trim().slice(0, MAX_TEXT)}"""` });
     } else {

@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useCloseOnBack } from "@/lib/back-stack";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import { Mic, Square, Loader2, Keyboard, Check, RotateCcw, X } from "lucide-react";
+import { Mic, Square, Loader2, Keyboard, Check, RotateCcw, X, Camera } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAddIncome, useAddExpense } from "@/hooks/use-cloud-data";
@@ -34,6 +34,26 @@ const blobToBase64 = (blob: Blob) =>
     r.readAsDataURL(blob);
   });
 
+// Shrink a photo/screenshot to a JPEG of at most 2000 px on the long side before sending it.
+const imageToJpegBase64 = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 2000 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.width * scale));
+      c.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = c.getContext("2d");
+      URL.revokeObjectURL(url);
+      if (!ctx) return reject(new Error("canvas"));
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL("image/jpeg", 0.8).split(",")[1] ?? "");
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("image")); };
+    img.src = url;
+  });
+
 /** Bottom sheet: speak (or type) one money entry, review the draft, tap Save. */
 export default function VoiceLogSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   useCloseOnBack(open, onClose);
@@ -42,6 +62,8 @@ export default function VoiceLogSheet({ open, onClose }: { open: boolean; onClos
   const [text, setText] = useState("");
   const [seconds, setSeconds] = useState(0);
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [fromPhoto, setFromPhoto] = useState(false);
+  const fileRef = useRef<HTMLInputElement | null>(null);
   const recRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<number | null>(null);
@@ -54,12 +76,12 @@ export default function VoiceLogSheet({ open, onClose }: { open: boolean; onClos
 
   const reset = () => {
     clearTimer(); stopTracks(); recRef.current = null;
-    setStage("idle"); setDraft(null); setText(""); setSeconds(0); setTyping(!canRecord);
+    setStage("idle"); setDraft(null); setText(""); setSeconds(0); setTyping(!canRecord); setFromPhoto(false);
   };
 
   useEffect(() => { if (open) reset(); return () => { clearTimer(); stopTracks(); }; }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const send = async (payload: { audio?: string; mimeType?: string; text?: string }) => {
+  const send = async (payload: { audio?: string; mimeType?: string; text?: string; image?: string }) => {
     setStage("thinking");
     const { data, error } = await supabase.functions.invoke("voice-log", { body: payload });
     if (error || !data || data.error) {
@@ -105,15 +127,26 @@ export default function VoiceLogSheet({ open, onClose }: { open: boolean; onClos
     }
   };
 
+  const onPhoto = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    let image = "";
+    try { image = await imageToJpegBase64(file); } catch { toast.error(t("voice.photoBad")); return; }
+    if (!image) { toast.error(t("voice.photoBad")); return; }
+    setFromPhoto(true);
+    await send({ image, mimeType: "image/jpeg" });
+  };
+
   const stopRecording = () => recRef.current?.state === "recording" && recRef.current.stop();
 
   const save = async () => {
     if (!draft || draft.amount <= 0) return;
     try {
       if (draft.kind === "income") {
-        await addIncome.mutateAsync({ amount: draft.amount, source: draft.source || "Work", payment_type: draft.payment_type, via: typing ? "text" : "voice" });
+        await addIncome.mutateAsync({ amount: draft.amount, source: draft.source || "Work", payment_type: draft.payment_type, via: fromPhoto ? "photo" : typing ? "text" : "voice" });
       } else {
-        await addExpense.mutateAsync({ amount: draft.amount, category: draft.category, note: draft.note || draft.transcript.slice(0, 60), via: typing ? "text" : "voice" });
+        await addExpense.mutateAsync({ amount: draft.amount, category: draft.category, note: draft.note || draft.transcript.slice(0, 60), via: fromPhoto ? "photo" : typing ? "text" : "voice" });
       }
       toast.success(draft.kind === "income" ? t("voice.savedIncome") : t("voice.savedExpense"));
       onClose();
@@ -189,6 +222,17 @@ export default function VoiceLogSheet({ open, onClose }: { open: boolean; onClos
                 <Mic className="h-4 w-4" /> {t("voice.speakInstead")}
               </button>
             )}
+          </div>
+        )}
+
+        {stage === "idle" && (
+          <div className="mt-4">
+            <button onClick={() => fileRef.current?.click()}
+              className="w-full py-3 rounded-xl border-2 border-dashed border-primary/40 text-primary font-bold text-sm flex items-center justify-center gap-2">
+              <Camera className="h-4 w-4" /> {t("voice.photo")}
+            </button>
+            <p className="text-[11px] text-muted-foreground text-center mt-1.5">{t("voice.photoNote")}</p>
+            <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPhoto} />
           </div>
         )}
 
