@@ -20,7 +20,13 @@ Deno.serve(async (req) => {
     );
 
     const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) throw new Error("Unauthorized");
+    if (authError || !user) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    const { data: quotaOk } = await supabase.rpc("use_ai_quota", { _fn: "smart-nudges" });
+    if (quotaOk !== true) {
+      return new Response(JSON.stringify({ error: "Smart nudges are busy right now. Please try again in a minute." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     let persist = false;
     if (req.method === "POST") {
@@ -63,7 +69,7 @@ Deno.serve(async (req) => {
 
     const prompt = `Analyze this Indian daily wage worker's financial data and give exactly 5 personalized, actionable financial nudges. Each nudge should be specific to their data.
 
-User profile: ${userData.profile?.name || 'User'}, ${userData.profile?.occupation || 'Worker'}, ${userData.profile?.city || 'India'}
+User profile: ${userData.profile?.occupation || 'Worker'}, ${userData.profile?.city || 'India'}
 Last 30 days income: ₹${totalIncome} from ${userData.income.length} entries
 Last 30 days expenses: ₹${totalExpenses} from ${userData.expenses.length} entries  
 Top expense categories: ${[...new Set(userData.expenses.map((e: any) => e.category))].join(', ') || 'None'}
@@ -166,7 +172,7 @@ Return JSON array with exactly 5 nudges.`;
     });
   } catch (e) {
     console.error("smart-nudges error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
+    return new Response(JSON.stringify({ error: "Smart nudges are not available right now." }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }

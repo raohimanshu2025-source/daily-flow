@@ -42,6 +42,8 @@ Deno.serve(async (req) => {
     );
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return json({ error: "Please sign in to use the assistant." }, 401);
+    const { data: quotaOk } = await supabase.rpc("use_ai_quota", { _fn: "chat" });
+    if (quotaOk !== true) return json({ error: "You've sent a lot of messages. Please try again in an hour." }, 429);
 
     // 2. Validate input
     const body = await req.json().catch(() => null);

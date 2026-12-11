@@ -58,6 +58,8 @@ Deno.serve(async (req) => {
     });
     const { data: { user } } = await sb.auth.getUser();
     if (!user) return json({ error: "Sign in required" }, 401);
+    const { data: quotaOk } = await sb.rpc("use_ai_quota", { _fn: "voice-log" });
+    if (quotaOk !== true) return json({ error: "BUSY" }, 429);
 
     const apiKey = Deno.env.get("AI_API_KEY");
     if (!apiKey) return json({ error: "NOT_CONFIGURED" }, 503);
