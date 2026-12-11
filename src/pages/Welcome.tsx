@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, Shield, Zap, PiggyBank, TrendingUp, Star, Landmark, ChevronRight } from "lucide-react";
+import { ArrowRight, Shield, Zap, PiggyBank, TrendingUp, Star, Landmark, ChevronRight, GraduationCap } from "lucide-react";
+import { FEATURES } from "@/lib/features";
 import { useLanguage } from "@/hooks/use-language";
 import LangToggle from "@/components/LangToggle";
 import logo from "@/assets/rozanapay-logo.png";
@@ -9,7 +10,10 @@ import { t } from "@/lib/i18n";
 const features = [
   { icon: TrendingUp, title: "welcome.f.income", desc: "welcome.f.incomeDesc", emoji: "💰", bg: "gradient-primary", shadow: "shadow-glow" },
   { icon: PiggyBank, title: "welcome.f.savings", desc: "welcome.f.savingsDesc", emoji: "🐷", bg: "gradient-success", shadow: "shadow-glow-success" },
-  { icon: Zap, title: "welcome.f.loans", desc: "welcome.f.loansDesc", emoji: "⚡", bg: "gradient-warm", shadow: "shadow-glow-secondary" },
+  // While lending is off (no licensed lending partner yet) the landing page does not advertise loans.
+  FEATURES.lending
+    ? { icon: Zap, title: "welcome.f.loans", desc: "welcome.f.loansDesc", emoji: "⚡", bg: "gradient-warm", shadow: "shadow-glow-secondary" }
+    : { icon: GraduationCap, title: "welcome.f.learn", desc: "welcome.f.learnDesc", emoji: "📚", bg: "gradient-warm", shadow: "shadow-glow-secondary" },
   { icon: Landmark, title: "welcome.f.schemes", desc: "welcome.f.schemesDesc", emoji: "🏛️", bg: "gradient-cool", shadow: "" },
 ];
 
@@ -111,7 +115,7 @@ export default function Welcome() {
             <p className="text-white/60 text-xs mb-4">{t("welcome.heroDesc")}</p>
             <div className="flex gap-4">
               {[
-                { label: "₹500–10K", sub: t("welcome.stat.loans") },
+                FEATURES.lending ? { label: "₹500–10K", sub: t("welcome.stat.loans") } : { label: "₹0", sub: t("welcome.stat.free") },
                 { label: "300–900", sub: t("welcome.stat.score") },
                 { label: t("welcome.stat.lang.value"), sub: t("welcome.stat.lang") },
               ].map((stat, i) => (

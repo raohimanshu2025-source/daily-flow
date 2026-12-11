@@ -2,6 +2,9 @@
 export type Language = 'en' | 'hi';
 
 const translations = {
+  'welcome.f.learn': { en: 'Learn & Grow', hi: 'सीखें और बढ़ें' },
+  'welcome.f.learnDesc': { en: 'Short money lessons', hi: 'पैसों की छोटी सीख' },
+  'welcome.stat.free': { en: 'Free to use', hi: 'मुफ़्त' },
   'sav.activeGoals': { en: 'active goals', hi: 'चालू लक्ष्य' },
   'sav.autoSave': { en: 'Auto-save ₹{n}/day', hi: 'रोज़ ₹{n} अपने आप बचत' },
   'sav.addBtn': { en: '+ Add', hi: '+ जोड़ें' },
