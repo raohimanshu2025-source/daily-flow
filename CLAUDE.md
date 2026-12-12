@@ -47,7 +47,8 @@ Users have low digital literacy: big tap targets, little text, Hindi + English t
 - OTP requests are rate-limited server-side.
 
 ## Backend (since 2026-10-03)
-- Own Supabase project `pgwhilwdivniwzrwimae` (Mumbai, ap-south-1); site hosted on Netlify at https://rozanapay.netlify.app (auto-deploys from `main`). Lovable Cloud is no longer used.
+- Own Supabase project `pgwhilwdivniwzrwimae` (Mumbai, ap-south-1). Lovable Cloud is no longer used.
+- Hosting (since 2026-12-12): Cloudflare Workers static assets at https://rozanapay.shalurao321.workers.dev (free plan; Workers Builds auto-deploys from `main`; build `npm run build`, deploy `npx wrangler deploy`, config `wrangler.jsonc` with SPA fallback; headers in `public/_headers`; Node from `.node-version`). Install is strict `npm ci`, so keep `package-lock.json` in sync (CI uses `npm ci` too). Netlify (https://rozanapay.netlify.app, `netlify.toml`) is the old host: free credits ran out, deploys paused.
 - Auth email (since 2026-12-09): custom SMTP via Resend from `noreply@rozanapay.app` (domain `rozanapay.app` on Name.com, GitHub Student Pack free year; renewal is ~₹2,600/yr, consider `rozanapay.in`). DNS: DKIM TXT `resend._domainkey`, CNAMEs `send` + `rsend`, DMARC `p=none`. Supabase email rate limit 100/hour. The Resend API key lives only in Supabase SMTP settings.
 - `supabase/migrations/20261003000000_security_and_money_fixes.sql` documents the security/money fixes on top of the original 13 migrations.
 - Loans: users may only INSERT `pending` loans of ₹500–10,000 (trigger `guard_loan_insert`). Statuses: pending → disbursed → (overdue) → repaid; also approved/rejected/closed.
