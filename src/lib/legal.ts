@@ -9,7 +9,7 @@ export const LEGAL_CONFIG = {
   operator: "RozanaPay",
   contactEmail: "raohimanshu775@gmail.com",
   grievanceOfficer: "Himanshu Rao",
-  lastUpdated: "22 November 2026",
+  lastUpdated: "12 December 2026",
 };
 
 export type LegalSection = { heading: string; body: string[] };
@@ -53,7 +53,7 @@ const privacyEn = (): LegalDoc => ({
       heading: "3. Why we use it",
       body: [
         "To run your account and show your income, savings and loans.",
-        "To calculate your RozanaPay credit score from your activity in the app.",
+        "To calculate your RozanaPay Score (an experimental estimate, not a credit bureau score) from your activity in the app.",
         "To give tips and answers through the AI assistant and smart nudges.",
         "To review KYC, handle support requests, prevent fraud and meet legal duties.",
         "We do not sell your personal data. We do not use it for advertising.",
@@ -135,7 +135,7 @@ const privacyHi = (): LegalDoc => ({
       heading: "3. हम इसका उपयोग क्यों करते हैं",
       body: [
         "आपका खाता चलाने और आपकी आय, बचत और लोन दिखाने के लिए।",
-        "ऐप में आपकी गतिविधि से आपका रोज़ानापे क्रेडिट स्कोर बनाने के लिए।",
+        "ऐप में आपकी गतिविधि से आपका रोज़ानापे स्कोर (एक प्रयोगात्मक अनुमान, क्रेडिट ब्यूरो स्कोर नहीं) बनाने के लिए।",
         "AI सहायक और स्मार्ट सुझावों के ज़रिए सलाह देने के लिए।",
         "KYC जाँचने, शिकायतें सुलझाने, धोखाधड़ी रोकने और कानूनी नियम मानने के लिए।",
         "हम आपकी जानकारी नहीं बेचते। हम इसे विज्ञापन के लिए उपयोग नहीं करते।",
@@ -195,7 +195,7 @@ const termsEn = (): LegalDoc => ({
     {
       heading: "1. What RozanaPay is",
       body: [
-        "RozanaPay is an app to track your daily income and spending, build savings habits, and see a credit score based on your activity in the app.",
+        "RozanaPay is an app to track your daily income and spending, build savings habits, and see your RozanaPay Score, an experimental estimate based on your activity in the app.",
         "It is currently a pilot. No real money is moved. Loans, repayments, UPI, digital gold, insurance, bill payments and group savings are simulated.",
       ],
     },
@@ -218,7 +218,7 @@ const termsEn = (): LegalDoc => ({
       ],
     },
     {
-      heading: "5. The credit score and AI tips",
+      heading: "5. The RozanaPay Score and AI tips",
       body: [
         "The RozanaPay score is an estimate based on what you record in the app. It is not a credit bureau score and does not guarantee you a loan.",
         "The AI assistant and smart nudges give general money tips. They can be wrong and are not professional financial, legal or tax advice.",
@@ -227,7 +227,7 @@ const termsEn = (): LegalDoc => ({
     {
       heading: "6. Fair use",
       body: [
-        "Do not enter false records, try to cheat the credit score, break the app's security, or use RozanaPay for anything illegal.",
+        "Do not enter false records, try to cheat the RozanaPay Score, break the app's security, or use RozanaPay for anything illegal.",
         "We may suspend accounts that break these rules.",
       ],
     },
@@ -265,7 +265,7 @@ const termsHi = (): LegalDoc => ({
     {
       heading: "1. रोज़ानापे क्या है",
       body: [
-        "रोज़ानापे एक ऐप है जिसमें आप अपनी रोज़ की आय और खर्च लिखते हैं, बचत की आदत बनाते हैं, और ऐप में अपनी गतिविधि के आधार पर क्रेडिट स्कोर देखते हैं।",
+        "रोज़ानापे एक ऐप है जिसमें आप अपनी रोज़ की आय और खर्च लिखते हैं, बचत की आदत बनाते हैं, और ऐप में अपनी गतिविधि के आधार पर अपना रोज़ानापे स्कोर (एक प्रयोगात्मक अनुमान) देखते हैं।",
         "यह अभी एक पायलट है। कोई असली पैसा नहीं चलता। लोन, भुगतान, UPI, डिजिटल सोना, बीमा, बिल भुगतान और समूह बचत केवल प्रदर्शन के लिए हैं।",
       ],
     },
@@ -288,7 +288,7 @@ const termsHi = (): LegalDoc => ({
       ],
     },
     {
-      heading: "5. क्रेडिट स्कोर और AI सुझाव",
+      heading: "5. रोज़ानापे स्कोर और AI सुझाव",
       body: [
         "रोज़ानापे स्कोर ऐप में आपके लिखे रिकॉर्ड पर आधारित एक अनुमान है। यह क्रेडिट ब्यूरो स्कोर नहीं है और लोन की गारंटी नहीं देता।",
         "AI सहायक और स्मार्ट सुझाव पैसों की सामान्य सलाह देते हैं। ये गलत भी हो सकते हैं और पेशेवर वित्तीय, कानूनी या टैक्स सलाह नहीं हैं।",
@@ -297,7 +297,7 @@ const termsHi = (): LegalDoc => ({
     {
       heading: "6. सही उपयोग",
       body: [
-        "झूठे रिकॉर्ड न डालें, क्रेडिट स्कोर से धोखा करने की कोशिश न करें, ऐप की सुरक्षा न तोड़ें, और रोज़ानापे का उपयोग किसी गैरकानूनी काम के लिए न करें।",
+        "झूठे रिकॉर्ड न डालें, रोज़ानापे स्कोर से धोखा करने की कोशिश न करें, ऐप की सुरक्षा न तोड़ें, और रोज़ानापे का उपयोग किसी गैरकानूनी काम के लिए न करें।",
         "इन नियमों को तोड़ने वाले खाते हम बंद कर सकते हैं।",
       ],
     },

@@ -2,6 +2,7 @@
 export type Language = 'en' | 'hi';
 
 const translations = {
+  'score.updated': { en: 'RozanaPay Score updated', hi: 'RozanaPay स्कोर अपडेट हो गया' },
   'esh.title': { en: 'Get your free e-Shram card', hi: 'अपना मुफ़्त ई-श्रम कार्ड बनवाएँ' },
   'esh.body': { en: 'Government ID for gig and daily workers. Opens the door to accident cover, pension and health schemes.', hi: 'गिग और दिहाड़ी वर्कर्स का सरकारी पहचान पत्र। दुर्घटना बीमा, पेंशन और स्वास्थ्य योजनाओं का रास्ता।' },
   'esh.how': { en: 'How to get it', hi: 'कैसे बनवाएँ' },
@@ -110,7 +111,7 @@ const translations = {
   'dash.saveMoney': { en: 'Save Money', hi: 'पैसे बचाएं' },
   'dash.sendMoney': { en: 'Send Money', hi: 'पैसे भेजें' },
   'dash.getLoan': { en: 'Get Loan', hi: 'लोन लें' },
-  'dash.creditScore': { en: 'Credit Score', hi: 'क्रेडिट स्कोर' },
+  'dash.creditScore': { en: 'RozanaPay Score', hi: 'RozanaPay स्कोर' },
   'dash.activeLoans': { en: 'Active Loans', hi: 'सक्रिय लोन' },
   'dash.exploreServices': { en: 'Explore Services', hi: 'सेवाएं देखें' },
   'dash.recentActivity': { en: 'Recent Activity', hi: 'हाल की गतिविधि' },
@@ -286,14 +287,14 @@ const translations = {
 
   // Welcome (landing) — honest product facts, no invented metrics
   'welcome.stat.loans': { en: 'Micro-loans', hi: 'छोटे लोन' },
-  'welcome.stat.score': { en: 'Credit score', hi: 'क्रेडिट स्कोर' },
+  'welcome.stat.score': { en: 'RozanaPay Score', hi: 'RozanaPay स्कोर' },
   'welcome.stat.lang.value': { en: 'हिं + EN', hi: 'हिं + EN' },
   'welcome.stat.lang': { en: 'Languages', hi: 'भाषाएं' },
   'welcome.trust': { en: 'Secure login • Your data stays private', hi: 'सुरक्षित लॉगिन • आपका डेटा निजी रहता है' },
   'welcome.tagline': { en: 'Daily earnings. Better life.', hi: 'रोज़ की कमाई। बेहतर ज़िंदगी।' },
   'welcome.builtFor': { en: 'Built for', hi: 'इनके लिए बना' },
   'welcome.audience': { en: 'Daily Wage Earners', hi: 'रोज़ कमाने वाले' },
-  'welcome.heroDesc': { en: 'Track income, save smartly, build your credit score — all in one app', hi: 'कमाई लिखें, समझदारी से बचाएं, अपना क्रेडिट स्कोर बनाएं — एक ही ऐप में' },
+  'welcome.heroDesc': { en: 'Track income, save smartly, build your RozanaPay Score — all in one app', hi: 'कमाई लिखें, समझदारी से बचाएं, अपना RozanaPay स्कोर बनाएं — एक ही ऐप में' },
   'welcome.f.income': { en: 'Track Income', hi: 'कमाई लिखें' },
   'welcome.f.incomeDesc': { en: 'Log daily earnings', hi: 'रोज़ की कमाई दर्ज करें' },
   'welcome.f.savings': { en: 'Smart Savings', hi: 'समझदार बचत' },
@@ -311,7 +312,7 @@ const translations = {
   'svc.available': { en: 'Available now', hi: 'अभी उपलब्ध' },
   'svc.expenses': { en: 'Expense Tracker', hi: 'खर्च हिसाब' },
   'svc.expensesDesc': { en: 'Track daily spending', hi: 'रोज़ का खर्च लिखें' },
-  'svc.credit': { en: 'Credit Score', hi: 'क्रेडिट स्कोर' },
+  'svc.credit': { en: 'RozanaPay Score', hi: 'RozanaPay स्कोर' },
   'svc.creditDesc': { en: 'Your score and report', hi: 'आपका स्कोर और रिपोर्ट' },
   'svc.nudges': { en: 'Smart Tips', hi: 'स्मार्ट सुझाव' },
   'svc.nudgesDesc': { en: 'Tips on your spending', hi: 'खर्च पर सुझाव' },
@@ -375,7 +376,7 @@ const translations = {
   'nudge.fb.save.title': { en: 'Save Daily', hi: 'रोज़ बचाएँ' },
   'nudge.fb.save.msg': { en: 'Even ₹10/day adds up to ₹3,650/year. Start small!', hi: 'रोज़ सिर्फ़ ₹10 भी साल में ₹3,650 बन जाते हैं। थोड़े से शुरू करें!' },
   'nudge.fb.credit.title': { en: 'Build Credit', hi: 'स्कोर बढ़ाएँ' },
-  'nudge.fb.credit.msg': { en: 'Timely loan repayments boost your credit score significantly.', hi: 'लोन समय पर चुकाने से आपका क्रेडिट स्कोर काफ़ी बढ़ता है।' },
+  'nudge.fb.credit.msg': { en: 'Timely loan repayments improve your RozanaPay Score.', hi: 'लोन समय पर चुकाने से आपका RozanaPay स्कोर बेहतर होता है।' },
   'cex.title': { en: 'Financial Identity', hi: 'पैसों की पहचान' },
   'cex.subtitle': { en: 'Your RozanaPay credit profile', hi: 'आपकी RozanaPay क्रेडिट जानकारी' },
   'cex.scoreName': { en: 'RozanaPay Score', hi: 'RozanaPay स्कोर' },
@@ -607,8 +608,8 @@ const translations = {
 
   // Loans page
   'loanpg.title': { en: 'Micro Loans', hi: 'छोटे लोन' },
-  'loanpg.titleScore': { en: 'Credit Score', hi: 'क्रेडिट स्कोर' },
-  'loanpg.yourScore': { en: 'Your Credit Score', hi: 'आपका क्रेडिट स्कोर' },
+  'loanpg.titleScore': { en: 'RozanaPay Score', hi: 'RozanaPay स्कोर' },
+  'loanpg.yourScore': { en: 'Your RozanaPay Score', hi: 'आपका RozanaPay स्कोर' },
   'loanpg.maxEligible': { en: 'Max eligible', hi: 'अधिकतम पात्रता' },
   'loanpg.apply': { en: 'Apply for Loan', hi: 'लोन के लिए आवेदन करें' },
   'loanpg.yourLoans': { en: 'Your Loans ({n} active)', hi: 'आपके लोन ({n} चालू)' },

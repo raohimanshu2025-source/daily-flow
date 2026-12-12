@@ -93,7 +93,7 @@ export default function OAuthConsent() {
           <div className="flex items-start gap-2">
             <Shield className="h-4 w-4 text-primary mt-0.5 shrink-0" />
             <p className="text-xs text-foreground font-semibold leading-relaxed">
-              {clientName} will act as you — reading your income, expenses, savings, loans and credit score, and logging new entries you approve.
+              {clientName} will act as you — reading your income, expenses, savings, loans and RozanaPay Score, and logging new entries you approve.
             </p>
           </div>
         </div>

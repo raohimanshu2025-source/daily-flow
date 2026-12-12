@@ -49,7 +49,7 @@ export default defineTool({
     return {
       content: [{
         type: "text",
-        text: `Last 30 days: earned ₹${income30.toLocaleString("en-IN")}, spent ₹${expense30.toLocaleString("en-IN")} (net ₹${(income30 - expense30).toLocaleString("en-IN")}). Savings: ₹${savings.toLocaleString("en-IN")}. Active loans: ${activeLoans.length}. Credit score: ${profRes.data?.credit_score ?? "n/a"}.`,
+        text: `Last 30 days: earned ₹${income30.toLocaleString("en-IN")}, spent ₹${expense30.toLocaleString("en-IN")} (net ₹${(income30 - expense30).toLocaleString("en-IN")}). Savings: ₹${savings.toLocaleString("en-IN")}. Active loans: ${activeLoans.length}. RozanaPay Score (experimental, not a bureau score): ${profRes.data?.credit_score ?? "n/a"}.`,
       }],
       structuredContent: summary,
     };

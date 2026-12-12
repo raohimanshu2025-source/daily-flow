@@ -196,7 +196,7 @@ export default function Loans() {
         qc.invalidateQueries({ queryKey: ['credit_score_latest'] }),
         qc.invalidateQueries({ queryKey: ['profile'] }),
       ]);
-      toast.success("Credit score updated");
+      toast.success(t("score.updated"));
     } catch (e: any) {
       toast.error(e.message);
     } finally {
