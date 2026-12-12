@@ -240,9 +240,9 @@ export default function CreditExport() {
             </button>
           </div>
           <p className="text-[11px] text-center text-muted-foreground mt-4">
-            <button onClick={() => navigate("/privacy")} className="text-primary font-semibold">{t("legal.privacy")}</button>
+            <button onClick={() => navigate("/privacy")} className="text-primary font-semibold py-2.5 px-1">{t("legal.privacy")}</button>
             {" • "}
-            <button onClick={() => navigate("/terms")} className="text-primary font-semibold">{t("legal.terms")}</button>
+            <button onClick={() => navigate("/terms")} className="text-primary font-semibold py-2.5 px-1">{t("legal.terms")}</button>
           </p>
         </div>
 

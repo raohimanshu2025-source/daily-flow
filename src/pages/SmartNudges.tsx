@@ -87,7 +87,7 @@ export default function SmartNudges() {
       <div className="px-5 pt-6">
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-3">
-            <button onClick={() => navigate(-1)} aria-label={t("nudge.back")} className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center">
+            <button onClick={() => navigate(-1)} aria-label={t("nudge.back")} className="w-9 h-9 shrink-0 rounded-xl bg-muted flex items-center justify-center">
               <ArrowLeft className="h-4 w-4 text-foreground" />
             </button>
             <div>
@@ -102,7 +102,7 @@ export default function SmartNudges() {
               {t("nudge.saveFeed")}
             </button>
             <button onClick={fetchNudges} disabled={loading} aria-label={t("nudge.refresh")}
-              className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center disabled:opacity-50">
+              className="w-9 h-9 shrink-0 rounded-xl bg-primary/10 flex items-center justify-center disabled:opacity-50">
               <RefreshCw className={`h-4 w-4 text-primary ${loading ? 'animate-spin' : ''}`} />
             </button>
           </div>

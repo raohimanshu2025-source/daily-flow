@@ -330,7 +330,7 @@ export default function Dashboard() {
         <motion.div variants={fadeUp} className="mb-5">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-black text-foreground">{t('dash.exploreServices')}</h3>
-            <button onClick={() => navigate("/services")} className="text-xs text-primary font-bold flex items-center gap-0.5">
+            <button onClick={() => navigate("/services")} className="text-xs text-primary font-bold flex items-center gap-0.5 py-2.5 -my-2.5 pl-3 -mr-1">
               {t('common.seeAll')} <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -365,7 +365,7 @@ export default function Dashboard() {
         <motion.div variants={fadeUp} className="mb-6">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-black text-foreground">{t('dash.recentActivity')}</h3>
-            <button onClick={() => navigate("/transactions")} className="text-xs text-primary font-bold flex items-center gap-0.5">
+            <button onClick={() => navigate("/transactions")} className="text-xs text-primary font-bold flex items-center gap-0.5 py-2.5 -my-2.5 pl-3 -mr-1">
               {t('common.seeAll')} <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -401,7 +401,7 @@ export default function Dashboard() {
                      <CreditCard className="h-5 w-5 text-white" />}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-foreground truncate">{txLabel(txn.description)}</p>
+                    <p className="text-sm font-bold text-foreground line-clamp-2 break-words">{txLabel(txn.description)}</p>
                     <p className="text-[11px] text-muted-foreground font-medium">
                       {new Date(txn.date).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" })}
                     </p>

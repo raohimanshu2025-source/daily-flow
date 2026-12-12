@@ -82,7 +82,7 @@ export default function Support() {
             {LEGAL_CONFIG.grievanceOfficer && (
               <p className="flex items-center gap-2"><User className="h-4 w-4 text-primary" /> {LEGAL_CONFIG.grievanceOfficer}</p>
             )}
-            <a href={`mailto:${LEGAL_CONFIG.contactEmail}`} className="flex items-center gap-2 break-all">
+            <a href={`mailto:${LEGAL_CONFIG.contactEmail}`} className="flex items-center gap-2 break-all py-2 -my-2">
               <Mail className="h-4 w-4 text-primary shrink-0" /> {LEGAL_CONFIG.contactEmail}
             </a>
             <p className="flex items-center gap-2"><Clock className="h-4 w-4 text-primary" /> {t("sup.sla")}</p>

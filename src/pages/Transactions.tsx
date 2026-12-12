@@ -50,7 +50,7 @@ export default function Transactions() {
                   <Icon className="h-5 w-5" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-foreground truncate">{txLabel(txn.description)}</p>
+                  <p className="text-sm font-medium text-foreground line-clamp-2 break-words">{txLabel(txn.description)}</p>
                   <p className="text-xs text-muted-foreground">
                     {new Date(txn.date).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" })}
                     {" · "}{t(`txn.type.${type}`)}

@@ -134,7 +134,7 @@ export default function Skills() {
             <p className="text-xs text-foreground mt-0.5 mb-2">{t("sk.ownBody")}</p>
             <button
               onClick={() => { track("course_suggest_open"); navigate("/support"); }}
-              className="text-xs font-bold text-primary"
+              className="text-xs font-bold text-primary py-2.5 -my-2.5 pr-3"
             >
               {t("sk.ownCta")} →
             </button>

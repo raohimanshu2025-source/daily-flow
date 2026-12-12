@@ -59,10 +59,10 @@ export default function AdminDashboard() {
             </button>
             <h1 className="text-xl font-black text-white">Admin Dashboard 🛡️</h1>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 overflow-x-auto -mx-1 px-1 pb-1">
             {tabs.map((t) => (
               <button key={t.id} onClick={() => setTab(t.id)}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
+                className={`shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
                   tab === t.id ? "bg-white/20 text-white backdrop-blur-sm" : "text-white/60 hover:text-white/80"
                 }`}>
                 <t.icon className="h-4 w-4" /> {t.label}
