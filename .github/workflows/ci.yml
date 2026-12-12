@@ -21,7 +21,6 @@ jobs:
         run: |
           node --experimental-strip-types ml/cashflow-forecast/tests/parity.test.mts
           node --experimental-strip-types ml/cashflow-forecast/tests/safe.test.mts
-      # The lock file is out of step with package.json (old Lovable lock), so use
       # npm ci (strict, like the Cloudflare build): fails if package-lock.json is out of date.
       - run: npm ci --no-audit --no-fund
       - name: Build
