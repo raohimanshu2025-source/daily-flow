@@ -218,10 +218,11 @@ const termsEn = (): LegalDoc => ({
       ],
     },
     {
-      heading: "5. The RozanaPay Score and AI tips",
+      heading: "5. The RozanaPay Score, Coins and AI tips",
       body: [
         "The RozanaPay score is an estimate based on what you record in the app. It is not a credit bureau score and does not guarantee you a loan.",
         "The AI assistant and smart nudges give general money tips. They can be wrong and are not professional financial, legal or tax advice.",
+        "RozanaPay Coins are points for good money habits. They have no cash value and cannot be bought, sold, transferred, withdrawn or exchanged for money. They do not affect your RozanaPay Score. We may change how coins are earned or end the programme; coins earned by false records or tricks may be removed.",
       ],
     },
     {
@@ -288,10 +289,11 @@ const termsHi = (): LegalDoc => ({
       ],
     },
     {
-      heading: "5. रोज़ानापे स्कोर और AI सुझाव",
+      heading: "5. रोज़ानापे स्कोर, सिक्के और AI सुझाव",
       body: [
         "रोज़ानापे स्कोर ऐप में आपके लिखे रिकॉर्ड पर आधारित एक अनुमान है। यह क्रेडिट ब्यूरो स्कोर नहीं है और लोन की गारंटी नहीं देता।",
         "AI सहायक और स्मार्ट सुझाव पैसों की सामान्य सलाह देते हैं। ये गलत भी हो सकते हैं और पेशेवर वित्तीय, कानूनी या टैक्स सलाह नहीं हैं।",
+        "रोज़ानापे सिक्के पैसों की अच्छी आदतों के पॉइंट हैं। इनकी कोई नकद कीमत नहीं है और इन्हें खरीदा, बेचा, ट्रांसफ़र, निकाला या पैसे में बदला नहीं जा सकता। इनसे आपका रोज़ानापे स्कोर नहीं बदलता। हम सिक्के कमाने के नियम बदल सकते हैं या यह योजना बंद कर सकते हैं; झूठे रिकॉर्ड या चालाकी से कमाए गए सिक्के हटाए जा सकते हैं।",
       ],
     },
     {

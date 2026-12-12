@@ -3,6 +3,8 @@ import { ShieldCheck, ExternalLink, X, ChevronDown, Phone } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/hooks/use-language";
 import { track } from "@/lib/track";
+import { useQueryClient } from "@tanstack/react-query";
+import { claimCoins } from "@/hooks/use-coins";
 
 // Shown on the dashboard until the user says they have the card or closes it (per device).
 // We only explain and link to the official portal: no Aadhaar or other details are asked for or stored.
@@ -20,12 +22,14 @@ export default function EShramCard({ age }: { age?: number | null }) {
   useLanguage();
   const [state, setLocal] = useState(getState());
   const [open, setOpen] = useState(false);
+  const qc = useQueryClient();
   if (state) return null;
   if (age != null && age > 0 && age < 16) return null;
 
   const done = (v: "have" | "closed") => {
     setState(v); setLocal(v);
     track(v === "have" ? "eshram_have" : "eshram_close");
+    if (v === "have") claimCoins("eshram").then(() => qc.invalidateQueries({ queryKey: ["coins"] }));
   };
   const steps = t("ben.s.eshram.steps").split("|").map((s) => s.trim()).filter(Boolean);
 

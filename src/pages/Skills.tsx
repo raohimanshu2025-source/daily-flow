@@ -7,6 +7,8 @@ import MobileLayout from "@/components/MobileLayout";
 import { useLanguage } from "@/hooks/use-language";
 import { t } from "@/lib/i18n";
 import { track } from "@/lib/track";
+import { useQueryClient } from "@tanstack/react-query";
+import { claimCoins } from "@/hooks/use-coins";
 import { COURSES, LESSONS, SKILLS_CHECKED_ON, readDone, saveDone, type LessonId } from "@/lib/skills";
 
 const tf = (key: string, vars: Record<string, string | number>) =>
@@ -17,6 +19,7 @@ export default function Skills() {
   const navigate = useNavigate();
   const [open, setOpen] = useState<LessonId | null>(null);
   const [done, setDone] = useState<LessonId[]>(readDone);
+  const qc = useQueryClient();
 
   const toggle = (id: LessonId) => {
     const next = open === id ? null : id;
@@ -30,6 +33,7 @@ export default function Skills() {
     setDone(next);
     saveDone(next);
     track("lesson_done", { lesson: id });
+    claimCoins("lesson", id).then(() => qc.invalidateQueries({ queryKey: ["coins"] }));
     setOpen(null);
   };
 

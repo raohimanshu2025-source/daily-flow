@@ -2,6 +2,28 @@
 export type Language = 'en' | 'hi';
 
 const translations = {
+  'coins.title': { en: 'RozanaPay Coins', hi: 'RozanaPay सिक्के' },
+  'coins.yours': { en: 'Your coins', hi: 'आपके सिक्के' },
+  'coins.balance': { en: '🪙 {n} RozanaPay Coins', hi: '🪙 {n} RozanaPay सिक्के' },
+  'coins.cardHint': { en: 'Earn coins for good money habits', hi: 'पैसों की अच्छी आदतों पर सिक्के कमाएँ' },
+  'coins.tagline': { en: 'Earned for good money habits, not for how much you earn.', hi: 'पैसों की अच्छी आदतों के लिए मिलते हैं, कमाई कितनी है इसके लिए नहीं।' },
+  'coins.earned': { en: '🪙 +{n} coins earned!', hi: '🪙 +{n} सिक्के मिले!' },
+  'coins.howTitle': { en: 'How to earn coins', hi: 'सिक्के कैसे कमाएँ' },
+  'coins.history': { en: 'Coins you got', hi: 'मिले हुए सिक्के' },
+  'coins.empty': { en: 'No coins yet. Write today\'s earnings to get your first 10 coins!', hi: 'अभी कोई सिक्का नहीं। आज की कमाई लिखें और पहले 10 सिक्के पाएँ!' },
+  'coins.rules': { en: 'RozanaPay Coins are points for good habits. They have no cash value: they cannot be bought, sold, transferred, withdrawn or turned into money, and they do not change your RozanaPay Score. In future they may unlock partner offers; we will tell you before anything changes.', hi: 'RozanaPay सिक्के अच्छी आदतों के पॉइंट हैं। इनकी कोई नकद कीमत नहीं है: इन्हें खरीदा, बेचा, ट्रांसफ़र, निकाला या पैसे में बदला नहीं जा सकता, और इनसे आपका RozanaPay स्कोर नहीं बदलता। आगे चलकर इनसे पार्टनर ऑफ़र मिल सकते हैं; कुछ भी बदलने से पहले हम आपको बताएँगे।' },
+  'coins.way.income_day': { en: 'Write today\'s earnings', hi: 'आज की कमाई लिखें' },
+  'coins.wayNote.income_day': { en: 'Once a day, any amount', hi: 'दिन में एक बार, कोई भी रकम' },
+  'coins.way.streak_7': { en: '7 days in a row', hi: 'लगातार 7 दिन' },
+  'coins.wayNote.streak_7': { en: 'Bonus every 7th day you write earnings', hi: 'कमाई लिखने के हर 7वें लगातार दिन बोनस' },
+  'coins.way.lesson': { en: 'Finish a money lesson', hi: 'पैसों का एक पाठ पूरा करें' },
+  'coins.wayNote.lesson': { en: 'Each of the 5 lessons, once', hi: '5 में से हर पाठ, एक बार' },
+  'coins.way.eshram': { en: 'Get your e-Shram card', hi: 'अपना ई-श्रम कार्ड बनवाएँ' },
+  'coins.wayNote.eshram': { en: 'Tap "I have it" on the e-Shram card', hi: 'ई-श्रम कार्ड पर "मेरे पास है" दबाएँ' },
+  'coins.way.profile': { en: 'Complete your profile', hi: 'अपनी प्रोफ़ाइल पूरी करें' },
+  'coins.wayNote.profile': { en: 'Name, age, work and city', hi: 'नाम, उम्र, काम और शहर' },
+  'coins.way.kyc': { en: 'Get your KYC verified', hi: 'अपना KYC वेरिफ़ाई कराएँ' },
+  'coins.wayNote.kyc': { en: 'Once, after verification', hi: 'वेरिफ़िकेशन के बाद, एक बार' },
   'score.updated': { en: 'RozanaPay Score updated', hi: 'RozanaPay स्कोर अपडेट हो गया' },
   'esh.title': { en: 'Get your free e-Shram card', hi: 'अपना मुफ़्त ई-श्रम कार्ड बनवाएँ' },
   'esh.body': { en: 'Government ID for gig and daily workers. Opens the door to accident cover, pension and health schemes.', hi: 'गिग और दिहाड़ी वर्कर्स का सरकारी पहचान पत्र। दुर्घटना बीमा, पेंशन और स्वास्थ्य योजनाओं का रास्ता।' },
@@ -326,7 +348,7 @@ const translations = {
   'svc.insuranceDesc': { en: 'Low-cost cover', hi: 'कम कीमत का बीमा' },
   'svc.billsDesc': { en: 'Recharge & pay bills', hi: 'रिचार्ज और बिल भुगतान' },
   'svc.groupDesc': { en: 'Save together', hi: 'साथ मिलकर बचत' },
-  'svc.rewardsDesc': { en: 'Coins & cashback', hi: 'सिक्के और कैशबैक' },
+  'svc.rewardsDesc': { en: 'Coins for good habits', hi: 'अच्छी आदतों पर सिक्के' },
 
   // Coming soon (demo services without a licensed partner yet)
   'soon.badge': { en: 'Coming soon', hi: 'जल्द आ रहा है' },
@@ -345,7 +367,7 @@ const translations = {
   'soon.groupSavings.name': { en: 'Group Savings', hi: 'समूह बचत' },
   'soon.groupSavings.what': { en: 'Save together with people you trust.', hi: 'भरोसेमंद लोगों के साथ मिलकर बचत करें।' },
   'soon.rewards.name': { en: 'Rewards', hi: 'इनाम' },
-  'soon.rewards.what': { en: 'Coins and cashback for good money habits.', hi: 'अच्छी पैसों की आदतों पर सिक्के और कैशबैक।' },
+  'soon.rewards.what': { en: 'Coins for good money habits.', hi: 'पैसों की अच्छी आदतों पर सिक्के।' },
 
   // keys_chat_nudge_export.txt
   'chat.title': { en: 'AI Assistant 🤖', hi: 'AI सहायक 🤖' },

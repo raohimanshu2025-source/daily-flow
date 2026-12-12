@@ -25,5 +25,5 @@ export const LIVE_SERVICES = {
   insurance: false,
   bills: false,
   groupSavings: false,
-  rewards: false,
+  rewards: true, // RozanaPay Coins (points, no cash value) since 2026-12-12
 };

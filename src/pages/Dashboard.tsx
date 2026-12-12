@@ -19,6 +19,7 @@ import logo from "@/assets/rozanapay-logo.png";
 import ReminderCard from "@/components/ReminderCard";
 import StreakCard from "@/components/StreakCard";
 import EShramCard from "@/components/EShramCard";
+import CoinsCard from "@/components/CoinsCard";
 
 const stagger = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.05 } } };
 const fadeUp = { hidden: { opacity: 0, y: 15 }, show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 120 } } };
@@ -322,6 +323,9 @@ export default function Dashboard() {
 
         {/* Logging streak (habit nudge, count only) */}
         <motion.div variants={fadeUp}><StreakCard dates={incomes.map(i => i.date)} /></motion.div>
+
+        {/* RozanaPay Coins (points for habits, no cash value) */}
+        <motion.div variants={fadeUp}><CoinsCard /></motion.div>
 
         {/* e-Shram card guide (gig-worker ID under the Code on Social Security) */}
         <motion.div variants={fadeUp}><EShramCard age={(profile as any)?.age} /></motion.div>

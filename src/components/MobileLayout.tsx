@@ -1,6 +1,7 @@
 import { ReactNode, useEffect } from "react";
 import { trackDailyOpen } from "@/lib/track";
 import { useOutboxSync } from "@/hooks/use-cloud-data";
+import { useCoinWatcher } from "@/hooks/use-coins";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Home, TrendingUp, PiggyBank, LayoutGrid, BarChart3 } from "lucide-react";
@@ -21,6 +22,7 @@ export default function MobileLayout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   useEffect(() => { trackDailyOpen(); }, []);
   useOutboxSync();
+  useCoinWatcher();
 
   return (
     <div className="min-h-screen bg-background flex flex-col max-w-md mx-auto relative">

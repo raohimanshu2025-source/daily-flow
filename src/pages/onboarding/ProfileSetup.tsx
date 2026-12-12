@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, User, Check } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useUpdateProfile } from "@/hooks/use-cloud-data";
+import { claimCoins } from "@/hooks/use-coins";
 import { useLanguage } from "@/hooks/use-language";
 import { t } from "@/lib/i18n";
 import { toast } from "sonner";
@@ -51,6 +52,7 @@ export default function ProfileSetup() {
     if (!name || !age || !occupation || !city) return;
     try {
       await updateProfile.mutateAsync({ name, age: parseInt(age), occupation, city, income_type: incomeType });
+      claimCoins("check");
       toast.success(t("ps.toast.welcome"));
       navigate("/dashboard");
     } catch (err: any) {

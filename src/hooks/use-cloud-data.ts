@@ -81,6 +81,7 @@ export function useOutboxSync() {
         qc.invalidateQueries({ queryKey: ['income'] });
         qc.invalidateQueries({ queryKey: ['expenses'] });
         qc.invalidateQueries({ queryKey: ['transactions'] });
+        qc.invalidateQueries({ queryKey: ['coins'] });
       }
     };
     run();
@@ -174,6 +175,7 @@ export function useAddIncome() {
       else trackEntry(res.entry, false);
       qc.invalidateQueries({ queryKey: ['income'] });
       qc.invalidateQueries({ queryKey: ['transactions'] });
+      qc.invalidateQueries({ queryKey: ['coins'] });
     },
   });
 }
