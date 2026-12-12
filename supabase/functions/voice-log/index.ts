@@ -91,15 +91,19 @@ Deno.serve(async (req) => {
       return json({ error: "EMPTY" }, 400);
     }
 
-    // Gemini can be very slow at times. Each call gets a time limit, we move to the lighter
-    // model quickly, and the whole thing stops well before the platform's wall-clock limit.
-    const primary = Deno.env.get("VOICE_MODEL") ?? "gemini-3.8-flash";
-    const fallback = Deno.env.get("VOICE_FALLBACK_MODEL") ?? "gemini-3.5-flash-lite";
-    const deadline = Date.now() + 40_000;
+    // Gemini can be very slow at times (the bigger model often takes 15 s+ on audio).
+    // Try the fast "lite" model first, then the bigger one, then lite again; each call has
+    // its own time limit and the whole thing stops well before the platform's wall-clock limit.
+    const fast = Deno.env.get("VOICE_FALLBACK_MODEL") ?? "gemini-3.5-flash-lite";
+    const big = Deno.env.get("VOICE_MODEL") ?? "gemini-3.8-flash";
+    const deadline = Date.now() + 60_000;
+    const perCall = [20_000, 25_000, 15_000];
     let useThinkingConfig = true;
     let res: Response | null = null;
     let lastStatus = 0;
-    for (const model of [primary, fallback, fallback]) {
+    const models = [fast, big, fast];
+    for (let attempt = 0; attempt < models.length; attempt++) {
+      const model = models[attempt];
       const remaining = deadline - Date.now();
       if (remaining < 3_000) break;
       const generationConfig: Record<string, unknown> = { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0 };
@@ -109,7 +113,7 @@ Deno.serve(async (req) => {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
           body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig }),
-          signal: AbortSignal.timeout(Math.min(15_000, remaining)),
+          signal: AbortSignal.timeout(Math.min(perCall[attempt], remaining)),
         });
       } catch (e) {
         console.error("voice-log AI timeout/network:", model, String(e));
@@ -121,7 +125,7 @@ Deno.serve(async (req) => {
       const errText = await res.text();
       console.error("voice-log AI error:", model, res.status, errText.slice(0, 300));
       // Older models reject thinkingConfig: try again without it.
-      if (res.status === 400 && useThinkingConfig && /thinking/i.test(errText)) { useThinkingConfig = false; res = null; continue; }
+      if (res.status === 400 && useThinkingConfig && /thinking/i.test(errText)) { useThinkingConfig = false; res = null; attempt--; continue; }
       if (![429, 500, 503, 504].includes(res.status)) break;
       res = null;
     }
