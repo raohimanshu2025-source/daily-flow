@@ -35,7 +35,7 @@ export default function ResetPassword() {
   }, []);
 
   const handleUpdate = async () => {
-    if (password.length < 6) {
+    if (password.length < 8) {
       toast.error(t("rp.err.tooShort"));
       return;
     }

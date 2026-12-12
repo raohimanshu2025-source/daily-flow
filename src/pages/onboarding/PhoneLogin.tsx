@@ -61,6 +61,8 @@ export default function PhoneLogin() {
 
   const handleEmailAuth = async () => {
     if (!email || !password) return;
+    // Supabase Auth requires 8+ characters (Authentication -> Email -> Minimum password length).
+    if (isSignUp && password.length < 8) { toast.error(t("rp.err.tooShort")); return; }
     setLoading(true);
     if (isSignUp) {
       const emailRedirect = safeNext ? window.location.origin + safeNext : window.location.origin;
