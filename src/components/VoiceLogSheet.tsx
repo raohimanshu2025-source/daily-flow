@@ -117,7 +117,7 @@ export default function VoiceLogSheet({ open, onClose }: { open: boolean; onClos
       setStage("recording");
       timerRef.current = window.setInterval(() => {
         setSeconds((s) => {
-          if (s + 1 >= MAX_SECONDS) rec.state === "recording" && rec.stop();
+          if (s + 1 >= MAX_SECONDS && rec.state === "recording") rec.stop();
           return s + 1;
         });
       }, 1000);

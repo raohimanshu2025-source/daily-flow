@@ -44,10 +44,11 @@ async function saveOrQueue(e: OutboxEntry): Promise<{ queued: boolean }> {
 }
 
 let flushing = false;
-async function flushOutbox(userId: string): Promise<number> {
-  if (flushing || (typeof navigator !== 'undefined' && navigator.onLine === false)) return 0;
+async function flushOutbox(userId: string): Promise<{ sent: number; refused: number }> {
+  if (flushing || (typeof navigator !== 'undefined' && navigator.onLine === false)) return { sent: 0, refused: 0 };
   flushing = true;
   let sent = 0;
+  let refused = 0;
   try {
     for (const e of outbox.forUser(userId)) {
       try {
@@ -57,14 +58,16 @@ async function flushOutbox(userId: string): Promise<number> {
         sent++;
       } catch (err) {
         if (isNetworkError(err)) break; // still offline: try again later
-        // The server refused this entry for good (e.g. invalid): drop it so it doesn't block the rest.
+        // The server refused this entry for good (e.g. too old, invalid): drop it so it doesn't
+        // block the rest, and tell the user (no silent failures for money entries).
         outbox.remove(e.id);
+        refused++;
       }
     }
   } finally {
     flushing = false;
   }
-  return sent;
+  return { sent, refused };
 }
 
 /** Mount once on signed-in screens: sends saved-offline entries when the connection returns. */
@@ -75,7 +78,8 @@ export function useOutboxSync() {
     if (!user) return;
     const run = async () => {
       if (!outbox.forUser(user.id).length) return;
-      const sent = await flushOutbox(user.id);
+      const { sent, refused } = await flushOutbox(user.id);
+      if (refused > 0) toast.error(t('off.refused').replace('{n}', String(refused)));
       if (sent > 0) {
         toast.success(t('off.synced'));
         qc.invalidateQueries({ queryKey: ['income'] });

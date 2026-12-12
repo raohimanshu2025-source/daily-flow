@@ -221,7 +221,7 @@ export default function Dashboard() {
                 <>
                   <p className="text-sm font-extrabold text-foreground">{t('sts.title')}</p>
                   <p className="text-[11px] text-muted-foreground">
-                    {safe.daysNeeded > 0 ? t('sts.dashLocked').replace('{n}', String(safe.daysNeeded)) : t('sts.dashLockedLogs')}
+                    {(safe as { daysNeeded: number }).daysNeeded > 0 ? t('sts.dashLocked').replace('{n}', String((safe as { daysNeeded: number }).daysNeeded)) : t('sts.dashLockedLogs')}
                   </p>
                 </>
               )}

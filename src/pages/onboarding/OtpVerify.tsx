@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, createRef } from "react";
+import { safeNextPath } from "@/lib/safe-next";
 import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, Shield, CheckCircle2 } from "lucide-react";
@@ -9,7 +10,7 @@ const RESEND_SECONDS = 30;
 
 export default function OtpVerify() {
   const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
-  const refs = Array.from({ length: 6 }, () => useRef<HTMLInputElement>(null));
+  const refs = useRef(Array.from({ length: 6 }, () => createRef<HTMLInputElement>())).current;
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [verified, setVerified] = useState(false);
@@ -20,7 +21,7 @@ export default function OtpVerify() {
   const location = useLocation();
   const phone = (location.state as { phone?: string })?.phone || "";
   const nextPath = (location.state as { next?: string | null })?.next || null;
-  const safeNext = nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : null;
+  const safeNext = safeNextPath(nextPath, window.location.origin);
 
   const tt = (en: string, hi: string) => (lang === 'hi' ? hi : en);
 

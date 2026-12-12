@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { safeNextPath } from "@/lib/safe-next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
@@ -22,7 +23,7 @@ export default function PhoneLogin() {
   useLanguage(); // re-render on Hindi/English switch
   const [searchParams] = useSearchParams();
   const nextParam = searchParams.get("next");
-  const safeNext = nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : null;
+  const safeNext = safeNextPath(nextParam, window.location.origin);
   const goNext = (fallback: string) => {
     if (safeNext) {
       window.location.href = safeNext;

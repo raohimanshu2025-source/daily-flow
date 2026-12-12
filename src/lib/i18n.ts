@@ -2,6 +2,7 @@
 export type Language = 'en' | 'hi';
 
 const translations = {
+  'off.refused': { en: '{n} entry saved offline could not be added (it was older than 14 days or invalid). Please enter it again if needed.', hi: 'ऑफ़लाइन सेव की गई {n} एंट्री जोड़ी नहीं जा सकी (14 दिन से पुरानी या गलत थी)। ज़रूरत हो तो दोबारा लिखें।' },
   'coins.title': { en: 'RozanaPay Coins', hi: 'RozanaPay सिक्के' },
   'coins.yours': { en: 'Your coins', hi: 'आपके सिक्के' },
   'coins.balance': { en: '🪙 {n} RozanaPay Coins', hi: '🪙 {n} RozanaPay सिक्के' },

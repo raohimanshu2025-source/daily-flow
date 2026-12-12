@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import type { SafeToSpend as SafeToSpendResult } from "@/lib/forecast";
+type Locked = Extract<SafeToSpendResult, { ready: false }>;
 import { useNavigate } from "react-router-dom";
 import { track } from "@/lib/track";
 import { motion } from "framer-motion";
@@ -42,13 +44,13 @@ export default function SafeToSpend() {
               <Lock className="h-6 w-6 text-primary" />
             </div>
             <p className="text-lg font-extrabold text-foreground mb-1">{t("sts.lockedTitle")}</p>
-            <p className="text-sm text-muted-foreground mb-4">{tf("sts.lockedBody", { d: data.daysLogged })}</p>
-            {data.daysNeeded > 0 && (
+            <p className="text-sm text-muted-foreground mb-4">{tf("sts.lockedBody", { d: (data as Locked).daysLogged })}</p>
+            {(data as Locked).daysNeeded > 0 && (
               <>
                 <div className="h-2.5 bg-muted rounded-full overflow-hidden mb-1.5">
-                  <div className="h-full gradient-primary rounded-full" style={{ width: `${Math.min(100, ((14 - data.daysNeeded) / 14) * 100)}%` }} />
+                  <div className="h-full gradient-primary rounded-full" style={{ width: `${Math.min(100, ((14 - (data as Locked).daysNeeded) / 14) * 100)}%` }} />
                 </div>
-                <p className="text-xs font-semibold text-primary mb-4">{tf("sts.lockedMore", { n: data.daysNeeded })}</p>
+                <p className="text-xs font-semibold text-primary mb-4">{tf("sts.lockedMore", { n: (data as Locked).daysNeeded })}</p>
               </>
             )}
             <button onClick={() => navigate("/income")} className="w-full gradient-primary text-primary-foreground font-bold py-3.5 rounded-2xl shadow-glow flex items-center justify-center gap-2">

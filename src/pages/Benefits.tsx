@@ -172,24 +172,24 @@ export default function Benefits() {
             </div>
             <div>
               <p className="text-sm font-bold text-foreground mb-2">{t("ben.q.income")}</p>
-              <Chips value={income} options={INCOMES} label={(o) => t(`ben.inc.${o}`)} onChange={setIncome} />
+              <Chips value={income} options={INCOMES} label={(o) => t(`ben.inc.${o}`)} onChange={(o) => setIncome(o as IncomeBand)} />
             </div>
             <div>
               <p className="text-sm font-bold text-foreground mb-2">{t("ben.q.work")}</p>
-              <Chips value={work} options={WORKS} label={(o) => t(`ben.work.${o}`)} onChange={setWork} />
+              <Chips value={work} options={WORKS} label={(o) => t(`ben.work.${o}`)} onChange={(o) => setWork(o as Work)} />
             </div>
             <div>
               <p className="text-sm font-bold text-foreground mb-2">{t("ben.q.bank")}</p>
-              <Chips value={bank} options={YN} label={yn} onChange={setBank} cols={3} />
+              <Chips value={bank} options={YN} label={yn} onChange={(o) => setBank(o as YesNo)} cols={3} />
             </div>
             <div>
               <p className="text-sm font-bold text-foreground">{t("ben.q.epf")}</p>
               <p className="text-[11px] text-muted-foreground mb-2">{t("ben.q.epfHint")}</p>
-              <Chips value={epf} options={YN} label={yn} onChange={setEpf} cols={3} />
+              <Chips value={epf} options={YN} label={yn} onChange={(o) => setEpf(o as YesNo)} cols={3} />
             </div>
             <div>
               <p className="text-sm font-bold text-foreground mb-2">{t("ben.q.tax")}</p>
-              <Chips value={tax} options={YN} label={yn} onChange={setTax} cols={3} />
+              <Chips value={tax} options={YN} label={yn} onChange={(o) => setTax(o as YesNo)} cols={3} />
             </div>
             <button
               onClick={submit}
