@@ -95,7 +95,7 @@ const BotCheck = forwardRef<BotCheckHandle, Props>(function BotCheck({ onToken }
 
   return (
     <div className="space-y-2">
-      <div ref={box} className="min-h-[65px] w-full flex items-center justify-center" />
+      <div ref={box} className="min-h-[65px] w-full" />
       {failed && (
         <button
           type="button"
