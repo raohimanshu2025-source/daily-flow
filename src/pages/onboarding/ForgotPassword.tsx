@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import BotCheck, { BOT_CHECK_ON, type BotCheckHandle } from "@/components/BotCheck";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
@@ -14,15 +15,20 @@ export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const botCheck = useRef<BotCheckHandle>(null);
   const navigate = useNavigate();
 
   const handleReset = async () => {
     if (!email) return;
+    if (BOT_CHECK_ON && !captcha) { toast.error(t("bot.wait")); return; }
     setLoading(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
+      captchaToken: captcha ?? undefined,
     });
     setLoading(false);
+    botCheck.current?.reset(); // each check works once
     if (error) {
       toast.error(error.message);
       return;
@@ -85,10 +91,11 @@ export default function ForgotPassword() {
                   autoFocus
                 />
               </div>
+              <BotCheck ref={botCheck} onToken={setCaptcha} />
               <motion.button
                 whileTap={{ scale: 0.97 }}
                 onClick={handleReset}
-                disabled={!email || loading}
+                disabled={!email || loading || (BOT_CHECK_ON && !captcha)}
                 className="w-full py-4 rounded-2xl gradient-primary text-primary-foreground font-bold text-base disabled:opacity-40 transition-all shadow-glow relative overflow-hidden"
               >
                 <div className="absolute inset-0 shimmer" />

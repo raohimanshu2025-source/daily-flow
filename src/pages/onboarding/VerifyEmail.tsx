@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import BotCheck, { BOT_CHECK_ON, type BotCheckHandle } from "@/components/BotCheck";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
@@ -16,16 +17,21 @@ export default function VerifyEmail() {
   useLanguage();
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const botCheck = useRef<BotCheckHandle>(null);
   const navigate = useNavigate();
 
   const handleResend = async () => {
     if (!user?.email) return;
+    if (BOT_CHECK_ON && !captcha) { toast.error(t("bot.wait")); return; }
     setLoading(true);
     const { error } = await supabase.auth.resend({
       type: 'signup',
       email: user.email,
+      options: { captchaToken: captcha ?? undefined },
     });
     setLoading(false);
+    botCheck.current?.reset(); // each check works once
     if (error) {
       toast.error(error.message);
       return;
@@ -107,10 +113,11 @@ export default function VerifyEmail() {
               </span>
             </motion.button>
 
+            <BotCheck ref={botCheck} onToken={setCaptcha} />
             <button
               onClick={handleResend}
-              disabled={loading}
-              className="w-full py-3 rounded-2xl border-2 border-primary/20 text-primary font-semibold text-sm flex items-center justify-center gap-2"
+              disabled={loading || (BOT_CHECK_ON && !captcha)}
+              className="w-full py-3 rounded-2xl border-2 border-primary/20 text-primary font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-40"
             >
               {loading ? (
                 <><span className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" /> {t("ve.sending")}</>

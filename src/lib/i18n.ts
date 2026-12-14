@@ -2,6 +2,8 @@
 export type Language = 'en' | 'hi';
 
 const translations = {
+  'bot.wait': { en: 'Please wait for the security check to finish (the small box above the button).', hi: 'कृपया बटन के ऊपर वाले छोटे सुरक्षा चेक के पूरा होने का इंतज़ार करें।' },
+  'bot.failed': { en: 'Security check did not load. Check internet, then tap to try again', hi: 'सुरक्षा चेक नहीं खुला। इंटरनेट देखें, फिर दोबारा कोशिश के लिए दबाएँ' },
   'off.refused': { en: '{n} entry saved offline could not be added (it was older than 14 days or invalid). Please enter it again if needed.', hi: 'ऑफ़लाइन सेव की गई {n} एंट्री जोड़ी नहीं जा सकी (14 दिन से पुरानी या गलत थी)। ज़रूरत हो तो दोबारा लिखें।' },
   'coins.title': { en: 'RozanaPay Coins', hi: 'RozanaPay सिक्के' },
   'coins.yours': { en: 'Your coins', hi: 'आपके सिक्के' },

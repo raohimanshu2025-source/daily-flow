@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import BotCheck, { BOT_CHECK_ON, type BotCheckHandle } from "@/components/BotCheck";
 import { safeNextPath } from "@/lib/safe-next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,6 +20,8 @@ export default function PhoneLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const botCheck = useRef<BotCheckHandle>(null);
   const navigate = useNavigate();
   useLanguage(); // re-render on Hindi/English switch
   const [searchParams] = useSearchParams();
@@ -63,17 +66,21 @@ export default function PhoneLogin() {
     if (!email || !password) return;
     // Supabase Auth requires 8+ characters (Authentication -> Email -> Minimum password length).
     if (isSignUp && password.length < 8) { toast.error(t("rp.err.tooShort")); return; }
+    if (BOT_CHECK_ON && !captcha) { toast.error(t("bot.wait")); return; }
+    const captchaToken = captcha ?? undefined;
     setLoading(true);
     if (isSignUp) {
       const emailRedirect = safeNext ? window.location.origin + safeNext : window.location.origin;
-      const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: emailRedirect } });
+      const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: emailRedirect, captchaToken } });
       setLoading(false);
+      botCheck.current?.reset(); // each check works once
       if (error) { toast.error(error.message); return; }
       toast.success(t("login.created"));
       goNext("/onboarding/profile");
     } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } });
       setLoading(false);
+      botCheck.current?.reset(); // each check works once
       if (error) { toast.error(error.message); return; }
       goNext("/dashboard");
     }
@@ -185,7 +192,8 @@ export default function PhoneLogin() {
                       {showPassword ? <EyeOff className="h-4 w-4 text-muted-foreground" /> : <Eye className="h-4 w-4 text-muted-foreground" />}
                     </button>
                   </div>
-                  <motion.button whileTap={{ scale: 0.97 }} onClick={handleEmailAuth} disabled={!email || !password || loading}
+                  <BotCheck ref={botCheck} onToken={setCaptcha} />
+                  <motion.button whileTap={{ scale: 0.97 }} onClick={handleEmailAuth} disabled={!email || !password || loading || (BOT_CHECK_ON && !captcha)}
                     className="w-full py-4 rounded-2xl gradient-primary text-primary-foreground font-bold text-base disabled:opacity-40 transition-all shadow-glow relative overflow-hidden">
                     <div className="absolute inset-0 shimmer" />
                     <span className="relative z-10 flex items-center justify-center gap-2">
