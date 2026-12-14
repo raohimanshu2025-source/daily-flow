@@ -60,8 +60,11 @@ const BotCheck = forwardRef<BotCheckHandle, Props>(function BotCheck({ onToken }
   useEffect(() => {
     if (!BOT_CHECK_ON) return;
     let cancelled = false;
+    let gotToken = false;
     setFailed(false);
     onTokenRef.current(null);
+    // If no answer comes (slow network, old phone browser), offer a retry instead of a greyed-out button forever.
+    const slow = window.setTimeout(() => { if (!cancelled && !gotToken) setFailed(true); }, 15_000);
     loadTurnstile()
       .then((ts) => {
         if (cancelled || !box.current) return;
@@ -70,7 +73,7 @@ const BotCheck = forwardRef<BotCheckHandle, Props>(function BotCheck({ onToken }
           language: getLang() === "hi" ? "hi" : "en",
           theme: document.documentElement.classList.contains("dark") ? "dark" : "light",
           size: "flexible",
-          callback: (token: string) => { setFailed(false); onTokenRef.current(token); },
+          callback: (token: string) => { gotToken = true; setFailed(false); onTokenRef.current(token); },
           "expired-callback": () => onTokenRef.current(null),
           "timeout-callback": () => onTokenRef.current(null),
           "error-callback": () => { onTokenRef.current(null); setFailed(true); return true; },
@@ -79,6 +82,7 @@ const BotCheck = forwardRef<BotCheckHandle, Props>(function BotCheck({ onToken }
       .catch(() => { if (!cancelled) setFailed(true); });
     return () => {
       cancelled = true;
+      window.clearTimeout(slow);
       if (widgetId.current && window.turnstile) {
         try { window.turnstile.remove(widgetId.current); } catch { /* already gone */ }
       }
