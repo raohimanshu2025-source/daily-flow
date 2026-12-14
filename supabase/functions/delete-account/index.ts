@@ -13,7 +13,24 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-Deno.serve(async (req) => {
+// CORS: only RozanaPay's own web addresses and the Android app may call this from a browser.
+// (Every call still needs a valid sign-in token; this just stops other websites using it.)
+const ALLOWED_ORIGINS = [
+  "https://rozanapay.app",
+  "https://www.rozanapay.app",
+  "https://rozanapay.shalurao321.workers.dev",
+  "https://localhost", // Android app (Capacitor)
+  "http://localhost:8080", // local development
+];
+function withCors(req: Request, res: Response): Response {
+  const origin = req.headers.get("Origin") ?? "";
+  const headers = new Headers(res.headers);
+  headers.set("Access-Control-Allow-Origin", ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0]);
+  headers.set("Vary", "Origin");
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
+
+const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
@@ -58,4 +75,6 @@ Deno.serve(async (req) => {
     console.error("delete-account error:", e);
     return json({ error: "Could not delete account" }, 500);
   }
-});
+};
+
+Deno.serve(async (req) => withCors(req, await handler(req)));
