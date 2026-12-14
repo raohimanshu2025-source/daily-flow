@@ -1,7 +1,7 @@
 {
   "name": "RozanaPay",
   "short_name": "RozanaPay",
-  "description": "Financial platform for daily wage workers in India",
+  "description": "Free daily income diary for India's gig and daily-wage workers, in Hindi and English",
   "start_url": "/",
   "scope": "/",
   "id": "/",
@@ -12,7 +12,7 @@
   "icons": [
     {
       "src": "/favicon.ico",
-      "sizes": "64x64",
+      "sizes": "16x16 32x32 48x48",
       "type": "image/x-icon"
     },
     {
@@ -34,5 +34,8 @@
       "purpose": "maskable"
     }
   ],
-  "categories": ["finance", "business"]
+  "categories": [
+    "finance",
+    "business"
+  ]
 }
