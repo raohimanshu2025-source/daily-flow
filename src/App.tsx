@@ -3,48 +3,53 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router-dom";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { listenForReminderTaps, refreshReminderText } from "@/lib/reminders";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import Welcome from "./pages/Welcome";
-import PhoneLogin from "./pages/onboarding/PhoneLogin";
-import OtpVerify from "./pages/onboarding/OtpVerify";
-import ProfileSetup from "./pages/onboarding/ProfileSetup";
-import ForgotPassword from "./pages/onboarding/ForgotPassword";
-import ResetPassword from "./pages/onboarding/ResetPassword";
-import VerifyEmail from "./pages/onboarding/VerifyEmail";
-import Dashboard from "./pages/Dashboard";
-import Income from "./pages/Income";
-import Savings from "./pages/Savings";
-import Loans from "./pages/Loans";
-import Transactions from "./pages/Transactions";
-import Analytics from "./pages/Analytics";
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import LegalPage from "./pages/LegalPage";
-import Services from "./pages/Services";
-import Benefits from "./pages/Benefits";
-import Skills from "./pages/Skills";
-import SafeToSpend from "./pages/SafeToSpend";
-import ComingSoon from "./pages/ComingSoon";
+const PhoneLogin = lazy(() => import("./pages/onboarding/PhoneLogin"));
+const OtpVerify = lazy(() => import("./pages/onboarding/OtpVerify"));
+const ProfileSetup = lazy(() => import("./pages/onboarding/ProfileSetup"));
+const ForgotPassword = lazy(() => import("./pages/onboarding/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/onboarding/ResetPassword"));
+const VerifyEmail = lazy(() => import("./pages/onboarding/VerifyEmail"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Income = lazy(() => import("./pages/Income"));
+const Savings = lazy(() => import("./pages/Savings"));
+const Loans = lazy(() => import("./pages/Loans"));
+const Transactions = lazy(() => import("./pages/Transactions"));
+const Analytics = lazy(() => import("./pages/Analytics"));
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const LegalPage = lazy(() => import("./pages/LegalPage"));
+const Services = lazy(() => import("./pages/Services"));
+const Benefits = lazy(() => import("./pages/Benefits"));
+const Skills = lazy(() => import("./pages/Skills"));
+const SafeToSpend = lazy(() => import("./pages/SafeToSpend"));
+const ComingSoon = lazy(() => import("./pages/ComingSoon"));
 import { LIVE_SERVICES } from "./lib/features";
-import UpiQr from "./pages/UpiQr";
-import Bnpl from "./pages/Bnpl";
-import DigitalGold from "./pages/DigitalGold";
-import InsurancePage from "./pages/Insurance";
-import Rewards from "./pages/Rewards";
-import BillPayments from "./pages/BillPayments";
-import ChatBotPage from "./pages/ChatBot";
-import GroupSavingsPage from "./pages/GroupSavings";
-import CreditExport from "./pages/CreditExport";
-import SmartNudges from "./pages/SmartNudges";
-import Expenses from "./pages/Expenses";
-import Notifications from "./pages/Notifications";
-import KycUpload from "./pages/KycUpload";
-import Support from "./pages/Support";
-import OAuthConsent from "./pages/OAuthConsent";
-import NotFound from "./pages/NotFound";
+const UpiQr = lazy(() => import("./pages/UpiQr"));
+const Bnpl = lazy(() => import("./pages/Bnpl"));
+const DigitalGold = lazy(() => import("./pages/DigitalGold"));
+const InsurancePage = lazy(() => import("./pages/Insurance"));
+const Rewards = lazy(() => import("./pages/Rewards"));
+const BillPayments = lazy(() => import("./pages/BillPayments"));
+const ChatBotPage = lazy(() => import("./pages/ChatBot"));
+const GroupSavingsPage = lazy(() => import("./pages/GroupSavings"));
+const CreditExport = lazy(() => import("./pages/CreditExport"));
+const SmartNudges = lazy(() => import("./pages/SmartNudges"));
+const Expenses = lazy(() => import("./pages/Expenses"));
+const Notifications = lazy(() => import("./pages/Notifications"));
+const KycUpload = lazy(() => import("./pages/KycUpload"));
+const Support = lazy(() => import("./pages/Support"));
+const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
+
+// Each screen is downloaded only when it is first opened, so the first screen loads fast on weak signal.
+function PageLoading() {
+  return <div className="min-h-screen flex items-center justify-center bg-background"><div className="animate-pulse text-primary text-lg font-black">Loading...</div></div>;
+}
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -76,6 +81,7 @@ function ReminderTaps() {
 
 function AppRoutes() {
   return (
+    <Suspense fallback={<PageLoading />}>
     <Routes>
       <Route path="/" element={<HomeRoute />} />
       <Route path="/onboarding/phone" element={<PhoneLogin />} />
@@ -114,6 +120,7 @@ function AppRoutes() {
       <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
+    </Suspense>
   );
 }
 

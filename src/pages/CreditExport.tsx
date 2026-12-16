@@ -9,7 +9,6 @@ import {
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/hooks/use-language";
 import { useProfile, useIncomeLogs, useSavingsGoals, useLoans, useExpenses } from "@/hooks/use-cloud-data";
-import { generateCreditReport } from "@/lib/credit-report";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
@@ -55,7 +54,7 @@ export default function CreditExport() {
   const handleExport = async (share: boolean) => {
     setExporting(true);
     try {
-      const blob = await generateCreditReport({
+      const blob = await (await import("@/lib/credit-report")).generateCreditReport({
         profile, income, savings, loans, expenses, score, scoreLabel, factors,
       });
       const filename = `RozanaPay_Credit_Report_${new Date().toISOString().slice(0, 10)}.pdf`;

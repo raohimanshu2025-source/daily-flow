@@ -4,6 +4,12 @@ import ErrorBoundary from "./components/ErrorBoundary.tsx";
 import "./index.css";
 import { initNative } from "./lib/native";
 import { installErrorReporting } from "./lib/track";
+import { getLang } from './lib/i18n';
+
+// Tell the browser, screen readers and search engines which language is showing.
+const syncHtmlLang = () => { document.documentElement.lang = getLang(); };
+syncHtmlLang();
+window.addEventListener('langchange', syncHtmlLang);
 
 installErrorReporting();
 

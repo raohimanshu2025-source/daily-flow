@@ -818,7 +818,8 @@ export function dateLocale(): string {
 }
 
 export function getLang(): Language {
-  return (localStorage.getItem(LANG_KEY) as Language) || 'en';
+  // Hindi first: most RozanaPay users read Hindi. English is one tap away (top-right switch).
+  return (localStorage.getItem(LANG_KEY) as Language) || 'hi';
 }
 
 export function setLang(lang: Language) {
