@@ -3,14 +3,15 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { motion } from "framer-motion";
-import { Users, CreditCard, BarChart3, Shield, ArrowLeft, TrendingUp, AlertTriangle, CheckCircle, XCircle, Search, ShoppingCart, FileCheck, ScrollText, ExternalLink } from "lucide-react";
+import { Users, CreditCard, BarChart3, Shield, ArrowLeft, TrendingUp, AlertTriangle, CheckCircle, XCircle, Search, ShoppingCart, FileCheck, ScrollText, ExternalLink, Activity } from "lucide-react";
 import { AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { toast } from "sonner";
+import PilotTab from "./PilotTab";
 
-type Tab = "overview" | "users" | "loans" | "bnpl" | "kyc" | "risk" | "audit";
+type Tab = "pilot" | "overview" | "users" | "loans" | "bnpl" | "kyc" | "risk" | "audit";
 
 export default function AdminDashboard() {
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>("pilot");
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -40,6 +41,7 @@ export default function AdminDashboard() {
   }
 
   const tabs = [
+    { id: "pilot" as Tab, icon: Activity, label: "Pilot" },
     { id: "overview" as Tab, icon: BarChart3, label: "Overview" },
     { id: "users" as Tab, icon: Users, label: "Users" },
     { id: "loans" as Tab, icon: CreditCard, label: "Loans" },
@@ -73,6 +75,7 @@ export default function AdminDashboard() {
       </div>
 
       <div className="max-w-6xl mx-auto px-6 py-6">
+        {tab === "pilot" && <PilotTab />}
         {tab === "overview" && <OverviewTab />}
         {tab === "users" && <UsersTab />}
         {tab === "loans" && <LoansTab />}
