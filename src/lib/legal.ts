@@ -334,8 +334,87 @@ const termsHi = (): LegalDoc => ({
   ],
 });
 
-export function getLegalDoc(kind: "privacy" | "terms", lang: Language): LegalDoc {
-  const doc = kind === "privacy" ? (lang === "hi" ? privacyHi() : privacyEn()) : lang === "hi" ? termsHi() : termsEn();
+
+// Public "Delete your account" page (/delete-account). Google Play needs a web link where
+// people can ask for deletion without reinstalling the app. Keep in step with the
+// delete-account edge function and privacy section 5.
+const deleteEn = (): LegalDoc => ({
+  title: "Delete your RozanaPay account",
+  intro: "You can delete your RozanaPay account and its data at any time. There are two ways.",
+  sections: [
+    {
+      heading: "1. In the app (fastest)",
+      body: [
+        "Sign in, open Services → RozanaPay Score (the Financial Identity screen), and tap \"Delete my account\".",
+        "Your account is deleted straight away.",
+      ],
+    },
+    {
+      heading: "2. Without the app",
+      body: [
+        "Send an email from the email address you use for RozanaPay with the subject \"Delete my account\".",
+        "We reply within 7 days and delete the account within 30 days. We may ask you to confirm the request from that email address.",
+      ],
+    },
+    {
+      heading: "3. What gets deleted",
+      body: [
+        "Your profile, income and expense entries, savings goals, KYC documents, AI tips, notifications, RozanaPay Coins and app usage events.",
+      ],
+    },
+    {
+      heading: "4. What we must keep",
+      body: [
+        "If a real loan was ever given through a lending partner, that loan's record and repayment history, plus security logs, are kept for as long as the law requires (often at least 5 years after the loan is closed), and used for nothing else.",
+        "Any loan that is still open must be repaid before the account can be deleted.",
+      ],
+    },
+    { heading: "5. Contact", body: [] },
+  ],
+});
+
+const deleteHi = (): LegalDoc => ({
+  title: "अपना RozanaPay खाता हटाएँ",
+  intro: "आप कभी भी अपना RozanaPay खाता और उसकी जानकारी हटा सकते हैं। इसके दो तरीके हैं।",
+  sections: [
+    {
+      heading: "1. ऐप में (सबसे जल्दी)",
+      body: [
+        "साइन इन करें, सेवाएं → RozanaPay स्कोर (पैसों की पहचान) खोलें और \"मेरा खाता हटाएँ\" दबाएँ।",
+        "आपका खाता तुरंत हट जाता है।",
+      ],
+    },
+    {
+      heading: "2. ऐप के बिना",
+      body: [
+        "जिस ईमेल से आप RozanaPay चलाते हैं, उसी से \"Delete my account\" विषय के साथ ईमेल भेजें।",
+        "हम 7 दिन में जवाब देंगे और 30 दिन में खाता हटा देंगे। हम उसी ईमेल से पुष्टि माँग सकते हैं।",
+      ],
+    },
+    {
+      heading: "3. क्या हटेगा",
+      body: [
+        "आपकी प्रोफ़ाइल, कमाई और खर्च की एंट्री, बचत के लक्ष्य, KYC दस्तावेज़, AI सुझाव, सूचनाएँ, RozanaPay Coins और ऐप इस्तेमाल की जानकारी।",
+      ],
+    },
+    {
+      heading: "4. क्या रखना ज़रूरी है",
+      body: [
+        "अगर कभी किसी लेंडिंग पार्टनर से असली लोन दिया गया हो, तो उस लोन और उसकी चुकौती का रिकॉर्ड और सुरक्षा लॉग, कानून के अनुसार (अक्सर लोन बंद होने के कम से कम 5 साल बाद तक) रखे जाते हैं, और किसी और काम में नहीं लिए जाते।",
+        "कोई भी चालू लोन हो तो खाता हटाने से पहले उसे चुकाना होगा।",
+      ],
+    },
+    { heading: "5. संपर्क", body: [] },
+  ],
+});
+
+export type LegalKind = "privacy" | "terms" | "delete";
+
+export function getLegalDoc(kind: LegalKind, lang: Language): LegalDoc {
+  const doc =
+    kind === "privacy" ? (lang === "hi" ? privacyHi() : privacyEn())
+    : kind === "delete" ? (lang === "hi" ? deleteHi() : deleteEn())
+    : lang === "hi" ? termsHi() : termsEn();
   const extra = contactLine(lang);
   if (extra.length) {
     const last = doc.sections[doc.sections.length - 1];

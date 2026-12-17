@@ -1,15 +1,15 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, ShieldCheck, FileText } from "lucide-react";
+import { ArrowLeft, ShieldCheck, FileText, Trash2 } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
-import { getLegalDoc, LEGAL_CONFIG } from "@/lib/legal";
+import { getLegalDoc, LEGAL_CONFIG, type LegalKind } from "@/lib/legal";
 import { t } from "@/lib/i18n";
 
 /** Public Privacy Policy / Terms page. Readable without signing in. */
-export default function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
+export default function LegalPage({ kind }: { kind: LegalKind }) {
   const navigate = useNavigate();
   const { lang, toggle } = useLanguage();
   const doc = getLegalDoc(kind, lang);
-  const Icon = kind === "privacy" ? ShieldCheck : FileText;
+  const Icon = kind === "privacy" ? ShieldCheck : kind === "delete" ? Trash2 : FileText;
 
   return (
     <div className="min-h-screen bg-background">
