@@ -32,3 +32,14 @@ export function normalizePlatform(input: unknown): string | null {
   }
   return s.slice(0, PLATFORM_MAX);
 }
+
+/** Find a known app named anywhere in a sentence ("meri Zomato ki earning"), whole words only. */
+export function findPlatform(text: string): string | null {
+  const low = String(text ?? "").toLowerCase();
+  const keys = Object.keys(ALIASES).sort((a, b) => b.length - a.length);
+  for (const k of keys) {
+    const esc = k.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+    if (new RegExp(`(^|[^\\p{L}\\p{M}])${esc}($|[^\\p{L}\\p{M}])`, "u").test(low)) return ALIASES[k];
+  }
+  return null;
+}

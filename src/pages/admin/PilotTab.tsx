@@ -35,6 +35,7 @@ const FEATURE_LABEL: Record<string, string> = {
   loan_requested: "Asked for a loan",
   entry_trashed: "Moved an entry to Trash",
   entry_restored: "Restored an entry",
+  ask_used: "Asked about their money",
 };
 
 export default function PilotTab() {

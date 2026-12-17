@@ -58,6 +58,40 @@ const SCHEMA = {
   required: ["kind", "amount", "transcript"],
 };
 
+// "Ask about my money" mode: only works out WHAT is asked. It never receives or returns amounts;
+// the app adds up the person's own entries itself (src/lib/ask.ts).
+const ASK_PROMPT = (today: string) => `A gig worker in India asks a question about their OWN money records in a finance app,
+in Hindi, English or Hinglish. Today's date is ${today} (India time). Describe the question as JSON:
+- transcript: what they said, in the language they said it.
+- metric: "income" (earning, kamai), "expense" (spending, kharcha), "savings" (bachat, saved money), "summary" (income and spending together, hisaab), or "unknown" if it is not about their own money.
+- period: today, yesterday, this_week, last_week, this_month, last_month, this_year, last_n_days, date, or none if no time is said.
+- n_days: number of days for last_n_days, else 0.
+- date: YYYY-MM-DD for period "date" (a past day), else "".
+- platform: gig app named (Swiggy, Zomato, Blinkit, Zepto, Uber, Ola, Rapido, Porter, Urban Company, Amazon, Flipkart), else "".
+- work: kind of work named (Delivery, Construction, Auto Driving, Shop Work, Painting), else "".
+- category: spending category named, one of ${EXPENSE_CATEGORIES.join(", ")}, else "".
+- compare: "previous" if they compare with an earlier period (more/less than last week, vs last month), else "none".
+- top: "category" if they ask where they spent most, "app" if which app paid most, "work" if which work paid most, else "none".
+Never invent numbers. Do not answer the question.`;
+
+const ASK_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    transcript: { type: "STRING" },
+    metric: { type: "STRING", enum: ["income", "expense", "savings", "summary", "unknown"] },
+    period: { type: "STRING", enum: ["today", "yesterday", "this_week", "last_week", "this_month", "last_month", "this_year", "last_n_days", "date", "none"] },
+    n_days: { type: "INTEGER" },
+    date: { type: "STRING" },
+    platform: { type: "STRING" },
+    work: { type: "STRING" },
+    category: { type: "STRING" },
+    compare: { type: "STRING", enum: ["previous", "none"] },
+    top: { type: "STRING", enum: ["category", "app", "work", "none"] },
+  },
+  required: ["transcript", "metric", "period"],
+};
+const istToday = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
+
 // CORS: only RozanaPay's own web addresses and the Android app may call this from a browser.
 // (Every call still needs a valid sign-in token; this just stops other websites using it.)
 const ALLOWED_ORIGINS = [
@@ -92,7 +126,9 @@ const handler = async (req: Request): Promise<Response> => {
     if (!apiKey) return json({ error: "NOT_CONFIGURED" }, 503);
 
     const body = await req.json().catch(() => ({}));
-    const parts: unknown[] = [{ text: PROMPT }];
+    const askMode = body?.mode === "ask";
+    const parts: unknown[] = [{ text: askMode ? ASK_PROMPT(istToday()) : PROMPT }];
+    if (askMode && typeof body?.image === "string") return json({ error: "EMPTY" }, 400);
     if (typeof body?.audio === "string" && body.audio.length > 0) {
       if (body.audio.length > MAX_AUDIO_B64) return json({ error: "TOO_LONG" }, 413);
       const base = String(body.mimeType ?? "").split(";")[0].trim().toLowerCase();
@@ -125,7 +161,7 @@ const handler = async (req: Request): Promise<Response> => {
       const model = models[attempt];
       const remaining = deadline - Date.now();
       if (remaining < 3_000) break;
-      const generationConfig: Record<string, unknown> = { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0 };
+      const generationConfig: Record<string, unknown> = { responseMimeType: "application/json", responseSchema: askMode ? ASK_SCHEMA : SCHEMA, temperature: 0 };
       if (useThinkingConfig) generationConfig.thinkingConfig = { thinkingLevel: "low" };
       try {
         res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
@@ -156,6 +192,23 @@ const handler = async (req: Request): Promise<Response> => {
     const raw = out?.candidates?.[0]?.content?.parts?.find((p: any) => typeof p.text === "string")?.text ?? "{}";
     let d: any;
     try { d = JSON.parse(raw); } catch { d = {}; }
+
+    if (askMode) {
+      const pick = (v: unknown, allowed: string[], dflt: string) => (allowed.includes(String(v)) ? String(v) : dflt);
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(String(d.date ?? "")) ? String(d.date) : "";
+      return json({
+        transcript: String(d.transcript || "").slice(0, 300),
+        metric: pick(d.metric, ["income", "expense", "savings", "summary"], "unknown"),
+        period: pick(d.period, ["today", "yesterday", "this_week", "last_week", "this_month", "last_month", "this_year", "last_n_days", "date"], "none"),
+        n_days: Math.max(0, Math.min(366, Math.round(Number(d.n_days) || 0))),
+        date,
+        platform: String(d.platform || "").replace(/\s+/g, " ").trim().slice(0, 30),
+        work: String(d.work || "").slice(0, 30),
+        category: EXPENSE_CATEGORIES.includes(d.category) ? d.category : "",
+        compare: d.compare === "previous" ? "previous" : "none",
+        top: pick(d.top, ["category", "app", "work"], "none"),
+      });
+    }
 
     // Never trust the model blindly: clamp and validate everything.
     const amount = Math.max(0, Math.min(100000, Math.round(Number(d.amount) || 0)));

@@ -6,12 +6,13 @@ import { motion } from "framer-motion";
 import { useAuth } from "@/hooks/use-auth";
 import { useProfile, useIncomeLogs, useSavingsGoals, useLoans, useTransactions, useNotifications, useExpenses } from "@/hooks/use-cloud-data";
 import MobileLayout from "@/components/MobileLayout";
-import { Plus, PiggyBank, CreditCard, ArrowUpRight, ArrowDownLeft, TrendingUp, Bell, Coins, Shield, Gift, LayoutGrid, Moon, Sun, Minus, LogOut, ChevronRight, Wallet, Zap, Mic, Landmark, Award, GraduationCap } from "lucide-react";
+import { Plus, PiggyBank, CreditCard, ArrowUpRight, ArrowDownLeft, TrendingUp, Bell, Coins, Shield, Gift, LayoutGrid, Moon, Sun, Minus, LogOut, ChevronRight, Wallet, Zap, Mic, Landmark, Award, GraduationCap, MessageCircleQuestion } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSafeToSpend } from "@/hooks/use-safe-to-spend";
 import { FEATURES } from "@/lib/features";
 import { LESSONS, readDone } from "@/lib/skills";
 import VoiceLogSheet from "@/components/VoiceLogSheet";
+import AskSheet from "@/components/AskSheet";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/hooks/use-language";
 import { useTheme } from "@/hooks/use-theme";
@@ -51,6 +52,7 @@ export default function Dashboard() {
   // Loans that have paid out and still count as owed (pending applications are not active loans).
   const activeLoans = loans.filter(l => ['disbursed', 'active', 'overdue'].includes(l.status || ''));
   const [voiceOpen, setVoiceOpen] = useState(false);
+  const [askOpen, setAskOpen] = useState(false);
   const { data: safe } = useSafeToSpend();
   const lessonsDone = readDone().length;
   const totalIncome = incomes.reduce((s, i) => s + i.amount, 0);
@@ -197,6 +199,24 @@ export default function Dashboard() {
           <ChevronRight className="h-4 w-4 text-muted-foreground ml-auto shrink-0" />
         </motion.button>
         <VoiceLogSheet open={voiceOpen} onClose={() => setVoiceOpen(false)} />
+
+        {/* Ask about my money (answers added up from the person's own entries) */}
+        <motion.button
+          variants={fadeUp}
+          whileTap={{ scale: 0.97 }}
+          onClick={() => setAskOpen(true)}
+          className="w-full mb-5 flex items-center gap-3 bg-card rounded-2xl p-3.5 shadow-card border border-primary/20 text-left"
+        >
+          <div className="w-11 h-11 rounded-xl gradient-primary flex items-center justify-center shadow-glow shrink-0">
+            <MessageCircleQuestion className="h-5 w-5 text-white" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-extrabold text-foreground">{t('ask.cta')}</p>
+            <p className="text-[11px] text-muted-foreground truncate">{t('ask.ctaHint')}</p>
+          </div>
+          <ChevronRight className="h-4 w-4 text-muted-foreground ml-auto shrink-0" />
+        </motion.button>
+        <AskSheet open={askOpen} onClose={() => setAskOpen(false)} />
 
         {/* Safe to spend (income forecast) */}
         {safe && (
