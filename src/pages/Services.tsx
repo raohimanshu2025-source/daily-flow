@@ -1,4 +1,7 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ChevronDown, Share2 } from "lucide-react";
+import { track } from "@/lib/track";
 import MobileLayout from "@/components/MobileLayout";
 import { QrCode, ShoppingBag, Coins, Shield, Gift, Smartphone, MessageCircle, Users, Award, Brain, Receipt, LifeBuoy, Landmark, Wallet, GraduationCap } from "lucide-react";
 import { t } from "@/lib/i18n";
@@ -29,6 +32,9 @@ const services: Service[] = [
 export default function Services() {
   const navigate = useNavigate();
   useLanguage();
+  const [showLater, setShowLater] = useState(false);
+  const live = services.filter((s) => s.live !== false);
+  const later = services.filter((s) => s.live === false);
 
   return (
     <MobileLayout>
@@ -36,31 +42,73 @@ export default function Services() {
         <h1 className="text-xl font-bold text-foreground mb-1">{t("svc.title")}</h1>
         <p className="text-sm text-muted-foreground mb-5">{t("svc.subtitle")}</p>
 
-        {[
-          { title: t("svc.available"), items: services.filter((s) => s.live !== false) },
-          { title: t("soon.badge"), items: services.filter((s) => s.live === false) },
-        ].filter((g) => g.items.length > 0).map((g) => (
-          <div key={g.title} className="mb-6">
-            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">{g.title}</p>
-            <div className="grid grid-cols-2 gap-3">
-              {g.items.map((s) => (
-                <button
-                  key={s.path}
-                  onClick={() => navigate(s.path)}
-                  className={`flex items-start gap-3 bg-card rounded-xl p-4 shadow-card text-left transition-all active:scale-[0.98] ${s.live === false ? "opacity-60" : ""}`}
-                >
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${s.color}`}>
-                    <s.icon className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-foreground leading-tight">{t(s.label)}</p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">{t(s.desc)}</p>
-                  </div>
-                </button>
-              ))}
-            </div>
+        {/* Invite a friend on WhatsApp */}
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(t("inv.msg"))}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => track("invite_tap", { via: "whatsapp" })}
+          className="flex items-center gap-3 rounded-xl p-4 mb-6 gradient-success text-primary-foreground shadow-card active:scale-[0.98] transition-transform"
+        >
+          <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+            <Share2 className="h-5 w-5" />
           </div>
-        ))}
+          <div className="min-w-0">
+            <p className="text-sm font-bold leading-tight">{t("inv.title")}</p>
+            <p className="text-[11px] opacity-90 mt-0.5">{t("inv.desc")}</p>
+          </div>
+        </a>
+
+        <div className="mb-6">
+          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">{t("svc.available")}</p>
+          <div className="grid grid-cols-2 gap-3">
+            {live.map((s) => (
+              <button
+                key={s.path}
+                onClick={() => navigate(s.path)}
+                className="flex items-start gap-3 bg-card rounded-xl p-4 shadow-card text-left transition-all active:scale-[0.98]"
+              >
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${s.color}`}>
+                  <s.icon className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-foreground leading-tight">{t(s.label)}</p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">{t(s.desc)}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {later.length > 0 && (
+          <div className="mb-6">
+            <button
+              onClick={() => setShowLater((v) => !v)}
+              aria-expanded={showLater}
+              className="w-full flex items-center justify-between bg-muted/60 rounded-xl p-4 text-left"
+            >
+              <div>
+                <p className="text-sm font-semibold text-foreground">{t("svc.later")} ({later.length})</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">{t("svc.laterHint")}</p>
+              </div>
+              <ChevronDown className={`h-5 w-5 text-muted-foreground transition-transform ${showLater ? "rotate-180" : ""}`} />
+            </button>
+            {showLater && (
+              <div className="mt-2 space-y-1">
+                {later.map((s) => (
+                  <button
+                    key={s.path}
+                    onClick={() => navigate(s.path)}
+                    className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left opacity-70 active:bg-muted"
+                  >
+                    <s.icon className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <span className="text-sm text-foreground">{t(s.label)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </MobileLayout>
   );

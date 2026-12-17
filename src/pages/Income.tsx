@@ -9,6 +9,7 @@ import { useLanguage } from "@/hooks/use-language";
 import MobileLayout from "@/components/MobileLayout";
 import { Plus, X, TrendingUp, Wallet, Smartphone } from "lucide-react";
 import { toast } from "sonner";
+import { weekByWork } from "@/lib/week-by-work";
 
 // Stored in English (data); shown in the chosen language.
 const SOURCE_KEYS: Record<string, string> = { Construction: "construction", Delivery: "delivery", "Auto Driving": "auto", "Shop Work": "shop", Painting: "painting", Other: "other" };
@@ -32,6 +33,8 @@ export default function Income() {
   const monthIncome = incomes.filter(i => new Date(i.date) > new Date(Date.now() - 30 * 86400000)).reduce((s, i) => s + i.amount, 0);
 
   const sources = SOURCES;
+  const weekKeys = Array.from({ length: 7 }, (_, n) => localDayKey(new Date(Date.now() - n * 86400000)));
+  const byWork = weekByWork(incomes, weekKeys);
 
   const handleAdd = async () => {
     if (!amount || !source) return;
@@ -63,6 +66,31 @@ export default function Income() {
               <p className="text-lg font-bold">₹{s.value.toLocaleString("en-IN")}</p>
             </div>
           ))}
+        </div>
+
+        {/* This week by kind of work */}
+        <div className="bg-card rounded-xl p-4 shadow-card mb-6">
+          <h3 className="font-semibold text-foreground mb-3">{t('wk.title')}</h3>
+          {byWork.rows.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t('wk.empty')}</p>
+          ) : (
+            <div className="space-y-3">
+              {byWork.rows.map((r) => (
+                <div key={r.source}>
+                  <div className="flex items-baseline justify-between text-sm mb-1">
+                    <span className="font-medium text-foreground">{sourceLabel(r.source)}</span>
+                    <span className="font-bold text-foreground">₹{r.amount.toLocaleString("en-IN")}</span>
+                  </div>
+                  <div className="h-2.5 rounded-full bg-muted overflow-hidden">
+                    <div className="h-full rounded-full gradient-primary" style={{ width: `${Math.max(r.pct, 3)}%` }} />
+                  </div>
+                  <p className="text-[11px] text-muted-foreground mt-1">
+                    {r.pct}% · {r.days === 1 ? t('wk.day') : t('wk.days').replace('{n}', String(r.days))}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <button onClick={() => setShowAdd(true)}

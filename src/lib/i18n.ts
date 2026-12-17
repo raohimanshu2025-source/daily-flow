@@ -2,6 +2,15 @@
 export type Language = 'en' | 'hi';
 
 const translations = {
+  'wk.title': { en: 'This week by work', hi: 'इस हफ़्ते किस काम से कितना' },
+  'wk.days': { en: '{n} days', hi: '{n} दिन' },
+  'wk.day': { en: '1 day', hi: '1 दिन' },
+  'wk.empty': { en: 'Add your income for a few days to see this.', hi: 'कुछ दिन की कमाई लिखें, फिर यहाँ दिखेगा।' },
+  'svc.later': { en: 'Coming later', hi: 'बाद में आएगा' },
+  'svc.laterHint': { en: 'Not ready yet. Tap to see the list.', hi: 'अभी तैयार नहीं। सूची देखने के लिए दबाएँ।' },
+  'inv.title': { en: 'Tell a friend', hi: 'दोस्त को बताएँ' },
+  'inv.desc': { en: 'Send RozanaPay on WhatsApp', hi: 'WhatsApp पर RozanaPay भेजें' },
+  'inv.msg': { en: 'I write my daily earnings in RozanaPay. It is free, works in Hindi and shows how much I earned this week. Try it: https://rozanapay.app', hi: 'मैं अपनी रोज़ की कमाई RozanaPay में लिखता/लिखती हूँ। यह मुफ़्त है, हिंदी में चलता है और बताता है कि इस हफ़्ते कितना कमाया। आप भी देखें: https://rozanapay.app' },
   'login.googleFail': { en: 'Google sign-in did not finish. Please try again, or use email.', hi: 'Google से साइन इन पूरा नहीं हुआ। फिर से कोशिश करें, या ईमेल इस्तेमाल करें।' },
   'bot.wait': { en: 'Please wait for the security check to finish (the small box above the button).', hi: 'कृपया बटन के ऊपर वाले छोटे सुरक्षा चेक के पूरा होने का इंतज़ार करें।' },
   'bot.failed': { en: 'Security check did not load. Check internet, then tap to try again', hi: 'सुरक्षा चेक नहीं खुला। इंटरनेट देखें, फिर दोबारा कोशिश के लिए दबाएँ' },
