@@ -9,7 +9,7 @@ export const LEGAL_CONFIG = {
   operator: "RozanaPay",
   contactEmail: "raohimanshu775@gmail.com",
   grievanceOfficer: "Himanshu Rao",
-  lastUpdated: "14 December 2026",
+  lastUpdated: "17 December 2026",
 };
 
 export type LegalSection = { heading: string; body: string[] };
@@ -65,6 +65,7 @@ const privacyEn = (): LegalDoc => ({
         "Supabase — stores our database and files on servers in Mumbai, India.",
         "Cloudflare — hosts the website and runs the short security check on sign-up, sign-in and password screens to stop bots. It sees basic request and device data such as your IP address and browser.",
         "Resend — sends our sign-up and password emails. It sees your email address.",
+        "Google — only if you choose \"Continue with Google\": Google tells us your name, email address and profile photo so we can create or open your account. We do not get your Google password or anything else from your Google account.",
         "Google (Gemini AI) — receives the questions you ask the assistant, your Speak to log voice notes, and a short summary of your income, spending, savings and loans when you use smart nudges. While we use Google's free plan, Google may use this data to improve its products. Do not type Aadhaar, PAN, bank or card numbers into the assistant.",
         "A bank or NBFC partner — only when you apply for a real loan in future, and only with your consent.",
         "Government or law enforcement — only when the law requires it.",
@@ -148,6 +149,7 @@ const privacyHi = (): LegalDoc => ({
         "Supabase — हमारा डेटाबेस और फ़ाइलें मुंबई, भारत के सर्वर पर रखता है।",
         "Cloudflare — वेबसाइट चलाता है और बॉट रोकने के लिए साइन-अप, साइन-इन और पासवर्ड वाली स्क्रीन पर छोटा सुरक्षा चेक करता है। इसे आपका IP पता और ब्राउज़र जैसी बुनियादी जानकारी दिखती है।",
         "Resend — हमारे साइन-अप और पासवर्ड वाले ईमेल भेजता है। इसे आपका ईमेल पता दिखता है।",
+        "Google — सिर्फ़ तब, जब आप \"Google से जारी रखें\" चुनें: Google हमें आपका नाम, ईमेल पता और प्रोफ़ाइल फ़ोटो बताता है ताकि आपका खाता बने या खुले। हमें आपका Google पासवर्ड या Google खाते की कोई और जानकारी नहीं मिलती।",
         "Google (Gemini AI) — AI सहायक से पूछे गए आपके सवाल, बोलकर लिखें के वॉइस नोट, और स्मार्ट सुझावों के लिए आपकी आय, खर्च, बचत और लोन का छोटा सारांश इसे भेजा जाता है। जब तक हम Google का मुफ़्त प्लान उपयोग करते हैं, Google इस जानकारी का उपयोग अपनी सेवाएँ सुधारने के लिए कर सकता है। सहायक में आधार, PAN, बैंक या कार्ड नंबर न लिखें।",
         "बैंक या NBFC साझेदार — केवल तब, जब आप भविष्य में असली लोन के लिए आवेदन करें, और आपकी अनुमति से।",
         "सरकार या पुलिस — केवल तब, जब कानून ऐसा माँगे।",
