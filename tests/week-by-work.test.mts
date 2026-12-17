@@ -27,3 +27,33 @@ test("same day twice counts as one day", () => {
   ], week);
   assert.equal(r.rows[0].days, 1);
 });
+
+import { weekBy } from "../src/lib/week-by-work.ts";
+import { normalizePlatform } from "../src/lib/platforms.ts";
+
+test("split by app puts untagged entries under No app", () => {
+  const r = weekBy([
+    { amount: 400, date: "2026-12-17", source: "Delivery", platform: "Swiggy" },
+    { amount: 200, date: "2026-12-16", source: "Delivery", platform: "Swiggy" },
+    { amount: 300, date: "2026-12-16", source: "Delivery", platform: "Zomato" },
+    { amount: 100, date: "2026-12-15", source: "Construction" },
+  ], week, "platform");
+  assert.deepEqual(r.rows.map(x => [x.source, x.amount, x.days]), [["Swiggy", 600, 2], ["Zomato", 300, 1], ["", 100, 1]]);
+  assert.equal(r.total, 1000);
+});
+
+test("app names are cleaned", () => {
+  assert.equal(normalizePlatform(" swiggy "), "Swiggy");
+  assert.equal(normalizePlatform("Swiggy weekly payout"), "Swiggy");
+  assert.equal(normalizePlatform("ज़ोमैटो"), "Zomato");
+  assert.equal(normalizePlatform("Flipkart"), "Amazon / Flipkart");
+  assert.equal(normalizePlatform("Work"), null);
+  assert.equal(normalizePlatform(""), null);
+  assert.equal(normalizePlatform("My own tea stall near the station gate"), "My own tea stall near the stat");
+});
+
+test("app matching uses whole words", () => {
+  assert.equal(normalizePlatform("Coca cola shop"), "Coca cola shop");
+  assert.equal(normalizePlatform("Ola ride money"), "Ola");
+  assert.equal(normalizePlatform("uber eats payout"), "Uber");
+});

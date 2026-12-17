@@ -10,10 +10,76 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
+      ai_usage: {
+        Row: {
+          fn: string
+          id: number
+          used_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          fn: string
+          id?: never
+          used_at?: string
+          user_id: string
+        }
+        Update: {
+          fn?: string
+          id?: never
+          used_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      app_events: {
+        Row: {
+          created_at: string
+          id: number
+          name: string
+          props: NonNullable<Json>
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          name: string
+          props?: NonNullable<Json>
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          name?: string
+          props?: NonNullable<Json>
+          user_id?: string
+        }
+        Relationships: []
+      }
+      app_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       audit_log: {
         Row: {
           action: string
@@ -26,6 +92,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -61,6 +128,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -96,6 +164,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category: string
@@ -122,22 +191,51 @@ export type Database = {
         }
         Relationships: []
       }
+      coin_ledger: {
+        Row: {
+          amount: number
+          award_key: string
+          created_at: string
+          id: number
+          reason: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          award_key: string
+          created_at?: string
+          id?: never
+          reason: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          award_key?: string
+          created_at?: string
+          id?: never
+          reason?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       credit_score_history: {
         Row: {
           band: string
           computed_at: string
           created_at: string
-          factors: Json
+          factors: NonNullable<Json>
           id: string
           model_version: string
           score: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           band: string
           computed_at?: string
           created_at?: string
-          factors?: Json
+          factors?: NonNullable<Json>
           id?: string
           model_version?: string
           score: number
@@ -147,7 +245,7 @@ export type Database = {
           band?: string
           computed_at?: string
           created_at?: string
-          factors?: Json
+          factors?: NonNullable<Json>
           id?: string
           model_version?: string
           score?: number
@@ -165,6 +263,7 @@ export type Database = {
           note: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category: string
@@ -195,6 +294,7 @@ export type Database = {
           price_per_gram: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_inr: number
           created_at?: string
@@ -229,6 +329,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_round?: number
@@ -264,15 +365,18 @@ export type Database = {
           date: string
           id: string
           payment_type: string | null
+          platform: string | null
           source: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
           date?: string
           id?: string
           payment_type?: string | null
+          platform?: string | null
           source: string
           user_id: string
         }
@@ -282,6 +386,7 @@ export type Database = {
           date?: string
           id?: string
           payment_type?: string | null
+          platform?: string | null
           source?: string
           user_id?: string
         }
@@ -299,6 +404,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           coverage_amount: number
           created_at?: string
@@ -335,8 +441,10 @@ export type Database = {
           loan_id: string
           posted_at: string
           reference_id: string | null
+          seq: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance_after_paise: number
           created_at?: string
@@ -348,6 +456,7 @@ export type Database = {
           loan_id: string
           posted_at?: string
           reference_id?: string | null
+          seq?: number
           user_id: string
         }
         Update: {
@@ -361,6 +470,7 @@ export type Database = {
           loan_id?: string
           posted_at?: string
           reference_id?: string | null
+          seq?: number
           user_id?: string
         }
         Relationships: []
@@ -383,6 +493,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           applied_at?: string
@@ -430,6 +541,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           icon?: string | null
@@ -458,6 +570,7 @@ export type Database = {
           id: string
           phone: string
         }
+        ComputedFields: never
         Insert: {
           attempted_at?: string
           id?: string
@@ -489,6 +602,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           age?: number | null
           city?: string | null
@@ -536,6 +650,7 @@ export type Database = {
           reason: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           coins: number
           created_at?: string
@@ -566,6 +681,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auto_save_amount?: number
           category?: string | null
@@ -590,6 +706,43 @@ export type Database = {
         }
         Relationships: []
       }
+      scorecard_bins: {
+        Row: {
+          bin_no: number
+          feature: string
+          label: string
+          max_value: number | null
+          min_value: number | null
+          model_version: string
+          points: number
+          train_default_rate: number
+          woe: number
+        }
+        ComputedFields: never
+        Insert: {
+          bin_no: number
+          feature: string
+          label: string
+          max_value?: number | null
+          min_value?: number | null
+          model_version: string
+          points: number
+          train_default_rate: number
+          woe: number
+        }
+        Update: {
+          bin_no?: number
+          feature?: string
+          label?: string
+          max_value?: number | null
+          min_value?: number | null
+          model_version?: string
+          points?: number
+          train_default_rate?: number
+          woe?: number
+        }
+        Relationships: []
+      }
       support_tickets: {
         Row: {
           admin_response: string | null
@@ -606,6 +759,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_response?: string | null
           category: string
@@ -649,6 +803,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -685,6 +840,7 @@ export type Database = {
           valid_until: string | null
           vpa: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           frequency?: string
@@ -734,6 +890,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -762,15 +919,37 @@ export type Database = {
           user_id: string | null
           written_off_paise: number | null
         }
+        ComputedFields: never
+        Relationships: []
+      }
+      pilot_daily_engagement: {
+        Row: {
+          day: string | null
+          income_entries: number | null
+          users_logged_income: number | null
+          users_opened: number | null
+          voice_entries: number | null
+        }
+        ComputedFields: never
         Relationships: []
       }
     }
     Functions: {
+      _grant_coins: {
+        Args: { _amount: number; _key: string; _reason: string; _user: string }
+        Returns: number
+      }
+      _income_streak: { Args: { _day: string; _user: string }; Returns: number }
+      add_to_savings: {
+        Args: { p_amount: number; p_goal_id: string; p_tx_id: string }
+        Returns: number
+      }
       admin_review_kyc: {
         Args: { _decision: string; _notes?: string; _user_id: string }
         Returns: undefined
       }
       check_otp_rate_limit: { Args: { _phone: string }; Returns: boolean }
+      claim_coins: { Args: { _reason: string; _ref?: string }; Returns: Json }
       compute_credit_score: { Args: { _user_id: string }; Returns: number }
       disburse_loan: { Args: { _loan_id: string }; Returns: string }
       has_role: {
@@ -799,8 +978,26 @@ export type Database = {
         }
         Returns: string
       }
-      recompute_all_credit_scores: { Args: never; Returns: number }
+      prepare_account_deletion: { Args: { _user_id: string }; Returns: Json }
+      recompute_all_credit_scores: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       record_otp_attempt: { Args: { _phone: string }; Returns: undefined }
+      repay_loan: {
+        Args: {
+          _amount_paise: number
+          _loan_id: string
+          _reference_id?: string
+        }
+        Returns: string
+      }
+      run_daily_loan_charges: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      sync_loan_from_ledger: { Args: { _loan_id: string }; Returns: undefined }
+      use_ai_quota: { Args: { _fn: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
@@ -935,3 +1132,4 @@ export const Constants = {
     },
   },
 } as const
+

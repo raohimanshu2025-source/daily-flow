@@ -2,6 +2,14 @@
 export type Language = 'en' | 'hi';
 
 const translations = {
+  'income.app': { en: 'Which app? (optional)', hi: 'कौन सा ऐप? (ज़रूरी नहीं)' },
+  'income.appOther': { en: '+ Other', hi: '+ दूसरा' },
+  'income.appOtherPh': { en: 'App name', hi: 'ऐप का नाम' },
+  'income.appSkip': { en: 'Skip it when the money did not come from an app.', hi: 'पैसा किसी ऐप से नहीं आया तो छोड़ दें।' },
+  'wk.byWork': { en: 'By work', hi: 'काम से' },
+  'wk.byApp': { en: 'By app', hi: 'ऐप से' },
+  'wk.noApp': { en: 'No app', hi: 'बिना ऐप' },
+  'voice.app': { en: 'App (optional)', hi: 'ऐप (ज़रूरी नहीं)' },
   'fs.title': { en: 'Start in 3 steps', hi: '3 कदम में शुरू करें' },
   'fs.progress': { en: '{n} of 3 done', hi: '3 में से {n} हो गए' },
   'fs.income': { en: "Write today's earnings", hi: 'आज की कमाई लिखें' },

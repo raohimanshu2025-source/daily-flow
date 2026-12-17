@@ -1,3 +1,4 @@
+import { normalizePlatform } from "@/lib/platforms";
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './use-auth';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -14,13 +15,13 @@ async function sendEntry(e: OutboxEntry) {
   const p = e.payload as Record<string, any>;
   const table = e.kind === 'income' ? 'income_logs' : 'expenses';
   const row = e.kind === 'income'
-    ? { id: e.id, user_id: e.userId, date: e.date, amount: p.amount, source: p.source, payment_type: p.payment_type }
+    ? { id: e.id, user_id: e.userId, date: e.date, amount: p.amount, source: p.source, payment_type: p.payment_type, platform: normalizePlatform(p.platform) }
     : { id: e.id, user_id: e.userId, date: e.date, amount: p.amount, category: p.category, note: p.note };
   const { error } = await (supabase as any).from(table).insert(row);
   if (error && !isDuplicate(error)) throw error;
   const { error: txErr } = await supabase.from('transactions').insert({
     id: e.txId, user_id: e.userId, date: e.date, type: e.kind, amount: p.amount,
-    description: e.kind === 'income' ? `Income from ${p.source}` : (p.note || p.category),
+    description: e.kind === 'income' ? `Income from ${p.source}${normalizePlatform(p.platform) ? ` (${normalizePlatform(p.platform)})` : ''}` : (p.note || p.category),
   });
   if (txErr && !isDuplicate(txErr)) throw txErr;
 }
@@ -166,10 +167,10 @@ export function useAddIncome() {
   const { user } = useAuth();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (log: { amount: number; source: string; payment_type: string; via?: 'tap' | 'voice' | 'text' | 'photo' }) => {
+    mutationFn: async (log: { amount: number; source: string; payment_type: string; platform?: string | null; via?: 'tap' | 'voice' | 'text' | 'photo' }) => {
       const entry: OutboxEntry = {
         ...newIds(), kind: 'income', userId: user!.id, date: new Date().toISOString(), createdAt: new Date().toISOString(),
-        via: log.via ?? 'tap', payload: { amount: log.amount, source: log.source, payment_type: log.payment_type },
+        via: log.via ?? 'tap', payload: { amount: log.amount, source: log.source, payment_type: log.payment_type, platform: normalizePlatform(log.platform) },
       };
       const res = await saveOrQueue(entry);
       return { ...res, entry };

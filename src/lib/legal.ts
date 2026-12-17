@@ -9,7 +9,7 @@ export const LEGAL_CONFIG = {
   operator: "RozanaPay",
   contactEmail: "raohimanshu775@gmail.com",
   grievanceOfficer: "Himanshu Rao",
-  lastUpdated: "17 December 2026",
+  lastUpdated: "18 December 2026",
 };
 
 export type LegalSection = { heading: string; body: string[] };
@@ -42,7 +42,7 @@ const privacyEn = (): LegalDoc => ({
       heading: "2. What we collect",
       body: [
         "Account details: your email or phone number, name, and the profile details you add (age, occupation, city, income type).",
-        "Money records you enter: income, expenses, savings goals, loan requests and repayments.",
+        "Money records you enter: income (and, if you choose, the app it came from, such as Swiggy or Uber), expenses, savings goals, loan requests and repayments.",
         "KYC documents you upload (such as PAN or Aadhaar), stored privately. We advise masking the first 8 digits of your Aadhaar number before uploading.",
         "Messages you type into the AI assistant, short voice notes you record with Speak to log (used only to understand the entry, not stored by us), and support tickets you raise.",
         "Basic technical data needed to keep you signed in and the service secure (login session, IP address in server logs).",
@@ -126,7 +126,7 @@ const privacyHi = (): LegalDoc => ({
       heading: "2. हम क्या जानकारी लेते हैं",
       body: [
         "खाते की जानकारी: आपका ईमेल या फ़ोन नंबर, नाम, और प्रोफ़ाइल में भरी जानकारी (उम्र, काम, शहर, आय का प्रकार)।",
-        "आपके डाले गए पैसों के रिकॉर्ड: आय, खर्च, बचत लक्ष्य, लोन आवेदन और भुगतान।",
+        "आपके डाले गए पैसों के रिकॉर्ड: आय (और अगर आप चुनें तो वह ऐप जिससे कमाई हुई, जैसे Swiggy या Uber), खर्च, बचत लक्ष्य, लोन आवेदन और भुगतान।",
         "आपके अपलोड किए KYC दस्तावेज़ (जैसे PAN या आधार), जो निजी रूप से रखे जाते हैं। अपलोड करने से पहले आधार के पहले 8 अंक छुपा दें।",
         "AI सहायक में लिखे आपके संदेश, बोलकर लिखें में रिकॉर्ड किए छोटे वॉइस नोट (केवल एंट्री समझने के लिए, हम इन्हें नहीं रखते), और आपकी सहायता शिकायतें।",
         "आपको लॉग-इन रखने और सेवा सुरक्षित रखने के लिए ज़रूरी तकनीकी जानकारी (लॉग-इन सत्र, सर्वर लॉग में IP पता)।",

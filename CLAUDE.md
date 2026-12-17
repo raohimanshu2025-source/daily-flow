@@ -80,6 +80,8 @@ Users have low digital literacy: big tap targets, little text, Hindi + English t
 - Google Search Console (2026-12-18): Domain property `sc-domain:rozanapay.app` on shalurao321@gmail.com, verified by a Cloudflare TXT record on `@` (`google-site-verification=vKhS…`; never delete it). Sitemap https://rozanapay.app/sitemap.xml submitted.
 - Admin "Pilot" tab (2026-12-18, first tab of `/admin`, `src/pages/admin/PilotTab.tsx` + `src/lib/pilot-stats.ts`): sign-ups, active / income-logging / habit users (income on 3+ days) in the last 7 days, 14-day bars, feature use from `app_events`; team (admin) accounts hidden by default. English only (staff screen, like the rest of admin).
 - Growth bits (2026-12-17): Income page "This week by work" (`src/lib/week-by-work.ts`, split by kind of work; entries have no company/platform field), Services "Tell a friend" WhatsApp link (`wa.me`, event `invite_tap`), not-yet-live services folded into one "Coming later" list. Dashboard `FirstStepsCard` (`src/lib/first-steps.ts`): income → expense → savings goal, ticks off from real entries, hidden when all done or closed (`rozanapay_firststeps_v1`), events `first_steps_tap`/`first_steps_close`.
+- Batch A plan (owner-approved 2026-12-18): https://claude.ai/artifact/7o3sxthYkhhX93ShwWuHzW — A income per app, B trash + restore (30 days, owner-only, separate trash table via server functions, no instant permanent delete), C "Ask about my money" button on the home screen (phone-side phrase reader first, AI fallback gets the question only, totals computed by code). Build A → B → C, owner approves each step.
+- Income per app (Batch A step A, 2026-12-18, migration `20261218010000_income_platform.sql`): optional `income_logs.platform` (≤30 chars, NULL = no app); list + cleaning in `src/lib/platforms.ts` (`normalizePlatform`, whole-word aliases incl. Hindi); app chips on the add-income form, `+ Other` typed name; `voice-log` (v7) returns `platform` separately from `source` (kind of work); weekly card switch "By work / By app" (`weekBy()` in `week-by-work.ts`). Amounts are what the user typed, never assumed to be the app's gross pay. Types regenerated (they were stale).
 - AI functions (`chat`, `smart-nudges`) need the `AI_API_KEY` secret (any OpenAI-compatible API; defaults to Gemini). `chat` requires a signed-in user's token.
 
 ## Rules
@@ -98,7 +100,7 @@ Users have low digital literacy: big tap targets, little text, Hindi + English t
 
 ## Known gaps (next work)
 Done since the move: honest landing stats, Privacy/Terms (`/privacy`, `/terms`, content in `src/lib/legal.ts`), account deletion (`delete-account` function), real Transactions page, honest loan KFS (no fake lender/grievance contacts), Capacitor appId `in.rozanapay.app` with no Lovable `server` block.
-On hold (owner, 2026-12-18): optional "which app?" field on income entries (Swiggy/Zomato/Uber/Rapido/Other) so "This week by work" can split by platform; remind the owner when pilot users work for several apps. Also the admin Overview loan pie chart uses made-up numbers.
+On hold (owner, 2026-12-18): the admin Overview loan pie chart uses made-up numbers.
 Still open: real payment rails (Razorpay/Cashfree + webhooks into ledger, then set `simulated_repayments` off), real KYC provider (DigiLocker/Digio), SMS provider for phone OTP, Play Store assets (see the launch guide), UI tests, demo-only screens on `src/lib/store.ts` (Gold, Insurance, Bills, Group Savings, UPI QR), real NBFC partner in the KFS.
 
 ## When to bring in outside code (owner's rule, 2026-12-12)

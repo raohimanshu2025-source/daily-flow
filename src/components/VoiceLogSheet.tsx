@@ -1,3 +1,4 @@
+import { PLATFORMS, PLATFORM_MAX, normalizePlatform } from "@/lib/platforms";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useCloseOnBack } from "@/lib/back-stack";
 import { createPortal } from "react-dom";
@@ -16,6 +17,7 @@ type Draft = {
   note: string;
   payment_type: "cash" | "upi";
   transcript: string;
+  platform: string;
 };
 
 const MAX_SECONDS = 15;
@@ -94,7 +96,10 @@ export default function VoiceLogSheet({ open, onClose }: { open: boolean; onClos
     if (data.kind === "unknown") {
       toast.error(t("voice.unclear"));
     }
-    setDraft({ ...data, kind: data.kind === "unknown" ? "income" : data.kind });
+    // The app name comes from the server's "platform" field; older servers only put it in "source".
+    const known = (v: unknown) => { const n = normalizePlatform(v); return n && (PLATFORMS as readonly string[]).includes(n) ? n : null; };
+    const platform = normalizePlatform(data.platform) ?? known(data.source) ?? "";
+    setDraft({ ...data, platform, kind: data.kind === "unknown" ? "income" : data.kind });
     setStage("review");
   };
 
@@ -144,7 +149,7 @@ export default function VoiceLogSheet({ open, onClose }: { open: boolean; onClos
     if (!draft || draft.amount <= 0) return;
     try {
       if (draft.kind === "income") {
-        await addIncome.mutateAsync({ amount: draft.amount, source: draft.source || "Work", payment_type: draft.payment_type, via: fromPhoto ? "photo" : typing ? "text" : "voice" });
+        await addIncome.mutateAsync({ amount: draft.amount, source: draft.source || "Work", payment_type: draft.payment_type, platform: normalizePlatform(draft.platform), via: fromPhoto ? "photo" : typing ? "text" : "voice" });
       } else {
         await addExpense.mutateAsync({ amount: draft.amount, category: draft.category, note: draft.note || draft.transcript.slice(0, 60), via: fromPhoto ? "photo" : typing ? "text" : "voice" });
       }
@@ -274,6 +279,15 @@ export default function VoiceLogSheet({ open, onClose }: { open: boolean; onClos
                   onChange={(e) => setDraft({ ...draft, source: e.target.value.slice(0, 60) })}
                   className="w-full mt-1 px-4 py-3 rounded-xl border-2 border-border bg-background text-foreground font-semibold focus:outline-none focus:border-primary"
                 />
+                <span className="block mt-3 text-xs font-semibold text-muted-foreground">{t("voice.app")}</span>
+                <input
+                  value={draft.platform}
+                  list="rozanapay-apps"
+                  onChange={(e) => setDraft({ ...draft, platform: e.target.value.slice(0, PLATFORM_MAX) })}
+                  placeholder="Swiggy, Zomato, Uber…"
+                  className="w-full mt-1 px-4 py-3 rounded-xl border-2 border-border bg-background text-foreground font-semibold placeholder:text-muted-foreground placeholder:font-normal focus:outline-none focus:border-primary"
+                />
+                <datalist id="rozanapay-apps">{PLATFORMS.map((p) => <option key={p} value={p} />)}</datalist>
               </label>
             ) : (
               <label className="block">

@@ -9,7 +9,8 @@ import { useLanguage } from "@/hooks/use-language";
 import MobileLayout from "@/components/MobileLayout";
 import { Plus, X, TrendingUp, Wallet, Smartphone } from "lucide-react";
 import { toast } from "sonner";
-import { weekByWork } from "@/lib/week-by-work";
+import { weekBy } from "@/lib/week-by-work";
+import { PLATFORMS, PLATFORM_MAX, normalizePlatform } from "@/lib/platforms";
 
 // Stored in English (data); shown in the chosen language.
 const SOURCE_KEYS: Record<string, string> = { Construction: "construction", Delivery: "delivery", "Auto Driving": "auto", "Shop Work": "shop", Painting: "painting", Other: "other" };
@@ -23,6 +24,9 @@ export default function Income() {
   const [amount, setAmount] = useState("");
   const [source, setSource] = useState("");
   const [paymentType, setPaymentType] = useState<"cash" | "upi">("cash");
+  const [platform, setPlatform] = useState<string | null>(null);
+  const [otherApp, setOtherApp] = useState<string | null>(null); // typed name when "+ Other" is open
+  const [weekMode, setWeekMode] = useState<"source" | "platform">("source");
 
   const { data: incomes = [] } = useIncomeLogs();
   const addIncome = useAddIncome();
@@ -34,16 +38,19 @@ export default function Income() {
 
   const sources = SOURCES;
   const weekKeys = Array.from({ length: 7 }, (_, n) => localDayKey(new Date(Date.now() - n * 86400000)));
-  const byWork = weekByWork(incomes, weekKeys);
+  const byWork = weekBy(incomes as any, weekKeys, weekMode);
+  const rowLabel = (key: string) => (weekMode === "platform" ? (key || t('wk.noApp')) : sourceLabel(key));
 
   const handleAdd = async () => {
     if (!amount || !source) return;
     if (!validAmount(amount)) { toast.error(t('err.amountRange')); return; }
     try {
-      await addIncome.mutateAsync({ amount: parseInt(amount), source, payment_type: paymentType });
+      await addIncome.mutateAsync({ amount: parseInt(amount), source, payment_type: paymentType, platform: normalizePlatform(otherApp ?? platform) });
       setShowAdd(false);
       setAmount("");
       setSource("");
+      setPlatform(null);
+      setOtherApp(null);
       toast.success(t("toast.incomeAdded"));
     } catch (err: any) {
       toast.error(err.message);
@@ -70,7 +77,17 @@ export default function Income() {
 
         {/* This week by kind of work */}
         <div className="bg-card rounded-xl p-4 shadow-card mb-6">
-          <h3 className="font-semibold text-foreground mb-3">{t('wk.title')}</h3>
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <h3 className="font-semibold text-foreground">{t('wk.title')}</h3>
+            <div className="flex rounded-full bg-muted p-0.5 shrink-0" role="tablist">
+              {(["source", "platform"] as const).map((m) => (
+                <button key={m} role="tab" aria-selected={weekMode === m} onClick={() => setWeekMode(m)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${weekMode === m ? "gradient-primary text-primary-foreground" : "text-muted-foreground"}`}>
+                  {t(m === "source" ? 'wk.byWork' : 'wk.byApp')}
+                </button>
+              ))}
+            </div>
+          </div>
           {byWork.rows.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t('wk.empty')}</p>
           ) : (
@@ -78,7 +95,7 @@ export default function Income() {
               {byWork.rows.map((r) => (
                 <div key={r.source}>
                   <div className="flex items-baseline justify-between text-sm mb-1">
-                    <span className="font-medium text-foreground">{sourceLabel(r.source)}</span>
+                    <span className="font-medium text-foreground">{rowLabel(r.source)}</span>
                     <span className="font-bold text-foreground">₹{r.amount.toLocaleString("en-IN")}</span>
                   </div>
                   <div className="h-2.5 rounded-full bg-muted overflow-hidden">
@@ -106,7 +123,7 @@ export default function Income() {
                 <TrendingUp className="h-5 w-5 text-success" />
               </div>
               <div className="flex-1">
-                <p className="text-sm font-medium text-foreground">{sourceLabel(inc.source)}</p>
+                <p className="text-sm font-medium text-foreground">{sourceLabel(inc.source)}{(inc as any).platform ? ` · ${(inc as any).platform}` : ""}</p>
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   {inc.payment_type === "cash" ? <Wallet className="h-3 w-3" /> : <Smartphone className="h-3 w-3" />}
                   {t((inc.payment_type || 'cash') === 'upi' ? 'pay.upi' : 'pay.cash')} · {new Date(inc.date).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" })}
@@ -143,6 +160,26 @@ export default function Income() {
                     </button>
                   ))}
                 </div>
+              </div>
+              <div>
+                <label className="text-sm font-medium text-foreground mb-1 block">{t('income.app')}</label>
+                <div className="flex flex-wrap gap-2">
+                  {PLATFORMS.map((p) => (
+                    <button key={p} onClick={() => { setPlatform(platform === p ? null : p); setOtherApp(null); }} aria-pressed={platform === p}
+                      className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${platform === p ? "gradient-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+                      {p}
+                    </button>
+                  ))}
+                  <button onClick={() => { setOtherApp(otherApp === null ? "" : null); setPlatform(null); }} aria-pressed={otherApp !== null}
+                    className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${otherApp !== null ? "gradient-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+                    {t('income.appOther')}
+                  </button>
+                </div>
+                {otherApp !== null && (
+                  <input value={otherApp} onChange={(e) => setOtherApp(e.target.value.slice(0, PLATFORM_MAX))} placeholder={t('income.appOtherPh')} autoFocus
+                    className="w-full mt-2 px-4 py-3 rounded-xl bg-muted text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary" />
+                )}
+                <p className="text-[11px] text-muted-foreground mt-1.5">{t('income.appSkip')}</p>
               </div>
               <div>
                 <label className="text-sm font-medium text-foreground mb-1 block">{t('income.paymentType')}</label>

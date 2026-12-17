@@ -31,13 +31,14 @@ The user speaks or types ONE short entry, in Hindi, English or Hinglish. Example
 Rules:
 - kind is "income" for money earned/received, "expense" for money spent, "unknown" if unclear.
 - amount is whole rupees (integer). If no amount is said, use 0 and kind "unknown".
-- For income, source is a short English label with a capital first letter (e.g. Delivery, Driving, Labour work, Shop sales, Tips). Default "Work".
+- For income, source is the kind of work as a short English label with a capital first letter (e.g. Delivery, Driving, Labour work, Shop sales, Tips). Default "Work".
+- platform is the gig app the money came from, only if the user names it or the screenshot shows it (e.g. Swiggy, Zomato, Blinkit, Zepto, Uber, Ola, Rapido, Porter, Urban Company, Amazon, Flipkart). Otherwise an empty string. Never guess an app.
 - For expense, category must be one of: ${EXPENSE_CATEGORIES.join(", ")}; note is a few words describing it.
 - payment_type is "upi" only if UPI/online/PhonePe/GPay/Paytm is mentioned, otherwise "cash".
 - transcript is what the user said, in the language they said it.
 If a picture is given instead, it is usually a screenshot of a payout/earnings screen from a gig app
 (Swiggy, Zomato, Uber, Ola, Rapido, Zepto, Blinkit, Porter, Urban Company, etc.) or a UPI payment receipt:
-- Earnings/payout/"received" screen -> income; amount is the main total earned or paid out shown; source is the app name (e.g. Swiggy).
+- Earnings/payout/"received" screen -> income; amount is the main total earned or paid out shown; platform is the app name (e.g. Swiggy); source is the kind of work (Delivery for food/grocery apps, Driving for ride apps).
 - UPI "paid to"/"sent" receipt -> expense; pick the closest category.
 - If several totals are shown, use the biggest clearly labelled total for the period; if none is clear, use 0 and kind "unknown".
 - transcript is a short neutral description such as "Swiggy weekly payout". Never copy names, phone numbers, UPI IDs or account numbers.`;
@@ -52,6 +53,7 @@ const SCHEMA = {
     note: { type: "STRING" },
     payment_type: { type: "STRING", enum: ["cash", "upi"] },
     transcript: { type: "STRING" },
+    platform: { type: "STRING" },
   },
   required: ["kind", "amount", "transcript"],
 };
@@ -167,6 +169,7 @@ const handler = async (req: Request): Promise<Response> => {
       note: String(d.note || "").slice(0, 120),
       payment_type: d.payment_type === "upi" ? "upi" : "cash",
       transcript: String(d.transcript || "").slice(0, 300),
+      platform: String(d.platform || "").replace(/\s+/g, " ").trim().slice(0, 30),
     });
   } catch (e) {
     console.error("voice-log error:", e);
