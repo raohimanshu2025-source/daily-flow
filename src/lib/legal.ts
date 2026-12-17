@@ -75,6 +75,7 @@ const privacyEn = (): LegalDoc => ({
       heading: "5. How long we keep it",
       body: [
         "We keep your data while your account is open.",
+        "Income and expense entries you move to Trash are kept for 30 days so you can bring them back, then removed for good.",
         "When you delete your account, we delete your profile, money records, savings, KYC documents, AI tips and notifications.",
         "Records of loans that were actually given, and their repayment history, plus security logs, are kept for as long as the law requires (often at least 5 years after the loan is closed). They are not used for anything else.",
       ],
@@ -159,6 +160,7 @@ const privacyHi = (): LegalDoc => ({
       heading: "5. हम जानकारी कितने समय तक रखते हैं",
       body: [
         "जब तक आपका खाता खुला है, हम आपकी जानकारी रखते हैं।",
+        "जो कमाई या खर्च की एंट्री आप कचरे में डालते हैं, उन्हें 30 दिन रखा जाता है ताकि आप वापस ला सकें, फिर हमेशा के लिए हटा दिया जाता है।",
         "खाता हटाने पर हम आपकी प्रोफ़ाइल, पैसों के रिकॉर्ड, बचत, KYC दस्तावेज़, AI सुझाव और सूचनाएँ हटा देते हैं।",
         "जो लोन सच में दिए गए, उनके और उनके भुगतान के रिकॉर्ड, और सुरक्षा लॉग, कानून के अनुसार ज़रूरी समय तक रखे जाते हैं (अक्सर लोन बंद होने के कम से कम 5 साल बाद तक)। इनका किसी और काम में उपयोग नहीं होता।",
       ],

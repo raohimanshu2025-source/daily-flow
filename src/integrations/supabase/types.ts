@@ -826,6 +826,40 @@ export type Database = {
         }
         Relationships: []
       }
+      trash: {
+        Row: {
+          entry: NonNullable<Json>
+          entry_id: string
+          id: string
+          kind: string
+          purge_after: string
+          trashed_at: string
+          tx: Json | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          entry: NonNullable<Json>
+          entry_id: string
+          id?: string
+          kind: string
+          purge_after?: string
+          trashed_at?: string
+          tx?: Json | null
+          user_id: string
+        }
+        Update: {
+          entry?: NonNullable<Json>
+          entry_id?: string
+          id?: string
+          kind?: string
+          purge_after?: string
+          trashed_at?: string
+          tx?: Json | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       upi_mandates: {
         Row: {
           created_at: string
@@ -979,6 +1013,7 @@ export type Database = {
         Returns: string
       }
       prepare_account_deletion: { Args: { _user_id: string }; Returns: Json }
+      purge_trash: { Args: Record<PropertyKey, never>; Returns: number }
       recompute_all_credit_scores: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -992,11 +1027,13 @@ export type Database = {
         }
         Returns: string
       }
+      restore_entry: { Args: { _trash_id: string }; Returns: Json }
       run_daily_loan_charges: {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
       sync_loan_from_ledger: { Args: { _loan_id: string }; Returns: undefined }
+      trash_entry: { Args: { _id: string; _kind: string }; Returns: Json }
       use_ai_quota: { Args: { _fn: string }; Returns: boolean }
     }
     Enums: {

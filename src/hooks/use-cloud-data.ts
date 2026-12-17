@@ -676,3 +676,62 @@ export function useCreateTicket() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['support_tickets'] }),
   });
 }
+
+// ====== TRASH (income / expense entries; 30 days; owner only) ======
+// Entries are moved out of income_logs / expenses by the server function trash_entry(), so
+// every total, chart, the Score and Coins skip them. restore_entry() moves them back.
+export type TrashRow = { id: string; kind: 'income' | 'expense'; entry_id: string; entry: any; trashed_at: string; purge_after: string };
+
+export function useTrash() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['trash', user?.id],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('trash')
+        .select('id, kind, entry_id, entry, trashed_at, purge_after')
+        .eq('user_id', user!.id)
+        .order('trashed_at', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as TrashRow[];
+    },
+    enabled: !!user,
+  });
+}
+
+function refreshAfterTrash(qc: ReturnType<typeof useQueryClient>) {
+  for (const k of ['income', 'expenses', 'transactions', 'trash', 'coins']) qc.invalidateQueries({ queryKey: [k] });
+}
+
+/** Move an entry to Trash. An entry still waiting to be sent (offline) is simply cancelled. */
+export function useTrashEntry() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ kind, id, pending }: { kind: 'income' | 'expense'; id: string; pending?: boolean }) => {
+      if (pending) { outbox.remove(id); return { status: 'cancelled' as const }; }
+      const { data, error } = await (supabase as any).rpc('trash_entry', { _kind: kind, _id: id });
+      if (error) throw error;
+      return data as { status: 'trashed' | 'already'; trash_id?: string };
+    },
+    onSuccess: (res, vars) => {
+      track('entry_trashed', { kind: vars.kind, pending: !!vars.pending });
+      refreshAfterTrash(qc);
+      return res;
+    },
+  });
+}
+
+export function useRestoreEntry() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (trashId: string) => {
+      const { data, error } = await (supabase as any).rpc('restore_entry', { _trash_id: trashId });
+      if (error) throw error;
+      return data as { status: 'restored' | 'gone'; kind?: string };
+    },
+    onSuccess: () => {
+      track('entry_restored');
+      refreshAfterTrash(qc);
+    },
+  });
+}

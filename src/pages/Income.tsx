@@ -7,18 +7,19 @@ import { useIncomeLogs, useAddIncome } from "@/hooks/use-cloud-data";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/hooks/use-language";
 import MobileLayout from "@/components/MobileLayout";
-import { Plus, X, TrendingUp, Wallet, Smartphone } from "lucide-react";
+import { Plus, X, TrendingUp, Wallet, Smartphone, Trash2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { weekBy } from "@/lib/week-by-work";
 import { PLATFORMS, PLATFORM_MAX, normalizePlatform } from "@/lib/platforms";
 
 // Stored in English (data); shown in the chosen language.
-const SOURCE_KEYS: Record<string, string> = { Construction: "construction", Delivery: "delivery", "Auto Driving": "auto", "Shop Work": "shop", Painting: "painting", Other: "other" };
-const SOURCES = Object.keys(SOURCE_KEYS);
-const sourceLabel = (s: string) => (SOURCE_KEYS[s] ? t(`src.${SOURCE_KEYS[s]}`) : s);
+import { SOURCES, sourceLabel } from "@/lib/sources";
+import TrashEntryButton, { entryLine } from "@/components/TrashEntrySheet";
 
 export default function Income() {
   useLanguage();
+  const navigate = useNavigate();
   const [showAdd, setShowAdd] = useState(false);
   useCloseOnBack(showAdd, () => setShowAdd(false));
   const [amount, setAmount] = useState("");
@@ -115,7 +116,12 @@ export default function Income() {
           <Plus className="h-5 w-5" /> {t('income.addToday')}
         </button>
 
-        <h3 className="font-semibold text-foreground mb-3">{t('income.history')}</h3>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="font-semibold text-foreground">{t('income.history')}</h3>
+          <button onClick={() => navigate("/trash")} className="flex items-center gap-1 text-xs font-semibold text-muted-foreground px-2 py-1 rounded-lg active:bg-muted">
+            <Trash2 className="h-3.5 w-3.5" /> {t('trash.link')}
+          </button>
+        </div>
         <div className="space-y-2">
           {incomes.slice(0, 20).map((inc) => (
             <div key={inc.id} className="flex items-center gap-3 bg-card rounded-xl p-3 shadow-card">
@@ -131,6 +137,7 @@ export default function Income() {
                 </p>
               </div>
               <p className="text-sm font-semibold text-success">+₹{inc.amount.toLocaleString("en-IN")}</p>
+              <TrashEntryButton kind="income" id={inc.id} pending={(inc as any).pending} label={entryLine("income", inc, sourceLabel)} />
             </div>
           ))}
           {incomes.length === 0 && <p className="text-center text-muted-foreground py-8 text-sm">{t('common.noData')}</p>}

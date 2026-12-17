@@ -39,6 +39,7 @@ const BillPayments = lazy(() => import("./pages/BillPayments"));
 const ChatBotPage = lazy(() => import("./pages/ChatBot"));
 const GroupSavingsPage = lazy(() => import("./pages/GroupSavings"));
 const CreditExport = lazy(() => import("./pages/CreditExport"));
+const Trash = lazy(() => import("./pages/Trash"));
 const SmartNudges = lazy(() => import("./pages/SmartNudges"));
 const Expenses = lazy(() => import("./pages/Expenses"));
 const Notifications = lazy(() => import("./pages/Notifications"));
@@ -124,6 +125,7 @@ function AppRoutes() {
       <Route path="/chatbot" element={<ProtectedRoute><ChatBotPage /></ProtectedRoute>} />
       <Route path="/group-savings" element={<ProtectedRoute>{LIVE_SERVICES.groupSavings ? <GroupSavingsPage /> : <ComingSoon service="groupSavings" />}</ProtectedRoute>} />
       <Route path="/credit-export" element={<ProtectedRoute><CreditExport /></ProtectedRoute>} />
+      <Route path="/trash" element={<ProtectedRoute><Trash /></ProtectedRoute>} />
       <Route path="/smart-nudges" element={<ProtectedRoute><SmartNudges /></ProtectedRoute>} />
       <Route path="/kyc" element={<ProtectedRoute><KycUpload /></ProtectedRoute>} />
       <Route path="/support" element={<ProtectedRoute><Support /></ProtectedRoute>} />

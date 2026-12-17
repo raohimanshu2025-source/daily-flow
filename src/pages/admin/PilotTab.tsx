@@ -33,6 +33,8 @@ const FEATURE_LABEL: Record<string, string> = {
   course_link_open: "Opened a course",
   save_suggestion_click: "Used a saving tip",
   loan_requested: "Asked for a loan",
+  entry_trashed: "Moved an entry to Trash",
+  entry_restored: "Restored an entry",
 };
 
 export default function PilotTab() {

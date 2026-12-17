@@ -7,7 +7,9 @@ import { useExpenses, useAddExpense } from "@/hooks/use-cloud-data";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/hooks/use-language";
 import MobileLayout from "@/components/MobileLayout";
-import { Plus, X, ShoppingCart, Car, Home, Heart, BookOpen, ShoppingBag, Zap, MoreHorizontal } from "lucide-react";
+import { Plus, X, ShoppingCart, Car, Home, Heart, BookOpen, ShoppingBag, Zap, MoreHorizontal, Trash2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import TrashEntryButton, { entryLine } from "@/components/TrashEntrySheet";
 import { toast } from "sonner";
 
 const categoryConfig: Record<string, { icon: any; color: string }> = {
@@ -24,6 +26,7 @@ const categoryConfig: Record<string, { icon: any; color: string }> = {
 const categories = Object.keys(categoryConfig);
 
 export default function Expenses() {
+  const navigate = useNavigate();
   useLanguage();
   const [showAdd, setShowAdd] = useState(false);
   useCloseOnBack(showAdd, () => setShowAdd(false));
@@ -108,7 +111,12 @@ export default function Expenses() {
           <Plus className="h-5 w-5" /> {t('expense.addExpense')}
         </button>
 
-        <h3 className="font-semibold text-foreground mb-3">{t('expense.history')}</h3>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="font-semibold text-foreground">{t('expense.history')}</h3>
+          <button onClick={() => navigate("/trash")} className="flex items-center gap-1 text-xs font-semibold text-muted-foreground px-2 py-1 rounded-lg active:bg-muted">
+            <Trash2 className="h-3.5 w-3.5" /> {t('trash.link')}
+          </button>
+        </div>
         <div className="space-y-2">
           {expenses.slice(0, 20).map((exp) => {
             const config = categoryConfig[exp.category];
@@ -126,6 +134,7 @@ export default function Expenses() {
                   </p>
                 </div>
                 <p className="text-sm font-semibold text-destructive">-₹{exp.amount.toLocaleString("en-IN")}</p>
+                <TrashEntryButton kind="expense" id={exp.id} pending={(exp as any).pending} label={entryLine("expense", exp, (x) => x)} />
               </div>
             );
           })}
