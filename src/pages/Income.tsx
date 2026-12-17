@@ -78,7 +78,7 @@ export default function Income() {
         {/* This week by kind of work */}
         <div className="bg-card rounded-xl p-4 shadow-card mb-6">
           <div className="flex items-center justify-between gap-2 mb-3">
-            <h3 className="font-semibold text-foreground">{t('wk.title')}</h3>
+            <h3 className="font-semibold text-foreground">{t(weekMode === "platform" ? 'wk.titleApp' : 'wk.title')}</h3>
             <div className="flex rounded-full bg-muted p-0.5 shrink-0" role="tablist">
               {(["source", "platform"] as const).map((m) => (
                 <button key={m} role="tab" aria-selected={weekMode === m} onClick={() => setWeekMode(m)}

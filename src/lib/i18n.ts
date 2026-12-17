@@ -6,6 +6,7 @@ const translations = {
   'income.appOther': { en: '+ Other', hi: '+ दूसरा' },
   'income.appOtherPh': { en: 'App name', hi: 'ऐप का नाम' },
   'income.appSkip': { en: 'Skip it when the money did not come from an app.', hi: 'पैसा किसी ऐप से नहीं आया तो छोड़ दें।' },
+  'wk.titleApp': { en: 'This week by app', hi: 'इस हफ़्ते किस ऐप से कितना' },
   'wk.byWork': { en: 'By work', hi: 'काम से' },
   'wk.byApp': { en: 'By app', hi: 'ऐप से' },
   'wk.noApp': { en: 'No app', hi: 'बिना ऐप' },
