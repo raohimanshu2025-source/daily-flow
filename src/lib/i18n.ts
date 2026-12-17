@@ -2,6 +2,11 @@
 export type Language = 'en' | 'hi';
 
 const translations = {
+  'fs.title': { en: 'Start in 3 steps', hi: '3 कदम में शुरू करें' },
+  'fs.progress': { en: '{n} of 3 done', hi: '3 में से {n} हो गए' },
+  'fs.income': { en: "Write today's earnings", hi: 'आज की कमाई लिखें' },
+  'fs.expense': { en: 'Write one expense', hi: 'एक खर्च लिखें' },
+  'fs.goal': { en: 'Make a savings goal', hi: 'बचत का लक्ष्य बनाएँ' },
   'wk.title': { en: 'This week by work', hi: 'इस हफ़्ते किस काम से कितना' },
   'wk.days': { en: '{n} days', hi: '{n} दिन' },
   'wk.day': { en: '1 day', hi: '1 दिन' },

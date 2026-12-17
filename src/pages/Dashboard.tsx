@@ -20,6 +20,7 @@ import ReminderCard from "@/components/ReminderCard";
 import StreakCard from "@/components/StreakCard";
 import EShramCard from "@/components/EShramCard";
 import CoinsCard from "@/components/CoinsCard";
+import FirstStepsCard from "@/components/FirstStepsCard";
 
 const stagger = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.05 } } };
 const fadeUp = { hidden: { opacity: 0, y: 15 }, show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 120 } } };
@@ -37,12 +38,12 @@ export default function Dashboard() {
     // Only decide on fresh data, never on a cached copy that is being refreshed.
     if (profile && !profileFetching && !profile.name?.trim()) navigate("/onboarding/profile", { replace: true });
   }, [profile, profileFetching, navigate]);
-  const { data: incomes = [] } = useIncomeLogs();
-  const { data: savings = [] } = useSavingsGoals();
+  const { data: incomes = [], isSuccess: incomesLoaded } = useIncomeLogs();
+  const { data: savings = [], isSuccess: savingsLoaded } = useSavingsGoals();
   const { data: loans = [] } = useLoans();
   const { data: transactions = [] } = useTransactions();
   const { data: notifications = [] } = useNotifications();
-  const { data: expensesAll = [] } = useExpenses();
+  const { data: expensesAll = [], isSuccess: expensesLoaded } = useExpenses();
 
   const todayStr = localDayKey();
   const todayIncome = incomes.filter(i => localDayKey(i.date) === todayStr).reduce((s, i) => s + i.amount, 0);
@@ -316,6 +317,12 @@ export default function Dashboard() {
             </span>
           </button>
           )}
+        </motion.div>
+
+        {/* First 3 steps for new users (ticks off from real entries) */}
+        <motion.div variants={fadeUp}>
+          <FirstStepsCard incomes={incomes.length} expenses={expensesAll.length} goals={savings.length}
+            loaded={incomesLoaded && savingsLoaded && expensesLoaded} />
         </motion.div>
 
         {/* Daily reminder suggestion (Android app only) */}
