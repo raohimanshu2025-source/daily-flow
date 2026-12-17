@@ -3,6 +3,7 @@ import BotCheck, { BOT_CHECK_ON, type BotCheckHandle } from "@/components/BotChe
 import { safeNextPath } from "@/lib/safe-next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { isNative, nativeGoogleSignIn } from "@/lib/native";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Mail, Lock, Eye, EyeOff, Phone, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -87,6 +88,12 @@ export default function PhoneLogin() {
   };
 
   const handleGoogleLogin = async () => {
+    if (isNative()) {
+      // Android: sign in through the phone's browser, then come back to the app (see native.ts).
+      const err = await nativeGoogleSignIn();
+      if (err) toast.error(err.includes("not enabled") ? t("login.googleNA") : t("login.googleFail"));
+      return;
+    }
     const redirectUri = safeNext ? window.location.origin + safeNext : window.location.origin;
     // Standard Supabase Google sign-in (works on any host once the Google
     // provider is enabled in Supabase Auth settings).

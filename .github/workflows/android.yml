@@ -39,6 +39,8 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           grep -q RECORD_AUDIO $M || sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <application#' $M
           # Shrink the page when the keyboard opens so forms can scroll above it.
+          # Deep link for Google sign-in: in.rozanapay.app://login-callback (see src/lib/native.ts)
+          grep -q 'in.rozanapay.app' $M || sed -i 's#</activity>#    <intent-filter>\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="in.rozanapay.app" android:host="login-callback" />\n            </intent-filter>\n        </activity>#' $M
           grep -q windowSoftInputMode $M || sed -i 's#<activity#<activity android:windowSoftInputMode="adjustResize"#' $M
           # The daily reminder only needs an approximate time: drop the exact-alarm permission
           # that the local-notifications plugin adds (Google Play reviews it strictly).

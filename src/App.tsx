@@ -6,6 +6,9 @@ import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-route
 import { lazy, Suspense, useEffect } from "react";
 import { listenForReminderTaps, refreshReminderText } from "@/lib/reminders";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
+import { listenForAuthRedirect } from "@/lib/native";
+import { toast } from "sonner";
+import { t } from "@/lib/i18n";
 import Welcome from "./pages/Welcome";
 const PhoneLogin = lazy(() => import("./pages/onboarding/PhoneLogin"));
 const OtpVerify = lazy(() => import("./pages/onboarding/OtpVerify"));
@@ -71,6 +74,13 @@ function HomeRoute() {
 function ReminderTaps() {
   const navigate = useNavigate();
   useEffect(() => { listenForReminderTaps(navigate); }, [navigate]);
+  // Android Google sign-in comes back to the app through a deep link (native.ts).
+  useEffect(() => {
+    listenForAuthRedirect(
+      () => navigate("/dashboard", { replace: true }),
+      () => toast.error(t("login.googleFail")),
+    );
+  }, [navigate]);
   useEffect(() => {
     const onLang = () => { refreshReminderText(); };
     window.addEventListener('langchange', onLang);
