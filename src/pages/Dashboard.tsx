@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { scoreStatus } from "@/lib/score-ready";
 import { localDayKey } from "@/lib/dates";
 import { txLabel } from "@/lib/tx-label";
 import { dateLocale } from "@/lib/i18n";
@@ -64,7 +65,10 @@ export default function Dashboard() {
   const balance = totalIncome - totalExpenses - totalSavings - totalLoanRepaid + totalLoanBorrowed;
   const unreadNotifs = notifications.filter(n => !n.read).length;
   const creditScore = profile?.credit_score || 300;
-  const creditPercent = (creditScore / 900) * 100;
+  // No score before 3 days of income: show progress, not "300 · very poor" with nothing behind it.
+  const scoreState = scoreStatus(incomes);
+  const scoreReady = !incomesLoaded || scoreState.ready;
+  const creditPercent = scoreReady ? (creditScore / 900) * 100 : (scoreState.days / scoreState.need) * 100;
 
   const quickActions = [
     { icon: Plus, label: t('dash.addIncome'), emoji: "💰", bg: "gradient-primary", shadow: "shadow-glow", path: "/income" },
@@ -284,9 +288,10 @@ export default function Dashboard() {
                   </defs>
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-xs font-black text-foreground">{creditScore}</span>
+                  <span className="text-xs font-black text-foreground">{scoreReady ? creditScore : `${scoreState.days}/${scoreState.need}`}</span>
                 </div>
               </div>
+              {scoreReady ? (
               <div>
                 <p className="text-[10px] text-muted-foreground font-semibold">{t('score.outOf900')}</p>
                 {/* Same bands as the server scorecard (compute_credit_score) and the Credit Score page */}
@@ -295,6 +300,12 @@ export default function Dashboard() {
                   {t(creditScore >= 800 ? 'score.band.excellent' : creditScore >= 700 ? 'score.band.good' : creditScore >= 600 ? 'score.band.fair' : creditScore >= 500 ? 'score.band.poor' : 'score.band.very_poor')}
                 </p>
               </div>
+              ) : (
+              <div>
+                <p className="text-[10px] text-muted-foreground font-semibold">{t('score.soonDays')}</p>
+                <p className="text-xs font-bold text-foreground">{t('score.soonHint')}</p>
+              </div>
+              )}
             </div>
           </div>
 

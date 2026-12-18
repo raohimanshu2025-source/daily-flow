@@ -5,7 +5,7 @@ import { FEATURES } from "@/lib/features";
 import { useNavigate } from "react-router-dom";
 import { GraduationCap } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
-import { useLoans, useAddLoan, useProfile, useLoanLedger, useRepayLoan, useUpiMandate, useCreateMandate, useRevokeMandate } from "@/hooks/use-cloud-data";
+import { useLoans, useAddLoan, useProfile, useIncomeLogs, useLoanLedger, useRepayLoan, useUpiMandate, useCreateMandate, useRevokeMandate } from "@/hooks/use-cloud-data";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -13,6 +13,7 @@ import MobileLayout from "@/components/MobileLayout";
 import { CreditCard, X, Clock, CheckCircle, AlertCircle, RefreshCw, TrendingUp, TrendingDown, Wallet, ShieldCheck, ShieldOff } from "lucide-react";
 import { toast } from "sonner";
 import { t } from "@/lib/i18n";
+import { scoreStatus } from "@/lib/score-ready";
 
 /** t() with {placeholder} substitution. */
 const tf = (key: string, vars: Record<string, string | number>) =>
@@ -245,6 +246,10 @@ export default function Loans() {
     overdue: { icon: AlertCircle, label: "Overdue", className: "bg-destructive/10 text-destructive" },
   };
 
+  const { data: scoreIncomes = [], isSuccess: scoreIncomesLoaded } = useIncomeLogs();
+  const scoreState = scoreStatus(scoreIncomes);
+  const scoreReady = !scoreIncomesLoaded || scoreState.ready;
+
   return (
     <MobileLayout>
       <div className="px-5 pt-6">
@@ -252,10 +257,11 @@ export default function Loans() {
 
         <div className="gradient-primary rounded-2xl p-5 mb-6 shadow-elevated">
           <p className="text-primary-foreground/70 text-sm mb-1">{t("loanpg.yourScore")}</p>
-          <h2 className="text-3xl font-bold text-primary-foreground mb-2">{profile?.credit_score || 300}</h2>
+          <h2 className="text-3xl font-bold text-primary-foreground mb-2">{scoreReady ? (profile?.credit_score || 300) : `${scoreState.days}/${scoreState.need}`}</h2>
           <div className="w-full h-2 rounded-full bg-primary-foreground/20">
-            <div className="h-full rounded-full bg-primary-foreground transition-all" style={{ width: `${((profile?.credit_score || 300) / 900) * 100}%` }} />
+            <div className="h-full rounded-full bg-primary-foreground transition-all" style={{ width: `${scoreReady ? ((profile?.credit_score || 300) / 900) * 100 : (scoreState.days / scoreState.need) * 100}%` }} />
           </div>
+          {!scoreReady && <p className="text-xs text-primary-foreground/80 mt-2">{t("score.soonLong")}</p>}
           {lending && <p className="text-xs text-primary-foreground/60 mt-2">{t("loanpg.maxEligible")}: ₹{Math.min((profile?.credit_score || 300) * 15, 10000).toLocaleString("en-IN")}</p>}
         </div>
 

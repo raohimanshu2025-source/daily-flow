@@ -2,6 +2,9 @@
 export type Language = 'en' | 'hi';
 
 const translations = {
+  'score.soonDays': { en: 'days of income', hi: 'दिन की कमाई' },
+  'score.soonHint': { en: 'Score after 3 days', hi: '3 दिन बाद स्कोर' },
+  'score.soonLong': { en: 'Write your income on 3 different days and your score will appear here.', hi: '3 अलग-अलग दिन अपनी कमाई लिखें, फिर यहाँ आपका स्कोर दिखेगा।' },
   'io.title': { en: 'Money in, money out', hi: 'पैसा आया, पैसा गया' },
   'io.today': { en: 'Today', hi: 'आज' },
   'io.week': { en: 'This week', hi: 'इस हफ़्ते' },
