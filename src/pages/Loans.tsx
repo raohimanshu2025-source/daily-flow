@@ -248,7 +248,8 @@ export default function Loans() {
 
   const { data: scoreIncomes = [], isSuccess: scoreIncomesLoaded } = useIncomeLogs();
   const scoreState = scoreStatus(scoreIncomes);
-  const scoreReady = !scoreIncomesLoaded || scoreState.ready;
+  const scoreLoading = !scoreIncomesLoaded || !profile;
+  const scoreReady = !scoreLoading && scoreState.ready;
 
   return (
     <MobileLayout>
@@ -257,11 +258,11 @@ export default function Loans() {
 
         <div className="gradient-primary rounded-2xl p-5 mb-6 shadow-elevated">
           <p className="text-primary-foreground/70 text-sm mb-1">{t("loanpg.yourScore")}</p>
-          <h2 className="text-3xl font-bold text-primary-foreground mb-2">{scoreReady ? (profile?.credit_score || 300) : `${scoreState.days}/${scoreState.need}`}</h2>
+          <h2 className="text-3xl font-bold text-primary-foreground mb-2">{scoreLoading ? '…' : scoreReady ? (profile?.credit_score || 300) : `${scoreState.days}/${scoreState.need}`}</h2>
           <div className="w-full h-2 rounded-full bg-primary-foreground/20">
-            <div className="h-full rounded-full bg-primary-foreground transition-all" style={{ width: `${scoreReady ? ((profile?.credit_score || 300) / 900) * 100 : (scoreState.days / scoreState.need) * 100}%` }} />
+            <div className="h-full rounded-full bg-primary-foreground transition-all" style={{ width: `${scoreLoading ? 0 : scoreReady ? ((profile?.credit_score || 300) / 900) * 100 : (scoreState.days / scoreState.need) * 100}%` }} />
           </div>
-          {!scoreReady && <p className="text-xs text-primary-foreground/80 mt-2">{t("score.soonLong")}</p>}
+          {!scoreLoading && !scoreReady && <p className="text-xs text-primary-foreground/80 mt-2">{t("score.soonLong")}</p>}
           {lending && <p className="text-xs text-primary-foreground/60 mt-2">{t("loanpg.maxEligible")}: ₹{Math.min((profile?.credit_score || 300) * 15, 10000).toLocaleString("en-IN")}</p>}
         </div>
 

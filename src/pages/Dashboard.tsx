@@ -67,8 +67,9 @@ export default function Dashboard() {
   const creditScore = profile?.credit_score || 300;
   // No score before 3 days of income: show progress, not "300 · very poor" with nothing behind it.
   const scoreState = scoreStatus(incomes);
-  const scoreReady = !incomesLoaded || scoreState.ready;
-  const creditPercent = scoreReady ? (creditScore / 900) * 100 : (scoreState.days / scoreState.need) * 100;
+  const scoreLoading = !incomesLoaded || !profile;
+  const scoreReady = !scoreLoading && scoreState.ready;
+  const creditPercent = scoreLoading ? 0 : scoreReady ? (creditScore / 900) * 100 : (scoreState.days / scoreState.need) * 100;
 
   const quickActions = [
     { icon: Plus, label: t('dash.addIncome'), emoji: "💰", bg: "gradient-primary", shadow: "shadow-glow", path: "/income" },
@@ -288,10 +289,12 @@ export default function Dashboard() {
                   </defs>
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-xs font-black text-foreground">{scoreReady ? creditScore : `${scoreState.days}/${scoreState.need}`}</span>
+                  <span className="text-xs font-black text-foreground">{scoreLoading ? '…' : scoreReady ? creditScore : `${scoreState.days}/${scoreState.need}`}</span>
                 </div>
               </div>
-              {scoreReady ? (
+              {scoreLoading ? (
+              <div />
+              ) : scoreReady ? (
               <div>
                 <p className="text-[10px] text-muted-foreground font-semibold">{t('score.outOf900')}</p>
                 {/* Same bands as the server scorecard (compute_credit_score) and the Credit Score page */}
