@@ -168,3 +168,19 @@ test("answer sentences", () => {
   assert.equal(say("Maine kitna bachaya?", "hi")[0], "आपने 2 बचत लक्ष्यों में ₹1,750 बचाए हैं।");
   assert.equal(say("pichle 10 din me kitna kamaya", "en")[0], "You earned ₹2,350 in the last 10 days.");
 });
+
+import { inOut } from "../src/lib/ask.ts";
+
+test("money in vs out card agrees with Ask", () => {
+  for (const [kind, text] of [["today", "aaj ka hisaab"], ["this_week", "is hafte ka hisaab"], ["this_month", "is mahine ka hisaab"]] as const) {
+    const card = inOut(data, kind, TODAY, dayOf);
+    const a = ans(text);
+    assert.deepEqual([card.moneyIn, card.moneyOut, card.left], [a.income, a.expense, a.left], kind);
+  }
+  const w = inOut(data, "this_week", TODAY, dayOf);
+  assert.deepEqual([w.moneyIn, w.moneyOut, w.left, w.entries], [1550, 480, 1070, 6]);
+  const empty = inOut({ incomes: [], expenses: [], savings: [] }, "today", TODAY, dayOf);
+  assert.deepEqual([empty.moneyIn, empty.moneyOut, empty.left, empty.entries], [0, 0, 0, 0]);
+  const over = inOut({ incomes: [{ amount: 800, date: TODAY, source: "Delivery" }], expenses: [{ amount: 1100, date: TODAY, category: "rent" }], savings: [] }, "today", TODAY, dayOf);
+  assert.equal(over.left, -300);
+});

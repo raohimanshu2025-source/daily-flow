@@ -2,6 +2,23 @@
 export type Language = 'en' | 'hi';
 
 const translations = {
+  'io.title': { en: 'Money in, money out', hi: 'पैसा आया, पैसा गया' },
+  'io.today': { en: 'Today', hi: 'आज' },
+  'io.week': { en: 'This week', hi: 'इस हफ़्ते' },
+  'io.month': { en: 'This month', hi: 'इस महीने' },
+  'io.in': { en: 'Money in', hi: 'पैसा आया' },
+  'io.out': { en: 'Money out', hi: 'पैसा गया' },
+  'io.left': { en: 'Left', hi: 'बचा' },
+  'io.over': { en: '{amount} more went out than came in', hi: '{amount} ज़्यादा खर्च हुआ' },
+  'io.empty.today': { en: 'No entries today yet.', hi: 'आज की कोई एंट्री नहीं।' },
+  'io.empty.this_week': { en: 'No entries this week yet.', hi: 'इस हफ़्ते की कोई एंट्री नहीं।' },
+  'io.empty.this_month': { en: 'No entries this month yet.', hi: 'इस महीने की कोई एंट्री नहीं।' },
+  'io.addIncome': { en: 'Add income', hi: 'कमाई लिखें' },
+  'io.note': { en: 'From your own entries. RozanaPay holds no money.', hi: 'आपकी अपनी एंट्री से। RozanaPay आपका पैसा नहीं रखता।' },
+  'voice.heard': { en: 'We heard', hi: 'हमने सुना' },
+  'voice.speakAgain': { en: 'Speak again', hi: 'फिर से बोलें' },
+  'ask.fix': { en: 'Fix the words', hi: 'शब्द ठीक करें' },
+  'ask.fixHint': { en: 'Heard it wrong? Tap ✏️ to fix it.', hi: 'गलत सुना? ✏️ दबाकर ठीक करें।' },
   'ask.cta': { en: 'Ask about my money', hi: 'अपने पैसों के बारे में पूछें' },
   'ask.ctaHint': { en: '"How much did I earn today?"', hi: '"आज मैंने कितना कमाया?"' },
   'ask.title': { en: 'Ask about my money', hi: 'पूछें' },

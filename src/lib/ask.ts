@@ -272,3 +272,11 @@ export function queryFromAi(ai: AiAsk, today: string): ParseResult {
   if (ai.compare === "previous" && metric !== "savings" && !q.top) q.compare = previousPeriod(q.period, today);
   return { ok: true, query: q };
 }
+
+/** Money in, money out and what is left for today / this week / this month.
+ *  Uses the same adding-up as "Ask", so the Analytics card and Ask always agree. */
+export function inOut(data: Data, kind: "today" | "this_week" | "this_month", today: string, dayOf: (iso: string) => string) {
+  const q: AskQuery = { metric: "summary", period: periodFor(kind, today), periodSaid: true };
+  const r = answer(q, data, dayOf);
+  return { moneyIn: r.income ?? 0, moneyOut: r.expense ?? 0, left: r.left ?? 0, entries: r.count, period: q.period };
+}

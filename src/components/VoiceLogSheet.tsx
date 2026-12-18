@@ -73,6 +73,8 @@ export default function VoiceLogSheet({ open, onClose }: { open: boolean; onClos
   const addExpense = useAddExpense();
   const canRecord = typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia && !!pickMimeType();
 
+  // The draft came from the microphone (not typing, not a screenshot): offer "Speak again".
+  const spokeIt = canRecord && !typing && !fromPhoto;
   const stopTracks = () => recRef.current?.stream.getTracks().forEach((tr) => tr.stop());
   const clearTimer = () => { if (timerRef.current) window.clearInterval(timerRef.current); timerRef.current = null; };
 
@@ -244,7 +246,10 @@ export default function VoiceLogSheet({ open, onClose }: { open: boolean; onClos
         {stage === "review" && draft && (
           <div className="space-y-4">
             {draft.transcript && (
-              <p className="text-xs text-muted-foreground italic bg-muted rounded-xl px-3 py-2">“{draft.transcript}”</p>
+              <div>
+                {spokeIt && <p className="text-[11px] font-semibold text-muted-foreground mb-1">{t("voice.heard")}</p>}
+                <p className="text-xs text-muted-foreground italic bg-muted rounded-xl px-3 py-2">“{draft.transcript}”</p>
+              </div>
             )}
             <div className="grid grid-cols-2 gap-2">
               {(["income", "expense"] as const).map((k) => (
@@ -302,9 +307,15 @@ export default function VoiceLogSheet({ open, onClose }: { open: boolean; onClos
               </label>
             )}
             <div className="flex gap-2 pt-1">
-              <button onClick={reset} className="px-4 py-3.5 rounded-xl bg-muted text-foreground font-bold flex items-center gap-1.5" disabled={saving}>
-                <RotateCcw className="h-4 w-4" /> {t("voice.again")}
-              </button>
+              {spokeIt ? (
+                <button onClick={() => { reset(); startRecording(); }} className="px-4 py-3.5 rounded-xl bg-muted text-foreground font-bold flex items-center gap-1.5" disabled={saving}>
+                  <Mic className="h-4 w-4" /> {t("voice.speakAgain")}
+                </button>
+              ) : (
+                <button onClick={reset} className="px-4 py-3.5 rounded-xl bg-muted text-foreground font-bold flex items-center gap-1.5" disabled={saving}>
+                  <RotateCcw className="h-4 w-4" /> {t("voice.again")}
+                </button>
+              )}
               <button
                 onClick={save}
                 disabled={saving || draft.amount <= 0}

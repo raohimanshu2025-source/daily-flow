@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Mic, Square, Send, Volume2, X, HelpCircle } from "lucide-react";
+import { Mic, Square, Send, Volume2, X, HelpCircle, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { t, getLang, dateLocale } from "@/lib/i18n";
@@ -52,6 +52,9 @@ export default function AskSheet({ open, onClose }: { open: boolean; onClose: ()
   const [stage, setStage] = useState<Stage>("idle");
   const [text, setText] = useState("");
   const [asked, setAsked] = useState("");
+  const [heard, setHeard] = useState(false);      // the question came from the microphone
+  const [editing, setEditing] = useState(false);  // fixing the heard words
+  const [fix, setFix] = useState("");
   const [lines, setLines] = useState<string[]>([]);
   const [seconds, setSeconds] = useState(0);
   const recRef = useRef<MediaRecorder | null>(null);
@@ -68,7 +71,7 @@ export default function AskSheet({ open, onClose }: { open: boolean; onClose: ()
     try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
   };
   useEffect(() => {
-    if (open) { setStage("idle"); setText(""); setAsked(""); setLines([]); }
+    if (open) { setStage("idle"); setText(""); setAsked(""); setLines([]); setHeard(false); setEditing(false); }
     return stopAll;
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -102,6 +105,8 @@ export default function AskSheet({ open, onClose }: { open: boolean; onClose: ()
     const qText = question.trim();
     if (!qText) return;
     setAsked(qText);
+    setEditing(false);
+    if (via !== "edit") setHeard(false);
     const local = parseQuestion(qText, localDayKey());
     if (local.ok) return show(local.query, via, "phone");
     setStage("thinking");
@@ -134,9 +139,10 @@ export default function AskSheet({ open, onClose }: { open: boolean; onClose: ()
         setStage("thinking");
         const ai = await callAi({ audio: await blobToBase64(blob), mimeType: blob.type });
         if (!ai) { setStage("idle"); return; }
-        const heard = String(ai.transcript ?? "").trim();
-        setAsked(heard);
-        const local = heard ? parseQuestion(heard, localDayKey()) : { ok: false as const };
+        const said = String(ai.transcript ?? "").trim();
+        setAsked(said);
+        setHeard(true);
+        const local = said ? parseQuestion(said, localDayKey()) : { ok: false as const };
         if (local.ok) return show(local.query, "voice", "phone");
         const fromAi = queryFromAi(ai, localDayKey());
         if (fromAi.ok) return show(fromAi.query, "voice", "ai");
@@ -167,10 +173,30 @@ export default function AskSheet({ open, onClose }: { open: boolean; onClose: ()
           <button onClick={onClose} aria-label={t("rem.close")}><X className="h-5 w-5 text-muted-foreground" /></button>
         </div>
 
-        {asked && stage !== "idle" && (
-          <div className="flex justify-end mb-3">
-            <p className="max-w-[85%] rounded-2xl rounded-br-md bg-primary/10 border border-primary/40 px-4 py-2.5 text-sm text-foreground">{asked}</p>
+        {asked && stage !== "idle" && !editing && (
+          <div className="mb-3">
+            {heard && <p className="text-[11px] font-semibold text-muted-foreground text-right mb-1">{t("voice.heard")}</p>}
+            <div className="flex justify-end items-center gap-2">
+              <p className="max-w-[80%] rounded-2xl rounded-br-md bg-primary/10 border border-primary/40 px-4 py-2.5 text-sm text-foreground">{asked}</p>
+              {heard && stage !== "thinking" && (
+                <button onClick={() => { setFix(asked); setEditing(true); }} aria-label={t("ask.fix")}
+                  className="w-9 h-9 rounded-full bg-muted flex items-center justify-center shrink-0 active:scale-95">
+                  <Pencil className="h-4 w-4 text-foreground" />
+                </button>
+              )}
+            </div>
+            {heard && stage === "answer" && <p className="text-[11px] text-muted-foreground text-right mt-1">{t("ask.fixHint")}</p>}
           </div>
+        )}
+        {editing && (
+          <form onSubmit={(e) => { e.preventDefault(); askText(fix, "edit"); }} className="mb-3">
+            <p className="text-[11px] font-semibold text-muted-foreground mb-1">{t("voice.heard")}</p>
+            <div className="flex items-center gap-2">
+              <input value={fix} onChange={(e) => setFix(e.target.value.slice(0, 300))} autoFocus
+                className="flex-1 min-w-0 px-4 py-3 rounded-2xl bg-primary/10 border border-primary/40 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary" />
+              <button type="submit" disabled={!fix.trim()} className="px-4 py-3 rounded-2xl gradient-primary text-white text-sm font-bold shrink-0 disabled:opacity-50">{t("ask.send")}</button>
+            </div>
+          </form>
         )}
 
         {stage === "thinking" && <p className="text-sm text-muted-foreground animate-pulse mb-4">{t("ask.thinking")}</p>}

@@ -4,6 +4,7 @@ import { categoryLabel } from "@/lib/tx-label";
 import { dateLocale } from "@/lib/i18n";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/hooks/use-language";
+import MoneyInOutCard from "@/components/MoneyInOutCard";
 import MobileLayout from "@/components/MobileLayout";
 import { motion } from "framer-motion";
 import { TrendingUp, PiggyBank, CreditCard, BarChart3, ArrowUpRight, ArrowDownLeft } from "lucide-react";
@@ -60,6 +61,11 @@ export default function Analytics() {
         <motion.h1 variants={fadeUp} className="text-xl font-black text-foreground mb-5">
           {t('analytics.title')} 📊
         </motion.h1>
+
+        {/* Money in vs money out (same maths as "Ask") */}
+        <motion.div variants={fadeUp}>
+          <MoneyInOutCard incomes={incomes} expenses={expenses} />
+        </motion.div>
 
         {/* Stats Grid */}
         <motion.div variants={fadeUp} className="grid grid-cols-2 gap-3 mb-5">
