@@ -104,6 +104,7 @@ Users have low digital literacy: big tap targets, little text, Hindi + English t
 ## Known gaps (next work)
 Done since the move: honest landing stats, Privacy/Terms (`/privacy`, `/terms`, content in `src/lib/legal.ts`), account deletion (`delete-account` function), real Transactions page, honest loan KFS (no fake lender/grievance contacts), Capacitor appId `in.rozanapay.app` with no Lovable `server` block.
 On hold (owner, 2026-12-18): the admin Overview loan pie chart uses made-up numbers.
+Security follow-ups (27-point check, 2026-12-18; owner wants reminders): before lending/real payments go live, a VAPT by a CERT-In empanelled firm covering web + Android + edge functions; after the pilot, React Router v7 upgrade and a strict `script-src` CSP in `public/_headers` (test with Turnstile and Google sign-in); later, a failed-login alert (e.g. on the Pilot tab). `zod` was removed (unused).
 Still open: real payment rails (Razorpay/Cashfree + webhooks into ledger, then set `simulated_repayments` off), real KYC provider (DigiLocker/Digio), SMS provider for phone OTP, Play Store assets (see the launch guide), UI tests, demo-only screens on `src/lib/store.ts` (Gold, Insurance, Bills, Group Savings, UPI QR), real NBFC partner in the KFS.
 
 ## When to bring in outside code (owner's rule, 2026-12-12)
