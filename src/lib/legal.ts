@@ -7,7 +7,7 @@ import type { Language } from "@/lib/i18n";
 /** Fill these in when available. Empty values are simply not shown. */
 export const LEGAL_CONFIG = {
   operator: "RozanaPay",
-  contactEmail: "raohimanshu775@gmail.com",
+  contactEmail: "support@rozanapay.app",
   grievanceOfficer: "Himanshu Rao",
   lastUpdated: "18 December 2026",
 };
