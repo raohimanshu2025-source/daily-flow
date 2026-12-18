@@ -1,0 +1,62 @@
+# Weekly encrypted database backup (free Supabase plan has no backups of its own).
+# Needs two repository secrets (Settings -> Secrets and variables -> Actions):
+#   SUPABASE_DB_URL    = Supabase "Session pooler" connection string, with the database password filled in
+#   BACKUP_PASSPHRASE  = a long passphrase; keep a copy somewhere safe, without it the backup cannot be opened
+# The dump holds personal data, so it is encrypted before it leaves this job.
+# Restore: see docs/BACKUP_RESTORE.md.
+name: Database backup
+
+on:
+  schedule:
+    - cron: "17 20 * * 0"   # Sundays 20:17 UTC (Monday 01:47 IST)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check secrets are set
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$PASS" ]; then
+            echo "::error::SUPABASE_DB_URL and BACKUP_PASSPHRASE secrets must both be set"; exit 1
+          fi
+          if [ ${#PASS} -lt 16 ]; then echo "::error::BACKUP_PASSPHRASE must be at least 16 characters"; exit 1; fi
+
+      - name: Dump the database (Postgres 17 client)
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          docker run --rm -e DB_URL -v "$PWD/out:/out" postgres:17 \
+            sh -c 'pg_dump "$DB_URL" --format=custom --no-owner --no-privileges \
+                     --schema=public --schema=auth --schema=storage \
+                     --file=/out/db.dump'
+          ls -la out
+
+      - name: Encrypt
+        env:
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          stamp=$(date -u +%Y-%m-%d)
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt \
+            -in out/db.dump -out "rozanapay-db-$stamp.dump.enc" -pass env:PASS
+          rm -f out/db.dump
+          sha256sum rozanapay-db-*.dump.enc
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+
+      - name: Keep for 90 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: rozanapay-db-${{ env.STAMP }}
+          path: rozanapay-db-*.dump.enc
+          retention-days: 90
+          if-no-files-found: error
