@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "npm run test:unit",
-    "test:unit": "node --experimental-strip-types --test tests/*.test.mts"
+    "test:unit": "TZ=Asia/Kolkata node --experimental-strip-types --test tests/*.test.mts"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",

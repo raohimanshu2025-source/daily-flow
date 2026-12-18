@@ -12,7 +12,7 @@ test("score waits for 3 different days of income", () => {
 });
 
 test("days are counted in IST, not UTC", () => {
-  // 18 Dec 23:00 IST and 19 Dec 01:00 IST are two different days in India
+  // 18 Dec 23:00 IST and 19 Dec 01:00 IST are two different days in India (tests run with TZ=Asia/Kolkata, like users' phones)
   const late = [{ date: "2026-12-18T17:30:00Z" }, { date: "2026-12-18T19:30:00Z" }];
   assert.equal(incomeDayCount(late), 2);
 });
