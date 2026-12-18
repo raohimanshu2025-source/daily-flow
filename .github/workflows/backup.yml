@@ -1,6 +1,6 @@
 # Weekly encrypted database backup (free Supabase plan has no backups of its own).
 # Needs two repository secrets (Settings -> Secrets and variables -> Actions):
-#   SUPABASE_DB_URL    = Supabase "Session pooler" connection string, with the database password filled in
+#   SUPABASE_DB_PASSWORD = the database password (Supabase -> Project Settings -> Database)
 #   BACKUP_PASSPHRASE  = a long passphrase; keep a copy somewhere safe, without it the backup cannot be opened
 # The dump holds personal data, so it is encrypted before it leaves this job.
 # Restore: see docs/BACKUP_RESTORE.md.
@@ -14,6 +14,14 @@ on:
 permissions:
   contents: read
 
+env:
+  # Not secret: Session pooler host and user for project pgwhilwdivniwzrwimae (IPv4, works from GitHub runners)
+  PGHOST: aws-0-ap-south-1.pooler.supabase.com
+  PGPORT: "5432"
+  PGUSER: postgres.pgwhilwdivniwzrwimae
+  PGDATABASE: postgres
+  PGSSLMODE: require
+
 jobs:
   backup:
     runs-on: ubuntu-latest
@@ -21,22 +29,23 @@ jobs:
     steps:
       - name: Check secrets are set
         env:
-          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          DBPASS: ${{ secrets.SUPABASE_DB_PASSWORD }}
           PASS: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
-          if [ -z "$DB_URL" ] || [ -z "$PASS" ]; then
-            echo "::error::SUPABASE_DB_URL and BACKUP_PASSPHRASE secrets must both be set"; exit 1
+          if [ -z "$DBPASS" ] || [ -z "$PASS" ]; then
+            echo "::error::SUPABASE_DB_PASSWORD and BACKUP_PASSPHRASE secrets must both be set"; exit 1
           fi
           if [ ${#PASS} -lt 16 ]; then echo "::error::BACKUP_PASSPHRASE must be at least 16 characters"; exit 1; fi
 
       - name: Dump the database (Postgres 17 client)
         env:
-          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
           set -euo pipefail
           mkdir -p out
-          docker run --rm -e DB_URL -v "$PWD/out:/out" postgres:17 \
-            sh -c 'pg_dump "$DB_URL" --format=custom --no-owner --no-privileges \
+          docker run --rm -e PGHOST -e PGPORT -e PGUSER -e PGDATABASE -e PGSSLMODE -e PGPASSWORD \
+            -v "$PWD/out:/out" postgres:17 \
+            sh -c 'pg_dump --format=custom --no-owner --no-privileges \
                      --schema=public --schema=auth --schema=storage \
                      --file=/out/db.dump'
           ls -la out

@@ -8,9 +8,9 @@ The Supabase free plan keeps no backups. `.github/workflows/backup.yml` makes on
 - Kept as a GitHub Actions artifact for 90 days.
 
 ## One-time setup (owner)
-1. Supabase → Project Settings → Database → reset the database password if you don't know it, and copy the **Session pooler** connection string with the password filled in.
+1. Supabase → Project Settings → Database → reset the database password if you don't know it, and copy it. (Host and user are in the workflow file: Session pooler `aws-0-ap-south-1.pooler.supabase.com:5432`, user `postgres.pgwhilwdivniwzrwimae`.)
 2. GitHub → repository Settings → Secrets and variables → Actions → New repository secret:
-   - `SUPABASE_DB_URL` = that connection string
+   - `SUPABASE_DB_PASSWORD` = that password
    - `BACKUP_PASSPHRASE` = a long passphrase (16+ characters). Keep a copy in your password manager: without it a backup cannot be opened.
 3. Actions → "Database backup" → Run workflow, and check it ends green.
 
