@@ -103,7 +103,7 @@ export default function Support() {
                 <button
                   key={c}
                   onClick={() => setCategory(c)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  className={`min-h-11 px-3 py-2 rounded-lg text-xs font-semibold transition-all ${
                     category === c ? "gradient-primary text-primary-foreground" : "bg-muted text-muted-foreground"
                   }`}
                 >

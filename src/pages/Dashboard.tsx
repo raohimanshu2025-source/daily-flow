@@ -23,6 +23,7 @@ import StreakCard from "@/components/StreakCard";
 import EShramCard from "@/components/EShramCard";
 import CoinsCard from "@/components/CoinsCard";
 import FirstStepsCard from "@/components/FirstStepsCard";
+import { preloadMainTabs } from "@/lib/preload";
 
 const stagger = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.05 } } };
 const fadeUp = { hidden: { opacity: 0, y: 15 }, show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 120 } } };
@@ -41,6 +42,7 @@ export default function Dashboard() {
     if (profile && !profileFetching && !profile.name?.trim()) navigate("/onboarding/profile", { replace: true });
   }, [profile, profileFetching, navigate]);
   const { data: incomes = [], isSuccess: incomesLoaded } = useIncomeLogs();
+  useEffect(() => { preloadMainTabs(); }, []);
   const { data: savings = [], isSuccess: savingsLoaded } = useSavingsGoals();
   const { data: loans = [], isSuccess: loansLoaded } = useLoans();
   const { data: transactions = [] } = useTransactions();
@@ -75,9 +77,9 @@ export default function Dashboard() {
   const creditPercent = scoreLoading ? 0 : scoreReady ? (creditScore / 900) * 100 : (scoreState.days / scoreState.need) * 100;
 
   const quickActions = [
-    { icon: Plus, label: t('dash.addIncome'), emoji: "💰", bg: "gradient-primary", shadow: "shadow-glow", path: "/income" },
+    { icon: Plus, label: t('dash.addIncome'), emoji: "💰", bg: "gradient-primary", shadow: "shadow-glow", path: "/income?add=1" },
     { icon: PiggyBank, label: t('dash.saveMoney'), emoji: "🐷", bg: "gradient-success", shadow: "shadow-glow-success", path: "/savings" },
-    { icon: Minus, label: t('expense.addExpense'), emoji: "💸", bg: "gradient-warm", shadow: "shadow-glow-secondary", path: "/expenses" },
+    { icon: Minus, label: t('expense.addExpense'), emoji: "💸", bg: "gradient-warm", shadow: "shadow-glow-secondary", path: "/expenses?add=1" },
     FEATURES.lending
       ? { icon: CreditCard, label: t('dash.getLoan'), emoji: "⚡", bg: "gradient-cool", shadow: "", path: "/loans" }
       : { icon: TrendingUp, label: t('svc.credit'), emoji: "📈", bg: "gradient-cool", shadow: "", path: "/loans" },

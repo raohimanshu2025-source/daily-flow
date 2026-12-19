@@ -99,7 +99,7 @@ function CreditScorePanel({ latest, recomputing, onRecompute }: { latest: any; r
         <button
           onClick={onRecompute}
           disabled={recomputing}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted text-xs font-semibold text-foreground active:scale-95 transition disabled:opacity-40"
+          className="flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-lg bg-muted text-xs font-semibold text-foreground active:scale-95 transition disabled:opacity-40"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${recomputing ? "animate-spin" : ""}`} />
           {recomputing ? t("score.updating") : t("score.recompute")}

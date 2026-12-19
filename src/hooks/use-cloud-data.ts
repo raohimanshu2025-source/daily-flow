@@ -1,4 +1,5 @@
 import { normalizePlatform } from "@/lib/platforms";
+import { entryDate, type EntryDay } from "@/lib/dates";
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './use-auth';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -167,9 +168,9 @@ export function useAddIncome() {
   const { user } = useAuth();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (log: { amount: number; source: string; payment_type: string; platform?: string | null; via?: 'tap' | 'voice' | 'text' | 'photo' }) => {
+    mutationFn: async (log: { amount: number; source: string; payment_type: string; platform?: string | null; via?: 'tap' | 'voice' | 'text' | 'photo'; day?: EntryDay }) => {
       const entry: OutboxEntry = {
-        ...newIds(), kind: 'income', userId: user!.id, date: new Date().toISOString(), createdAt: new Date().toISOString(),
+        ...newIds(), kind: 'income', userId: user!.id, date: entryDate(log.day), createdAt: new Date().toISOString(),
         via: log.via ?? 'tap', payload: { amount: log.amount, source: log.source, payment_type: log.payment_type, platform: normalizePlatform(log.platform) },
       };
       const res = await saveOrQueue(entry);
@@ -416,9 +417,9 @@ export function useAddExpense() {
   const { user } = useAuth();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ via, ...exp }: { amount: number; category: string; note: string; via?: 'tap' | 'voice' | 'text' | 'photo' }) => {
+    mutationFn: async ({ via, day, ...exp }: { amount: number; category: string; note: string; via?: 'tap' | 'voice' | 'text' | 'photo'; day?: EntryDay }) => {
       const entry: OutboxEntry = {
-        ...newIds(), kind: 'expense', userId: user!.id, date: new Date().toISOString(), createdAt: new Date().toISOString(),
+        ...newIds(), kind: 'expense', userId: user!.id, date: entryDate(day), createdAt: new Date().toISOString(),
         via: via ?? 'tap', payload: { amount: exp.amount, category: exp.category, note: exp.note },
       };
       const res = await saveOrQueue(entry);

@@ -27,7 +27,7 @@ export default function Notifications() {
       <div className="px-5 pt-6">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <button onClick={() => navigate(-1)} className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
+            <button onClick={() => navigate(-1)} className="w-11 h-11 rounded-full bg-muted flex items-center justify-center">
               <ArrowLeft className="h-4 w-4 text-foreground" />
             </button>
             <h1 className="text-xl font-bold text-foreground">{t('notif.title')}</h1>

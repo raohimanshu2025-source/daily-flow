@@ -2,6 +2,10 @@
 export type Language = 'en' | 'hi';
 
 const translations = {
+  'entry.when': { en: 'When?', hi: 'कब की?' },
+  'entry.today': { en: 'Today', hi: 'आज' },
+  'entry.yesterday': { en: 'Yesterday', hi: 'कल' },
+  'common.opening': { en: 'Opening…', hi: 'खुल रहा है…' },
   'score.soonDays': { en: 'days of income', hi: 'दिन की कमाई' },
   'score.soonHint': { en: 'Score after 3 days', hi: '3 दिन बाद स्कोर' },
   'score.soonLong': { en: 'Write your income on 3 different days and your score will appear here.', hi: '3 अलग-अलग दिन अपनी कमाई लिखें, फिर यहाँ आपका स्कोर दिखेगा।' },
@@ -244,7 +248,7 @@ const translations = {
 
   // Dashboard
   'dash.greeting': { en: 'Good morning', hi: 'नमस्ते' },
-  'dash.balance': { en: 'Money left (your record)', hi: 'बचा पैसा (आपका हिसाब)' },
+  'dash.balance': { en: 'Left so far (your record)', hi: 'अब तक बचा (आपका हिसाब)' },
   'dash.todayIncome': { en: "Today's Income", hi: 'आज की आय' },
   'dash.totalSavings': { en: 'Total Savings', hi: 'कुल बचत' },
   'dash.addIncome': { en: 'Add Income', hi: 'आय जोड़ें' },

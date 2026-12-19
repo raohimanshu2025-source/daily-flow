@@ -36,10 +36,11 @@ export default function EShramCard({ age }: { age?: number | null }) {
   return (
     <div className="relative bg-card rounded-2xl p-4 shadow-card border border-success/30 mb-5">
       <button aria-label={t("rem.close")} onClick={() => done("closed")}
-        className="absolute top-3 right-3 w-7 h-7 rounded-full bg-muted flex items-center justify-center">
-        <X className="h-3.5 w-3.5 text-muted-foreground" />
+        className="absolute top-2 right-2 w-11 h-11 rounded-full flex items-center justify-center">
+        {/* 44 px tap area, same small grey circle as before */}
+        <span className="w-7 h-7 rounded-full bg-muted flex items-center justify-center"><X className="h-3.5 w-3.5 text-muted-foreground" /></span>
       </button>
-      <div className="flex items-start gap-3 pr-6">
+      <div className="flex items-start gap-3 pr-8">
         <div className="w-11 h-11 rounded-xl gradient-success flex items-center justify-center shrink-0">
           <ShieldCheck className="h-5 w-5 text-white" />
         </div>

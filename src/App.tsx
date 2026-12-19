@@ -16,15 +16,21 @@ const ProfileSetup = lazy(() => import("./pages/onboarding/ProfileSetup"));
 const ForgotPassword = lazy(() => import("./pages/onboarding/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/onboarding/ResetPassword"));
 const VerifyEmail = lazy(() => import("./pages/onboarding/VerifyEmail"));
-const Dashboard = lazy(() => import("./pages/Dashboard"));
-const Income = lazy(() => import("./pages/Income"));
-const Savings = lazy(() => import("./pages/Savings"));
-const Loans = lazy(() => import("./pages/Loans"));
+const loadDashboard = () => import("./pages/Dashboard");
+const Dashboard = lazy(loadDashboard);
+const loadIncome = () => import("./pages/Income");
+const Income = lazy(loadIncome);
+const loadSavings = () => import("./pages/Savings");
+const Savings = lazy(loadSavings);
+const loadLoans = () => import("./pages/Loans");
+const Loans = lazy(loadLoans);
 const Transactions = lazy(() => import("./pages/Transactions"));
-const Analytics = lazy(() => import("./pages/Analytics"));
+const loadAnalytics = () => import("./pages/Analytics");
+const Analytics = lazy(loadAnalytics);
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const LegalPage = lazy(() => import("./pages/LegalPage"));
-const Services = lazy(() => import("./pages/Services"));
+const loadServices = () => import("./pages/Services");
+const Services = lazy(loadServices);
 const Benefits = lazy(() => import("./pages/Benefits"));
 const Skills = lazy(() => import("./pages/Skills"));
 const SafeToSpend = lazy(() => import("./pages/SafeToSpend"));
@@ -41,7 +47,8 @@ const GroupSavingsPage = lazy(() => import("./pages/GroupSavings"));
 const CreditExport = lazy(() => import("./pages/CreditExport"));
 const Trash = lazy(() => import("./pages/Trash"));
 const SmartNudges = lazy(() => import("./pages/SmartNudges"));
-const Expenses = lazy(() => import("./pages/Expenses"));
+const loadExpenses = () => import("./pages/Expenses");
+const Expenses = lazy(loadExpenses);
 const Notifications = lazy(() => import("./pages/Notifications"));
 const KycUpload = lazy(() => import("./pages/KycUpload"));
 const Support = lazy(() => import("./pages/Support"));
@@ -52,12 +59,17 @@ const queryClient = new QueryClient();
 
 // Each screen is downloaded only when it is first opened, so the first screen loads fast on weak signal.
 function PageLoading() {
-  return <div className="min-h-screen flex items-center justify-center bg-background"><div className="animate-pulse text-primary text-lg font-black">Loading...</div></div>;
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-background" role="status" aria-live="polite">
+      <div className="w-9 h-9 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
+      <div className="text-primary text-base font-black">{t("common.opening")}</div>
+    </div>
+  );
 }
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
-  if (loading) return <div className="min-h-screen flex items-center justify-center bg-background"><div className="animate-pulse text-primary text-lg font-black">Loading...</div></div>;
+  if (loading) return <PageLoading />;
   if (!user) return <Navigate to="/" replace />;
   // Email verification enforcement: if signed up with email and not confirmed
   if (user.email && !user.email_confirmed_at && user.app_metadata?.provider === 'email') {
@@ -68,7 +80,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 function HomeRoute() {
   const { user, loading } = useAuth();
-  if (loading) return <div className="min-h-screen flex items-center justify-center bg-background"><div className="animate-pulse text-primary text-lg font-black">Loading...</div></div>;
+  if (loading) return <PageLoading />;
   return user ? <Navigate to="/dashboard" replace /> : <Welcome />;
 }
 

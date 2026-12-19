@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { validAmount } from "@/lib/dates";
+import { useEffect, useState } from "react";
+import { validAmount, type EntryDay } from "@/lib/dates";
 import { localDayKey } from "@/lib/dates";
 import { dateLocale } from "@/lib/i18n";
 import { useCloseOnBack } from "@/lib/back-stack";
@@ -24,7 +24,12 @@ const tileSize = (v: number) => { const n = `₹${v.toLocaleString("en-IN")}`.le
 export default function Income() {
   useLanguage();
   const navigate = useNavigate();
-  const [showAdd, setShowAdd] = useState(false);
+  // Opened from the home screen's "Add" button (/income?add=1): show the form straight away (UI review #7)
+  const [day, setDay] = useState<EntryDay>("today"); // today / yesterday (UI review #6)
+  const [showAdd, setShowAdd] = useState(() => new URLSearchParams(window.location.search).get("add") === "1");
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("add") === "1") window.history.replaceState(window.history.state, "", window.location.pathname);
+  }, []);
   useCloseOnBack(showAdd, () => setShowAdd(false));
   const [amount, setAmount] = useState("");
   const [source, setSource] = useState("");
@@ -51,12 +56,13 @@ export default function Income() {
     if (!amount || !source) return;
     if (!validAmount(amount)) { toast.error(t('err.amountRange')); return; }
     try {
-      await addIncome.mutateAsync({ amount: parseInt(amount), source, payment_type: paymentType, platform: normalizePlatform(otherApp ?? platform) });
+      await addIncome.mutateAsync({ amount: parseInt(amount), source, payment_type: paymentType, platform: normalizePlatform(otherApp ?? platform), day });
       setShowAdd(false);
       setAmount("");
       setSource("");
       setPlatform(null);
       setOtherApp(null);
+      setDay("today");
       toast.success(t("toast.incomeAdded"));
     } catch (err: any) {
       toast.error(err.message);
@@ -88,7 +94,7 @@ export default function Income() {
             <div className="flex rounded-full bg-muted p-0.5 shrink-0" role="tablist">
               {(["source", "platform"] as const).map((m) => (
                 <button key={m} role="tab" aria-selected={weekMode === m} onClick={() => setWeekMode(m)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${weekMode === m ? "gradient-primary text-primary-foreground" : "text-muted-foreground"}`}>
+                  className={`min-h-11 px-4 py-2 rounded-full text-xs font-semibold transition-all ${weekMode === m ? "gradient-primary text-primary-foreground" : "text-muted-foreground"}`}>
                   {t(m === "source" ? 'wk.byWork' : 'wk.byApp')}
                 </button>
               ))}
@@ -123,7 +129,7 @@ export default function Income() {
 
         <div className="flex items-center justify-between mb-3">
           <h3 className="font-semibold text-foreground">{t('income.history')}</h3>
-          <button onClick={() => navigate("/trash")} className="flex items-center gap-1 text-xs font-semibold text-muted-foreground px-2 py-1 rounded-lg active:bg-muted">
+          <button onClick={() => navigate("/trash")} className="flex items-center gap-1 min-h-11 text-xs font-semibold text-muted-foreground px-3 py-2 rounded-lg active:bg-muted">
             <Trash2 className="h-3.5 w-3.5" /> {t('trash.link')}
           </button>
         </div>
@@ -158,8 +164,19 @@ export default function Income() {
             </div>
             <div className="space-y-4">
               <div>
+                <label className="text-sm font-medium text-foreground mb-1 block">{t('entry.when')}</label>
+                <div className="flex gap-2" role="radiogroup">
+                  {(["today", "yesterday"] as const).map((d) => (
+                    <button key={d} type="button" role="radio" aria-checked={day === d} onClick={() => setDay(d)}
+                      className={`flex-1 min-h-11 rounded-xl text-sm font-bold transition-all ${day === d ? "gradient-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+                      {t(d === "today" ? 'entry.today' : 'entry.yesterday')}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
                 <label className="text-sm font-medium text-foreground mb-1 block">{t('income.amount')}</label>
-                <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={t("form.enterAmount")} autoFocus
+                <input type="number" inputMode="numeric" step={1} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={t("form.enterAmount")} autoFocus
                   className="w-full px-4 py-3.5 rounded-xl bg-muted text-foreground text-lg font-semibold placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary" />
               </div>
               <div>

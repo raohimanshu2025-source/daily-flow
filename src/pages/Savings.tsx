@@ -87,7 +87,7 @@ export default function Savings() {
                     <p className="text-xs text-muted-foreground">{t("sav.autoSave").replace("{n}", String(goal.auto_save_amount))}</p>
                   </div>
                   <button onClick={() => { setShowDeposit(goal.id); setDepositGoalName(goal.name); }}
-                    className="px-3 py-1.5 rounded-lg gradient-primary text-primary-foreground text-xs font-semibold">
+                    className="min-h-11 px-4 py-2 rounded-lg gradient-primary text-primary-foreground text-xs font-semibold">
                     {t("sav.addBtn")}
                   </button>
                 </div>
