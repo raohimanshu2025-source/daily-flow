@@ -45,7 +45,7 @@ export default function MobileLayout({ children }: { children: ReactNode }) {
                 <motion.button
                   key={item.path}
                   onClick={() => navigate(item.path)}
-                  className="relative flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl transition-all"
+                  className="relative flex-1 min-w-0 flex flex-col items-center gap-0.5 px-1 py-2 rounded-xl transition-all"
                   whileTap={{ scale: 0.85 }}
                 >
                   {isActive && (
@@ -58,7 +58,7 @@ export default function MobileLayout({ children }: { children: ReactNode }) {
                   <div className="relative z-10">
                     <item.icon className={`h-5 w-5 transition-colors ${isActive ? "text-primary-foreground stroke-[2.5]" : "text-muted-foreground"}`} />
                   </div>
-                  <span className={`text-[11px] relative z-10 transition-colors ${isActive ? "font-black text-primary-foreground" : "font-semibold text-muted-foreground"}`}>
+                  <span className={`text-[11px] leading-tight whitespace-nowrap relative z-10 transition-colors ${isActive ? "font-black text-primary-foreground" : "font-semibold text-muted-foreground"}`}>
                     {t(item.labelKey)}
                   </span>
                 </motion.button>
