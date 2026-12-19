@@ -36,7 +36,7 @@ export default function TrashEntryButton({ kind, id, pending, label }: {
   return (
     <>
       <button onClick={() => setOpen(true)} aria-label={t("trash.menu")}
-        className="w-9 h-9 -mr-1 rounded-full flex items-center justify-center text-muted-foreground active:bg-muted shrink-0">
+        className="w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-muted-foreground active:bg-muted shrink-0">
         <MoreVertical className="h-4 w-4" />
       </button>
       {open && (
