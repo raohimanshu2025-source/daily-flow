@@ -113,7 +113,7 @@ export default function Skills() {
             <div key={c.id} className="bg-card rounded-2xl p-4 shadow-card">
               <div className="flex items-start justify-between gap-2 mb-1">
                 <p className="text-sm font-bold text-foreground leading-snug">{t(`sk.c.${c.id}.name`)}</p>
-                <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-success/10 text-success shrink-0">{t("sk.free")}</span>
+                <span className="text-xs font-bold px-2 py-1 rounded-full bg-success/10 text-success shrink-0">{t("sk.free")}</span>
               </div>
               <p className="text-xs text-foreground mb-2">{t(`sk.c.${c.id}.what`)}</p>
               <p className="text-[11px] text-muted-foreground bg-muted rounded-xl p-2 mb-3">{t(`sk.c.${c.id}.how`)}</p>

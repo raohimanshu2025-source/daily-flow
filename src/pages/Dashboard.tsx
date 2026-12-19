@@ -42,7 +42,7 @@ export default function Dashboard() {
   }, [profile, profileFetching, navigate]);
   const { data: incomes = [], isSuccess: incomesLoaded } = useIncomeLogs();
   const { data: savings = [], isSuccess: savingsLoaded } = useSavingsGoals();
-  const { data: loans = [] } = useLoans();
+  const { data: loans = [], isSuccess: loansLoaded } = useLoans();
   const { data: transactions = [] } = useTransactions();
   const { data: notifications = [] } = useNotifications();
   const { data: expensesAll = [], isSuccess: expensesLoaded } = useExpenses();
@@ -64,6 +64,9 @@ export default function Dashboard() {
   const totalExpenses = expensesAll.reduce((s, e) => s + e.amount, 0);
   const balance = totalIncome - totalExpenses - totalSavings - totalLoanRepaid + totalLoanBorrowed;
   const unreadNotifs = notifications.filter(n => !n.read).length;
+  // Never show ₹0 or "User" before the real data has arrived: show grey placeholders instead.
+  const moneyLoading = !(incomesLoaded && savingsLoaded && expensesLoaded && loansLoaded);
+  const Placeholder = ({ w }: { w: string }) => <span className={`inline-block align-middle rounded-lg bg-white/25 animate-pulse ${w}`} aria-label="…" />;
   const creditScore = profile?.credit_score || 300;
   // No score before 3 days of income: show progress, not "300 · very poor" with nothing behind it.
   const scoreState = scoreStatus(incomes);
@@ -103,12 +106,12 @@ export default function Dashboard() {
             </motion.div>
             <div>
               <p className="text-xs text-muted-foreground font-medium">{greeting()} 👋</p>
-              <p className="font-black text-foreground text-lg">{profile?.name || "User"}</p>
+              <p className="font-black text-foreground text-lg">{profile ? (profile.name || "User") : <span className="inline-block h-5 w-24 rounded-md bg-muted animate-pulse align-middle" aria-label="…" />}</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
             <button onClick={toggleLang} className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center hover:bg-primary/10 transition-colors">
-              <span className="text-[10px] font-extrabold text-foreground">{lang === 'en' ? 'हि' : 'En'}</span>
+              <span className="text-xs font-extrabold text-foreground">{lang === 'en' ? 'हि' : 'En'}</span>
             </button>
             <button onClick={toggleTheme} className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center hover:bg-primary/10 transition-colors">
               {theme === 'light' ? <Moon className="h-4 w-4 text-muted-foreground" /> : <Sun className="h-4 w-4 text-accent" />}
@@ -141,7 +144,7 @@ export default function Dashboard() {
               <p className="text-white/60 text-xs font-bold uppercase tracking-wider">{t('dash.balance')}</p>
             </div>
             <h2 className="text-4xl font-black text-white mb-5 tracking-tight">
-              ₹{balance.toLocaleString("en-IN")}
+              {moneyLoading ? <Placeholder w="h-9 w-40" /> : `₹${balance.toLocaleString("en-IN")}`}
             </h2>
             <div className="flex gap-5">
               <div className="flex items-center gap-2.5">
@@ -149,8 +152,8 @@ export default function Dashboard() {
                   <ArrowDownLeft className="h-4 w-4 text-white" />
                 </div>
                 <div>
-                  <p className="text-[10px] text-white/50 font-semibold">{t('dash.todayIncome')}</p>
-                  <p className="text-sm font-extrabold text-white">₹{todayIncome.toLocaleString("en-IN")}</p>
+                  <p className="text-xs text-white/50 font-semibold">{t('dash.todayIncome')}</p>
+                  <p className="text-sm font-extrabold text-white">{moneyLoading ? <Placeholder w="h-4 w-12" /> : `₹${todayIncome.toLocaleString("en-IN")}`}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2.5">
@@ -158,8 +161,8 @@ export default function Dashboard() {
                   <ArrowUpRight className="h-4 w-4 text-white" />
                 </div>
                 <div>
-                  <p className="text-[10px] text-white/50 font-semibold">{t('dash.totalSavings')}</p>
-                  <p className="text-sm font-extrabold text-white">₹{totalSavings.toLocaleString("en-IN")}</p>
+                  <p className="text-xs text-white/50 font-semibold">{t('dash.totalSavings')}</p>
+                  <p className="text-sm font-extrabold text-white">{moneyLoading ? <Placeholder w="h-4 w-12" /> : `₹${totalSavings.toLocaleString("en-IN")}`}</p>
                 </div>
               </div>
             </div>
@@ -182,7 +185,7 @@ export default function Dashboard() {
                 <action.icon className="h-5 w-5 text-white" />
                 <span className="absolute -top-1 -right-1 text-sm">{action.emoji}</span>
               </div>
-              <span className="text-[10px] font-bold text-foreground text-center leading-tight">{action.label}</span>
+              <span className="text-xs font-bold text-foreground text-center leading-tight">{action.label}</span>
             </motion.button>
           ))}
         </motion.div>
@@ -296,7 +299,7 @@ export default function Dashboard() {
               <div />
               ) : scoreReady ? (
               <div>
-                <p className="text-[10px] text-muted-foreground font-semibold">{t('score.outOf900')}</p>
+                <p className="text-xs text-muted-foreground font-semibold">{t('score.outOf900')}</p>
                 {/* Same bands as the server scorecard (compute_credit_score) and the Credit Score page */}
                 <p className={`text-xs font-bold ${creditScore >= 700 ? 'text-success' : creditScore >= 600 ? 'text-warning' : 'text-destructive'}`}>
                   {creditScore >= 700 ? '🟢' : creditScore >= 600 ? '🟡' : '🔴'}{' '}
@@ -305,7 +308,7 @@ export default function Dashboard() {
               </div>
               ) : (
               <div>
-                <p className="text-[10px] text-muted-foreground font-semibold">{t('score.soonDays')}</p>
+                <p className="text-xs text-muted-foreground font-semibold">{t('score.soonDays')}</p>
                 <p className="text-xs font-bold text-foreground">{t('score.soonHint')}</p>
               </div>
               )}
@@ -400,7 +403,7 @@ export default function Dashboard() {
                   <s.icon className="h-6 w-6 text-white" />
                   <span className="absolute -top-1 -right-1 text-xs">{s.emoji}</span>
                 </div>
-                <span className="text-[10px] font-bold text-foreground whitespace-nowrap">{s.label}</span>
+                <span className="text-xs font-bold text-foreground whitespace-nowrap">{s.label}</span>
               </motion.button>
             ))}
           </div>

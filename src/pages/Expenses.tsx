@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { periodTotal } from "@/lib/period-totals";
 import { validAmount } from "@/lib/dates";
 import { localDayKey } from "@/lib/dates";
 import { dateLocale } from "@/lib/i18n";
@@ -34,13 +35,14 @@ export default function Expenses() {
   const [category, setCategory] = useState("food");
   const [note, setNote] = useState("");
 
-  const { data: expenses = [] } = useExpenses();
+  const { data: expenses = [], isSuccess: rowsLoaded } = useExpenses();
   const addExpense = useAddExpense();
 
   const todayStr = localDayKey();
-  const todayTotal = expenses.filter(e => localDayKey(e.date) === todayStr).reduce((s, e) => s + e.amount, 0);
-  const weekTotal = expenses.filter(e => new Date(e.date) > new Date(Date.now() - 7 * 86400000)).reduce((s, e) => s + e.amount, 0);
-  const monthTotal = expenses.filter(e => new Date(e.date) > new Date(Date.now() - 30 * 86400000)).reduce((s, e) => s + e.amount, 0);
+  // Same meaning of today / this week (Mon–today) / this month (1st–today) as Ask and Analytics
+  const todayTotal = periodTotal(expenses, "today", todayStr);
+  const weekTotal = periodTotal(expenses, "this_week", todayStr);
+  const monthTotal = periodTotal(expenses, "this_month", todayStr);
 
   const byCategory: Record<string, number> = {};
   expenses.forEach(e => { byCategory[e.category] = (byCategory[e.category] || 0) + e.amount; });
@@ -70,8 +72,8 @@ export default function Expenses() {
             { label: t('income.thisMonth'), value: monthTotal, color: "gradient-accent" },
           ].map((s) => (
             <div key={s.label} className={`${s.color} rounded-xl p-3 text-primary-foreground`}>
-              <p className="text-[10px] opacity-70">{s.label}</p>
-              <p className="text-lg font-bold">₹{s.value.toLocaleString("en-IN")}</p>
+              <p className="text-xs opacity-70">{s.label}</p>
+              <p className="text-lg font-bold">{rowsLoaded ? `₹${s.value.toLocaleString("en-IN")}` : <span className="inline-block h-5 w-14 rounded-md bg-white/30 animate-pulse align-middle" aria-label="…" />}</p>
             </div>
           ))}
         </div>

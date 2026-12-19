@@ -160,7 +160,7 @@ export default function CreditExport() {
               style={{ width: `${(score / 900) * 100}%` }}
             />
           </div>
-          <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+          <div className="flex justify-between text-xs text-muted-foreground mt-1">
             <span>300</span>
             <span>900</span>
           </div>

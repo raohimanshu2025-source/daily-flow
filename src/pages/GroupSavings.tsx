@@ -96,15 +96,15 @@ export default function GroupSavingsPage() {
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div>
                   <p className="text-lg font-bold text-foreground">{g.members}</p>
-                  <p className="text-[10px] text-muted-foreground">Members</p>
+                  <p className="text-xs text-muted-foreground">Members</p>
                 </div>
                 <div>
                   <p className="text-lg font-bold text-foreground">₹{g.monthlyContribution.toLocaleString("en-IN")}</p>
-                  <p className="text-[10px] text-muted-foreground">Monthly</p>
+                  <p className="text-xs text-muted-foreground">Monthly</p>
                 </div>
                 <div>
                   <p className="text-lg font-bold text-foreground">{g.currentRound}/{g.totalRounds}</p>
-                  <p className="text-[10px] text-muted-foreground">Round</p>
+                  <p className="text-xs text-muted-foreground">Round</p>
                 </div>
               </div>
               <div className="w-full h-2 rounded-full bg-muted mt-3">

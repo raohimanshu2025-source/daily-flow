@@ -115,7 +115,7 @@ export default function SafeToSpend() {
                       <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${r.color}`}><r.icon className="h-4 w-4" /></div>
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-semibold text-foreground leading-tight">{r.label}</p>
-                        {r.sub && <p className="text-[10px] text-muted-foreground">{r.sub}</p>}
+                        {r.sub && <p className="text-xs text-muted-foreground">{r.sub}</p>}
                       </div>
                       <p className={`text-sm font-bold ${r.sign === "+" ? "text-success" : "text-foreground"}`}>{r.sign} {inr(r.value)}</p>
                     </div>
@@ -132,7 +132,7 @@ export default function SafeToSpend() {
               <div className="bg-card rounded-2xl p-4 shadow-card">
                 <div className="flex items-center justify-between mb-3">
                   <p className="text-sm font-bold text-foreground">{t("sts.chart")}</p>
-                  <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-primary" />{t("sts.legendCareful")}</span>
                     <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-primary/25" />{t("sts.legendUsual")}</span>
                   </div>
@@ -140,12 +140,12 @@ export default function SafeToSpend() {
                 <div className="flex items-end gap-2 h-32">
                   {data.days.map((d, i) => (
                     <div key={d.date} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-                      <p className="text-[9px] font-semibold text-muted-foreground">{inr(d.cautious)}</p>
+                      <p className="text-[11px] font-semibold text-muted-foreground">{inr(d.cautious)}</p>
                       <div className="w-full relative rounded-lg bg-primary/25" style={{ height: `${(d.typical / max) * 80}%`, minHeight: 4 }}>
                         <motion.div initial={{ height: 0 }} animate={{ height: `${d.typical ? (d.cautious / d.typical) * 100 : 0}%` }} transition={{ delay: i * 0.05 }}
                           className="absolute bottom-0 left-0 right-0 rounded-lg bg-primary" />
                       </div>
-                      <p className={`text-[10px] font-bold ${i === 0 ? "text-primary" : "text-muted-foreground"}`}>
+                      <p className={`text-xs font-bold ${i === 0 ? "text-primary" : "text-muted-foreground"}`}>
                         {i === 0 ? t("sts.today") : new Date(d.date + "T12:00:00").toLocaleDateString(locale, { weekday: "short" })}
                       </p>
                     </div>

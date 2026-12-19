@@ -93,7 +93,7 @@ export default function VerifyEmail() {
               {verifySteps.map((step, i) => (
                 <div key={i} className="flex items-center gap-2">
                   <div className="w-6 h-6 rounded-full gradient-primary flex items-center justify-center shrink-0">
-                    <span className="text-[10px] font-bold text-white">{i + 1}</span>
+                    <span className="text-xs font-bold text-white">{i + 1}</span>
                   </div>
                   <p className="text-xs text-muted-foreground">{t(step)}</p>
                 </div>

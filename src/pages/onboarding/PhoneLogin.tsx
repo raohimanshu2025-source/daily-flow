@@ -246,7 +246,7 @@ export default function PhoneLogin() {
           {/* Trust badges */}
           <div className="flex items-center justify-center gap-4 mt-6 mb-4">
             {[`🔒 ${t("login.secure")}`, `⚡ ${t("login.fast")}`, `💯 ${t("login.free")}`].map(badge => (
-              <span key={badge} className="text-[10px] font-bold text-muted-foreground bg-muted px-3 py-1.5 rounded-full">{badge}</span>
+              <span key={badge} className="text-xs font-bold text-muted-foreground bg-muted px-3 py-1.5 rounded-full">{badge}</span>
             ))}
           </div>
           <p className="text-[11px] text-center text-muted-foreground mb-2">

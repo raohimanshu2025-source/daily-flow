@@ -58,7 +58,7 @@ export default function MobileLayout({ children }: { children: ReactNode }) {
                   <div className="relative z-10">
                     <item.icon className={`h-5 w-5 transition-colors ${isActive ? "text-primary-foreground stroke-[2.5]" : "text-muted-foreground"}`} />
                   </div>
-                  <span className={`text-[9px] relative z-10 transition-colors ${isActive ? "font-black text-primary-foreground" : "font-semibold text-muted-foreground"}`}>
+                  <span className={`text-[11px] relative z-10 transition-colors ${isActive ? "font-black text-primary-foreground" : "font-semibold text-muted-foreground"}`}>
                     {t(item.labelKey)}
                   </span>
                 </motion.button>

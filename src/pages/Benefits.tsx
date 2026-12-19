@@ -57,7 +57,7 @@ function SchemeCard({ id, url, match, index, showSteps = false }: {
       <div className="flex items-start justify-between gap-2 mb-2">
         <p className="text-sm font-bold text-foreground leading-snug">{t(`ben.s.${id}.name`)}</p>
         <span
-          className={`flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-full shrink-0 ${
+          className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full shrink-0 ${
             match === "yes" ? "bg-success/10 text-success" : "bg-warning/10 text-warning"
           }`}
         >
@@ -70,11 +70,11 @@ function SchemeCard({ id, url, match, index, showSteps = false }: {
       </p>
       <div className="grid grid-cols-2 gap-2 mb-3">
         <div className="bg-muted rounded-xl p-2">
-          <p className="text-[10px] text-muted-foreground">{t("ben.cost")}</p>
+          <p className="text-xs text-muted-foreground">{t("ben.cost")}</p>
           <p className="text-xs font-semibold text-foreground">{t(`ben.s.${id}.cost`)}</p>
         </div>
         <div className="bg-muted rounded-xl p-2">
-          <p className="text-[10px] text-muted-foreground">{t("ben.docs")}</p>
+          <p className="text-xs text-muted-foreground">{t("ben.docs")}</p>
           <p className="text-xs font-semibold text-foreground">{t(`ben.s.${id}.docs`)}</p>
         </div>
       </div>
@@ -84,7 +84,7 @@ function SchemeCard({ id, url, match, index, showSteps = false }: {
           <ol className="space-y-1">
             {steps.map((st, k) => (
               <li key={k} className="flex gap-2 text-xs text-foreground">
-                <span className="w-4 h-4 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">{k + 1}</span>
+                <span className="w-4 h-4 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">{k + 1}</span>
                 <span>{st}</span>
               </li>
             ))}

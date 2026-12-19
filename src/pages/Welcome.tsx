@@ -126,7 +126,7 @@ export default function Welcome() {
                   transition={{ delay: 0.6 + i * 0.1 }}
                 >
                   <p className="text-lg font-extrabold text-white">{stat.label}</p>
-                  <p className="text-[10px] text-white/50">{stat.sub}</p>
+                  <p className="text-xs text-white/50">{stat.sub}</p>
                 </motion.div>
               ))}
             </div>

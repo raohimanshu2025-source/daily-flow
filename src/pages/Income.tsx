@@ -11,6 +11,7 @@ import { Plus, X, TrendingUp, Wallet, Smartphone, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { weekBy } from "@/lib/week-by-work";
+import { periodTotal, thisWeekKeys } from "@/lib/period-totals";
 import { PLATFORMS, PLATFORM_MAX, normalizePlatform } from "@/lib/platforms";
 
 // Stored in English (data); shown in the chosen language.
@@ -29,16 +30,17 @@ export default function Income() {
   const [otherApp, setOtherApp] = useState<string | null>(null); // typed name when "+ Other" is open
   const [weekMode, setWeekMode] = useState<"source" | "platform">("source");
 
-  const { data: incomes = [] } = useIncomeLogs();
+  const { data: incomes = [], isSuccess: rowsLoaded } = useIncomeLogs();
   const addIncome = useAddIncome();
 
   const todayStr = localDayKey();
-  const todayIncome = incomes.filter(i => localDayKey(i.date) === todayStr).reduce((s, i) => s + i.amount, 0);
-  const weekIncome = incomes.filter(i => new Date(i.date) > new Date(Date.now() - 7 * 86400000)).reduce((s, i) => s + i.amount, 0);
-  const monthIncome = incomes.filter(i => new Date(i.date) > new Date(Date.now() - 30 * 86400000)).reduce((s, i) => s + i.amount, 0);
+  // Same meaning of today / this week (Mon–today) / this month (1st–today) as Ask and Analytics
+  const todayIncome = periodTotal(incomes, "today", todayStr);
+  const weekIncome = periodTotal(incomes, "this_week", todayStr);
+  const monthIncome = periodTotal(incomes, "this_month", todayStr);
 
   const sources = SOURCES;
-  const weekKeys = Array.from({ length: 7 }, (_, n) => localDayKey(new Date(Date.now() - n * 86400000)));
+  const weekKeys = thisWeekKeys(todayStr);
   const byWork = weekBy(incomes as any, weekKeys, weekMode);
   const rowLabel = (key: string) => (weekMode === "platform" ? (key || t('wk.noApp')) : sourceLabel(key));
 
@@ -70,8 +72,8 @@ export default function Income() {
             { label: t('income.thisMonth'), value: monthIncome, color: "gradient-warm" },
           ].map((s) => (
             <div key={s.label} className={`${s.color} rounded-xl p-3 text-primary-foreground`}>
-              <p className="text-[10px] opacity-70">{s.label}</p>
-              <p className="text-lg font-bold">₹{s.value.toLocaleString("en-IN")}</p>
+              <p className="text-xs opacity-70">{s.label}</p>
+              <p className="text-lg font-bold">{rowsLoaded ? `₹${s.value.toLocaleString("en-IN")}` : <span className="inline-block h-5 w-14 rounded-md bg-white/30 animate-pulse align-middle" aria-label="…" />}</p>
             </div>
           ))}
         </div>

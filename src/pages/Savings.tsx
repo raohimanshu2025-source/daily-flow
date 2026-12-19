@@ -25,7 +25,7 @@ export default function Savings() {
   const [category, setCategory] = useState("emergency");
   const [depositAmount, setDepositAmount] = useState("");
 
-  const { data: goals = [] } = useSavingsGoals();
+  const { data: goals = [], isSuccess: goalsLoaded } = useSavingsGoals();
   const addGoal = useAddSavingsGoal();
   const addToSavings = useAddToSavings();
   const totalSaved = goals.reduce((s, g) => s + g.current_amount, 0);
@@ -62,8 +62,9 @@ export default function Savings() {
             <PiggyBank className="h-6 w-6 text-accent-foreground" />
             <p className="text-accent-foreground/80 text-sm">{t('savings.totalSaved')}</p>
           </div>
-          <h2 className="text-3xl font-bold text-accent-foreground">₹{totalSaved.toLocaleString("en-IN")}</h2>
-          <p className="text-sm text-accent-foreground/70 mt-1">{goals.length} {t("sav.activeGoals")}</p>
+          {/* No "₹0 · 0 goals" flash before the real data arrives */}
+          <h2 className="text-3xl font-bold text-accent-foreground">{goalsLoaded ? `₹${totalSaved.toLocaleString("en-IN")}` : <span className="inline-block h-8 w-28 rounded-lg bg-white/30 animate-pulse align-middle" aria-label="…" />}</h2>
+          <p className="text-sm text-accent-foreground/70 mt-1">{goalsLoaded ? `${goals.length} ${t("sav.activeGoals")}` : "\u00a0"}</p>
         </div>
 
         <button onClick={() => setShowCreate(true)}
@@ -101,7 +102,7 @@ export default function Savings() {
               </div>
             );
           })}
-          {goals.length === 0 && <p className="text-center text-muted-foreground py-8 text-sm">{t('common.noData')}</p>}
+          {goalsLoaded && goals.length === 0 && <p className="text-center text-muted-foreground py-8 text-sm">{t('common.noData')}</p>}
         </div>
       </div>
 

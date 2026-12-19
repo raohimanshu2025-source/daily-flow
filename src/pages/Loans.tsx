@@ -85,10 +85,10 @@ function CreditScorePanel({ latest, recomputing, onRecompute }: { latest: any; r
           {latest ? (
             <div className="flex items-center gap-2 mt-0.5">
               <span className="text-base font-bold text-foreground">{latest.score}</span>
-              <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase ${bandColor[latest.band] || "bg-muted text-muted-foreground"}`}>
+              <span className={`px-2 py-0.5 rounded-md text-xs font-semibold uppercase ${bandColor[latest.band] || "bg-muted text-muted-foreground"}`}>
                 {t(`score.band.${latest.band}`)}
               </span>
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {new Date(latest.computed_at).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" })}
               </span>
             </div>
@@ -111,7 +111,7 @@ function CreditScorePanel({ latest, recomputing, onRecompute }: { latest: any; r
           <div>
             <div className="flex items-center gap-1 mb-1.5">
               <TrendingUp className="h-3 w-3 text-success" />
-              <p className="text-[10px] font-semibold uppercase text-muted-foreground">{t("score.helping")}</p>
+              <p className="text-xs font-semibold uppercase text-muted-foreground">{t("score.helping")}</p>
             </div>
             <div className="space-y-1">
               {positives.length === 0 && <p className="text-xs text-muted-foreground">—</p>}
@@ -126,7 +126,7 @@ function CreditScorePanel({ latest, recomputing, onRecompute }: { latest: any; r
           <div>
             <div className="flex items-center gap-1 mb-1.5">
               <TrendingDown className="h-3 w-3 text-destructive" />
-              <p className="text-[10px] font-semibold uppercase text-muted-foreground">{t("score.hurting")}</p>
+              <p className="text-xs font-semibold uppercase text-muted-foreground">{t("score.hurting")}</p>
             </div>
             <div className="space-y-1.5">
               {negatives.length === 0 && <p className="text-xs text-muted-foreground">—</p>}
@@ -135,7 +135,7 @@ function CreditScorePanel({ latest, recomputing, onRecompute }: { latest: any; r
                   <span className="text-foreground">{t(`score.f.${r.key}`)}</span>
                   <span className="text-muted-foreground"> · {FEATURE_FORMAT[r.key](r.value)}</span>
                   {r.gap > 0 && (
-                    <p className="text-[10px] text-primary font-semibold">
+                    <p className="text-xs text-primary font-semibold">
                       {t(`score.tip.${r.key}`)} (+{r.gap})
                     </p>
                   )}
@@ -146,7 +146,7 @@ function CreditScorePanel({ latest, recomputing, onRecompute }: { latest: any; r
         </div>
       )}
       {latest?.model_version && latest.model_version !== "rule-v1" && (
-        <p className="text-[10px] text-muted-foreground mt-3">{t("score.modelNote")}</p>
+        <p className="text-xs text-muted-foreground mt-3">{t("score.modelNote")}</p>
       )}
     </div>
   );
@@ -582,7 +582,7 @@ function RepayModal({ loanId, loan, onClose }: { loanId: string; loan: any; onCl
                   <p className={`font-semibold ${e.credit_paise > 0 ? 'text-success' : 'text-foreground'}`}>
                     {e.credit_paise > 0 ? '−' : '+'}₹{Math.round((e.debit_paise || e.credit_paise) / 100).toLocaleString("en-IN")}
                   </p>
-                  <p className="text-muted-foreground text-[10px]">Bal ₹{Math.round(e.balance_after_paise / 100).toLocaleString("en-IN")}</p>
+                  <p className="text-muted-foreground text-xs">Bal ₹{Math.round(e.balance_after_paise / 100).toLocaleString("en-IN")}</p>
                 </div>
               </div>
             ))}

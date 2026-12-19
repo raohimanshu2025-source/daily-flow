@@ -274,7 +274,7 @@ export default function Bnpl() {
                 Apply
               </motion.button>
             </div>
-            <p className="text-[10px] text-muted-foreground text-center mt-3">Application will be reviewed by admin before activation</p>
+            <p className="text-xs text-muted-foreground text-center mt-3">Application will be reviewed by admin before activation</p>
           </motion.div>
         )}
       </div>

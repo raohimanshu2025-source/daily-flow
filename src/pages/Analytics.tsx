@@ -81,7 +81,7 @@ export default function Analytics() {
               <div className={`w-8 h-8 rounded-xl ${stat.bg} flex items-center justify-center mb-2`}>
                 <stat.icon className="h-4 w-4 text-white" />
               </div>
-              <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">{stat.label}</p>
+              <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">{stat.label}</p>
               <p className="text-lg font-black text-foreground">{stat.value}</p>
             </motion.div>
           ))}

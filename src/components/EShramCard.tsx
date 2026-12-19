@@ -55,7 +55,7 @@ export default function EShramCard({ age }: { age?: number | null }) {
           <ol className="space-y-1.5">
             {steps.map((st, k) => (
               <li key={k} className="flex gap-2 text-xs text-foreground">
-                <span className="w-4 h-4 rounded-full bg-success text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">{k + 1}</span>
+                <span className="w-4 h-4 rounded-full bg-success text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">{k + 1}</span>
                 <span>{st}</span>
               </li>
             ))}
