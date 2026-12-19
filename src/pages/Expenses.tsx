@@ -26,6 +26,9 @@ const categoryConfig: Record<string, { icon: any; color: string }> = {
 
 const categories = Object.keys(categoryConfig);
 
+
+/** Big totals (₹1,00,000+) get a smaller font so they never spill out of the tile on small phones. */
+const tileSize = (v: number) => { const n = `₹${v.toLocaleString("en-IN")}`.length; return n > 8 ? "text-sm" : n > 7 ? "text-base" : "text-base min-[360px]:text-lg"; };
 export default function Expenses() {
   const navigate = useNavigate();
   useLanguage();
@@ -65,15 +68,15 @@ export default function Expenses() {
       <div className="px-5 pt-6">
         <h1 className="text-xl font-bold text-foreground mb-4">{t('expense.title')}</h1>
 
-        <div className="grid grid-cols-3 gap-3 mb-6">
+        <div className="grid grid-cols-3 gap-2 min-[360px]:gap-3 mb-6">
           {[
             { label: t('income.today'), value: todayTotal, color: "gradient-warm" },
             { label: t('income.thisWeek'), value: weekTotal, color: "gradient-primary" },
             { label: t('income.thisMonth'), value: monthTotal, color: "gradient-accent" },
           ].map((s) => (
-            <div key={s.label} className={`${s.color} rounded-xl p-3 text-primary-foreground`}>
+            <div key={s.label} className={`${s.color} rounded-xl p-2.5 min-[360px]:p-3 text-primary-foreground min-w-0`}>
               <p className="text-xs opacity-70">{s.label}</p>
-              <p className="text-lg font-bold">{rowsLoaded ? `₹${s.value.toLocaleString("en-IN")}` : <span className="inline-block h-5 w-14 rounded-md bg-white/30 animate-pulse align-middle" aria-label="…" />}</p>
+              <p className={`${tileSize(s.value)} font-bold whitespace-nowrap`}>{rowsLoaded ? `₹${s.value.toLocaleString("en-IN")}` : <span className="inline-block h-5 w-14 rounded-md bg-white/30 animate-pulse align-middle" aria-label="…" />}</p>
             </div>
           ))}
         </div>
