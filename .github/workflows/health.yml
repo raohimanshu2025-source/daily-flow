@@ -1,0 +1,107 @@
+# Hourly health check of the live app (uptime + smoke test + alert).
+# Checks the website, the login server and the app's error count. If anything fails it opens a
+# GitHub issue "Health check failed" (the repo owner gets an email/app notification); when the
+# next check passes again it closes that issue. Also runs ~6 minutes after every push to main,
+# as a smoke test of the new deploy. Repo is public: the issue text holds no personal data.
+# Note: GitHub pauses scheduled workflows after 60 days without repo activity; re-enable under Actions.
+name: Health check
+
+on:
+  schedule:
+    - cron: "23 * * * *"   # every hour at :23
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: health
+  cancel-in-progress: true
+
+env:
+  SITE: https://rozanapay.app
+  SUPABASE_URL: https://pgwhilwdivniwzrwimae.supabase.co
+  # Public (publishable) key, same as in .env; not a secret.
+  SUPABASE_KEY: sb_publishable_VlHJF0eUk1LJpB7JHtOLSw_AOIi_UCu
+  # Not secret: Session pooler host and user (same as backup.yml)
+  PGHOST: aws-0-ap-south-1.pooler.supabase.com
+  PGPORT: "5432"
+  PGUSER: postgres.pgwhilwdivniwzrwimae
+  PGDATABASE: postgres
+  PGSSLMODE: require
+  ERROR_LIMIT: "20"   # app errors in the last hour before we alert
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Wait for the new deploy (push only)
+        if: github.event_name == 'push'
+        run: sleep 360
+
+      - name: Run checks
+        id: checks
+        env:
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          fail=0; report=""
+          ok()  { report="$report\n- ✅ $1"; }
+          bad() { report="$report\n- ❌ $1"; fail=1; }
+          get() { curl -sS -L --max-time 20 --retry 2 --retry-delay 10 "$@"; }
+
+          # 1. Home page loads and is the app
+          html=$(get -w '\n%{http_code}' "$SITE/") || html=""
+          code=$(printf '%s' "$html" | tail -n1)
+          if [ "$code" = "200" ] && printf '%s' "$html" | grep -q "RozanaPay"; then ok "Website loads ($SITE)"; else bad "Website did not load (HTTP $code)"; fi
+
+          # 2. The main app script referenced by the page loads (catches a broken deploy)
+          js=$(printf '%s' "$html" | grep -o '/assets/[^"]*\.js' | head -n1)
+          if [ -n "$js" ] && [ "$(get -o /dev/null -w '%{http_code}' "$SITE$js")" = "200" ]; then ok "App script loads"; else bad "App script missing ($js)"; fi
+
+          # 3. A deep link works (SPA fallback) and security headers are present
+          if [ "$(get -o /dev/null -w '%{http_code}' "$SITE/delete-account")" = "200" ]; then ok "Deep link /delete-account works"; else bad "Deep link /delete-account failed"; fi
+          if get -I "$SITE/" | grep -qi '^strict-transport-security'; then ok "Security headers present"; else bad "Security header HSTS missing"; fi
+
+          # 4. Login server (Supabase Auth) is up
+          acode=$(get -o /dev/null -w '%{http_code}' -H "apikey: $SUPABASE_KEY" "$SUPABASE_URL/auth/v1/health")
+          if [ "$acode" = "200" ]; then ok "Login server up"; else bad "Login server not healthy (HTTP $acode)"; fi
+
+          # 5. Database reachable + app error count in the last hour
+          if [ -z "$PGPASSWORD" ]; then
+            bad "SUPABASE_DB_PASSWORD secret missing, database not checked"
+          else
+            n=$(psql -tA -c "select count(*) from public.app_events where name = 'client_error' and created_at > now() - interval '1 hour'" 2>/dev/null) || n=""
+            if [ -z "$n" ]; then bad "Database not reachable"
+            elif [ "$n" -gt "$ERROR_LIMIT" ]; then bad "$n app errors in the last hour (limit $ERROR_LIMIT); see Admin -> Pilot or app_events"
+            else ok "Database reachable, $n app errors in the last hour"; fi
+          fi
+
+          printf "%b\n" "$report" | tee report.md
+          echo "fail=$fail" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the alert issue
+        if: steps.checks.outputs.fail == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create health-alert --color d73a4a --description "Live app health check failed" --force >/dev/null
+          body=$(printf "Health check at %s UTC (%s):\n%s\n\nRun: %s/%s/actions/runs/%s" "$(date -u '+%Y-%m-%d %H:%M')" "${{ github.event_name }}" "$(cat report.md)" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
+          num=$(gh issue list --label health-alert --state open --json number --jq '.[0].number')
+          if [ -n "$num" ]; then gh issue comment "$num" --body "$body"
+          else gh issue create --title "Health check failed: rozanapay.app" --label health-alert --body "$body"; fi
+          exit 1
+
+      - name: Close the alert issue when healthy again
+        if: steps.checks.outputs.fail == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for num in $(gh issue list --label health-alert --state open --json number --jq '.[].number' 2>/dev/null || true); do
+            gh issue close "$num" --comment "Healthy again at $(date -u '+%Y-%m-%d %H:%M') UTC."
+          done
