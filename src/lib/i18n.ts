@@ -796,6 +796,7 @@ const translations = {
   'login.tooMany': { en: 'Too many OTP requests. Please wait 15 minutes.', hi: 'बहुत ज़्यादा OTP मांगे गए। 15 मिनट रुकें।' },
   'login.otpSent': { en: 'OTP sent!', hi: 'OTP भेज दिया!' },
   'login.created': { en: 'Account created!', hi: 'खाता बन गया!' },
+  'login.exists': { en: 'This email already has an account. Sign in with your password, or use "Forgot password".', hi: 'इस ईमेल से पहले से खाता है। अपने पासवर्ड से साइन इन करें, या "पासवर्ड भूल गए" दबाएँ।' },
   'login.googleNA': { en: "Google sign-in isn't available yet — please use email.", hi: 'Google से साइन इन अभी उपलब्ध नहीं है — कृपया ईमेल इस्तेमाल करें।' },
 
   // Safe to spend (income forecast)

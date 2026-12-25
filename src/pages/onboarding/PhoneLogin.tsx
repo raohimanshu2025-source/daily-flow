@@ -72,10 +72,17 @@ export default function PhoneLogin() {
     setLoading(true);
     if (isSignUp) {
       const emailRedirect = safeNext ? window.location.origin + safeNext : window.location.origin;
-      const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: emailRedirect, captchaToken } });
+      const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: emailRedirect, captchaToken } });
       setLoading(false);
       botCheck.current?.reset(); // each check works once
       if (error) { toast.error(error.message); return; }
+      // Email already has an account: Supabase answers "ok" but sends no email (it returns a user
+      // with no identities). Say so and switch to sign-in instead of waiting for a mail that never comes.
+      if (data.user && (data.user.identities?.length ?? 0) === 0) {
+        toast.error(t("login.exists"));
+        setIsSignUp(false);
+        return;
+      }
       toast.success(t("login.created"));
       goNext("/onboarding/profile");
     } else {
