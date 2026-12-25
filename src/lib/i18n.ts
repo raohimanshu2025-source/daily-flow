@@ -356,6 +356,7 @@ const translations = {
   'voice.savedIncome': { en: 'Income saved', hi: 'कमाई सेव हो गई' },
   'voice.savedExpense': { en: 'Spending saved', hi: 'खर्च सेव हो गया' },
   'voice.unclear': { en: "Couldn't catch the amount — please check it", hi: 'रकम साफ़ नहीं सुनी — कृपया जाँच लें' },
+  'voice.whichKind': { en: 'Heard ₹{n}. Is it income or spending? Please pick below.', hi: '₹{n} सुना। यह कमाई है या खर्च? नीचे चुनें।' },
   'voice.tooShort': { en: 'That was too short — try again', hi: 'बहुत छोटा था — फिर से बोलें' },
   'voice.micDenied': { en: 'Microphone not available — you can type instead', hi: 'माइक नहीं मिला — आप लिखकर बता सकते हैं' },
   'voice.busy': { en: 'Busy right now — please try again in a minute', hi: 'अभी व्यस्त है — एक मिनट बाद फिर कोशिश करें' },

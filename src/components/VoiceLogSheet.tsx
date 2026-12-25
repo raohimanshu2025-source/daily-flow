@@ -96,7 +96,11 @@ export default function VoiceLogSheet({ open, onClose }: { open: boolean; onClos
       return;
     }
     if (data.kind === "unknown") {
-      toast.error(t("voice.unclear"));
+      // Only say "couldn't catch the amount" when there is no amount; a bare "500" was heard fine,
+      // it just isn't clear whether it is income or spending.
+      const amt = Number(data.amount);
+      if (Number.isFinite(amt) && amt > 0) toast(t("voice.whichKind").replace("{n}", amt.toLocaleString("en-IN")));
+      else toast.error(t("voice.unclear"));
     }
     // The app name comes from the server's "platform" field; older servers only put it in "source".
     const known = (v: unknown) => { const n = normalizePlatform(v); return n && (PLATFORMS as readonly string[]).includes(n) ? n : null; };
