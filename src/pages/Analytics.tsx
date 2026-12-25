@@ -93,10 +93,10 @@ export default function Analytics() {
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={last7Days} barGap={2}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(250, 20%, 92%)" />
-              <XAxis dataKey="day" tick={{ fontSize: 10 }} />
-              <YAxis tick={{ fontSize: 10 }} />
+              <XAxis dataKey="day" tick={{ fontSize: 11 }} />
+              <YAxis tick={{ fontSize: 11 }} />
               <Tooltip />
-              <Legend wrapperStyle={{ fontSize: 10 }} />
+              <Legend wrapperStyle={{ fontSize: 11 }} />
               <Bar dataKey="income" name={t("an.income")} fill="hsl(152, 69%, 45%)" radius={[6, 6, 0, 0]} />
               <Bar dataKey="expense" name={t("an.expense")} fill="hsl(340, 82%, 52%)" radius={[6, 6, 0, 0]} />
             </BarChart>
@@ -116,8 +116,8 @@ export default function Analytics() {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(250, 20%, 92%)" />
-                <XAxis dataKey="month" tick={{ fontSize: 10 }} />
-                <YAxis tick={{ fontSize: 10 }} />
+                <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+                <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Area type="monotone" dataKey="amount" stroke="hsl(262, 83%, 58%)" fill="url(#incGrad)" strokeWidth={2} />
               </AreaChart>

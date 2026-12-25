@@ -950,7 +950,8 @@ export function setLang(lang: Language) {
 
 export function t(key: string): string {
   const lang = getLang();
-  const entry = translations[key as TranslationKey];
+  // An unknown spending type (e.g. from old data) shows as "Other", never as a raw key like "expense.fuel".
+  const entry = translations[key as TranslationKey] ?? (key.startsWith('expense.') ? translations['expense.other' as TranslationKey] : undefined);
   if (!entry) return key;
   return entry[lang] || entry['en'] || key;
 }
