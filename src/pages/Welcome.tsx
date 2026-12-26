@@ -65,7 +65,7 @@ export default function Welcome() {
             {/* Pulse ring behind logo */}
             <div className="absolute inset-0 rounded-3xl gradient-primary animate-pulse-ring" />
             <motion.div
-              className="relative w-20 h-20 rounded-3xl gradient-hero shadow-glow flex items-center justify-center"
+              className="relative w-20 h-20 rounded-3xl logo-tile flex items-center justify-center"
               animate={{ rotate: [0, 5, -5, 0] }}
               transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
             >

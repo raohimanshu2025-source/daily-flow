@@ -129,7 +129,7 @@ export default function PhoneLogin() {
           {/* Logo + Header */}
           <div className="flex items-center gap-3 mb-6">
             <motion.div
-              className="w-14 h-14 rounded-2xl gradient-hero flex items-center justify-center shadow-glow"
+              className="w-14 h-14 rounded-2xl logo-tile flex items-center justify-center"
               animate={{ rotate: [0, 3, -3, 0] }}
               transition={{ duration: 4, repeat: Infinity }}
             >

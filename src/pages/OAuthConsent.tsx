@@ -80,7 +80,7 @@ export default function OAuthConsent() {
         className="max-w-md w-full bg-card rounded-3xl shadow-elevated p-6 border border-border"
       >
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 rounded-2xl gradient-primary flex items-center justify-center shadow-glow">
+          <div className="w-12 h-12 rounded-2xl logo-tile flex items-center justify-center">
             <img src={logo} alt="" className="w-7 h-7 object-contain" />
           </div>
           <div>

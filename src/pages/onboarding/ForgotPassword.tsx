@@ -54,7 +54,7 @@ export default function ForgotPassword() {
       <div className="px-6 -mt-4 flex-1 relative z-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 100 }}>
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-14 h-14 rounded-2xl gradient-warm flex items-center justify-center shadow-glow-secondary">
+            <div className="w-14 h-14 rounded-2xl logo-tile flex items-center justify-center">
               <img src={logo} alt="" className="w-8 h-8 object-contain" />
             </div>
             <div>
