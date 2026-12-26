@@ -1,4 +1,4 @@
-import { useIncomeLogs, useSavingsGoals, useLoans, useTransactions, useExpenses } from "@/hooks/use-cloud-data";
+import { useIncomeLogs, useSavingsGoals, useLoans, useExpenses } from "@/hooks/use-cloud-data";
 import { localDayKey } from "@/lib/dates";
 import { categoryLabel } from "@/lib/tx-label";
 import { dateLocale } from "@/lib/i18n";
@@ -17,11 +17,12 @@ const COLORS = ['hsl(var(--primary))', 'hsl(var(--orange))', 'hsl(var(--accent))
 
 export default function Analytics() {
   useLanguage();
-  const { data: incomes = [] } = useIncomeLogs();
-  const { data: savings = [] } = useSavingsGoals();
-  const { data: loans = [] } = useLoans();
-  const { data: transactions = [] } = useTransactions();
-  const { data: expenses = [] } = useExpenses();
+  const { data: incomes = [], isSuccess: incLoaded } = useIncomeLogs();
+  const { data: savings = [], isSuccess: savLoaded } = useSavingsGoals();
+  const { data: loans = [], isSuccess: loansLoaded } = useLoans();
+  const { data: expenses = [], isSuccess: expLoaded } = useExpenses();
+  // No ₹0 or "nothing yet" before the real numbers are here (or when they could not be loaded)
+  const loaded = incLoaded && savLoaded && loansLoaded && expLoaded;
 
   // Weekly income data
   const last7Days = Array.from({ length: 7 }, (_, i) => {
@@ -64,7 +65,7 @@ export default function Analytics() {
 
         {/* Money in vs money out (same maths as "Ask") */}
         <motion.div variants={fadeUp}>
-          <MoneyInOutCard incomes={incomes} expenses={expenses} />
+          <MoneyInOutCard incomes={incomes} expenses={expenses} loaded={incLoaded && expLoaded} />
         </motion.div>
 
         {/* Stats Grid */}
@@ -82,7 +83,7 @@ export default function Analytics() {
                 <stat.icon className="h-4 w-4 text-white" />
               </div>
               <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">{stat.label}</p>
-              <p className="text-lg font-black text-foreground">{stat.value}</p>
+              <p className="text-lg font-black text-foreground">{loaded ? stat.value : <span className="inline-block h-5 w-16 rounded-md bg-muted animate-pulse align-middle" aria-label="…" />}</p>
             </motion.div>
           ))}
         </motion.div>
@@ -91,7 +92,7 @@ export default function Analytics() {
         <motion.div variants={fadeUp} className="bg-card rounded-2xl p-4 shadow-card border border-border/50 mb-5">
           <h3 className="font-black text-foreground mb-4">{t("an.weekly")} 📉</h3>
           <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={last7Days} barGap={2}>
+            <BarChart data={incLoaded && expLoaded ? last7Days : []} barGap={2}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(250, 20%, 92%)" />
               <XAxis dataKey="day" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 11 }} />
@@ -104,7 +105,7 @@ export default function Analytics() {
         </motion.div>
 
         {/* Income Trend */}
-        {monthlyData.length > 0 && (
+        {incLoaded && monthlyData.length > 0 && (
           <motion.div variants={fadeUp} className="bg-card rounded-2xl p-4 shadow-card border border-border/50 mb-5">
             <h3 className="font-black text-foreground mb-4">{t("an.trend")} 📈</h3>
             <ResponsiveContainer width="100%" height={180}>
@@ -126,7 +127,7 @@ export default function Analytics() {
         )}
 
         {/* Expense Breakdown */}
-        {pieData.length > 0 && (
+        {expLoaded && pieData.length > 0 && (
           <motion.div variants={fadeUp} className="bg-card rounded-2xl p-4 shadow-card border border-border/50 mb-5">
             <h3 className="font-black text-foreground mb-4">{t("an.breakdown")} 🍩</h3>
             <ResponsiveContainer width="100%" height={220}>
@@ -168,7 +169,7 @@ export default function Analytics() {
                 </div>
               );
             })}
-            {savings.length === 0 && <p className="text-sm text-muted-foreground text-center py-4">{t("an.noGoals")}</p>}
+            {savLoaded && savings.length === 0 && <p className="text-sm text-muted-foreground text-center py-4">{t("an.noGoals")}</p>}
           </div>
         </motion.div>
 
@@ -192,7 +193,7 @@ export default function Analytics() {
                 </div>
               ))}
             </div>
-          ) : (
+          ) : loansLoaded && (
             <p className="text-sm text-muted-foreground text-center py-4">{t("an.noLoans")}</p>
           )}
         </motion.div>

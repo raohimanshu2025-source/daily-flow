@@ -4,7 +4,7 @@ import { validAmount, type EntryDay } from "@/lib/dates";
 import { localDayKey } from "@/lib/dates";
 import { dateLocale } from "@/lib/i18n";
 import { useCloseOnBack } from "@/lib/back-stack";
-import { useExpenses, useAddExpense } from "@/hooks/use-cloud-data";
+import { useExpenses, useAddExpense, saveError } from "@/hooks/use-cloud-data";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/hooks/use-language";
 import MobileLayout from "@/components/MobileLayout";
@@ -66,7 +66,7 @@ export default function Expenses() {
       setNote("");
       setDay("today");
       toast.success(t("toast.expenseAdded"));
-    } catch (err: any) { toast.error(err.message); }
+    } catch (err: any) { toast.error(saveError(err)); }
   };
 
   return (
@@ -87,7 +87,7 @@ export default function Expenses() {
           ))}
         </div>
 
-        {topCategories.length > 0 && (
+        {rowsLoaded && topCategories.length > 0 && (
           <div className="bg-card rounded-xl p-4 shadow-card mb-6">
             <h3 className="font-semibold text-foreground mb-3">{t('expense.category')}</h3>
             <div className="space-y-3">
@@ -149,7 +149,7 @@ export default function Expenses() {
               </div>
             );
           })}
-          {expenses.length === 0 && <p className="text-center text-muted-foreground py-8 text-sm">{t('common.noData')}</p>}
+          {rowsLoaded && expenses.length === 0 && <p className="text-center text-muted-foreground py-8 text-sm">{t('common.noData')}</p>}
         </div>
       </div>
 

@@ -5,7 +5,7 @@ import { FEATURES } from "@/lib/features";
 import { useNavigate } from "react-router-dom";
 import { GraduationCap } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
-import { useLoans, useAddLoan, useProfile, useIncomeLogs, useLoanLedger, useRepayLoan, useUpiMandate, useCreateMandate, useRevokeMandate } from "@/hooks/use-cloud-data";
+import { useLoans, useAddLoan, useProfile, useIncomeLogs, useLoanLedger, useRepayLoan, useUpiMandate, useCreateMandate, useRevokeMandate, saveError } from "@/hooks/use-cloud-data";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -164,7 +164,7 @@ export default function Loans() {
   useCloseOnBack(showApply, () => setShowApply(false));
   useCloseOnBack(!!repayLoanId, () => setRepayLoanId(null));
 
-  const { data: loans = [] } = useLoans();
+  const { data: loans = [], isSuccess: loansLoaded } = useLoans();
   const { data: profile } = useProfile();
   const addLoan = useAddLoan();
   const { user } = useAuth();
@@ -199,7 +199,7 @@ export default function Loans() {
       ]);
       toast.success(t("score.updated"));
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(saveError(e));
     } finally {
       setRecomputing(false);
     }
@@ -232,7 +232,7 @@ export default function Loans() {
       setShowApply(false);
       setAgreedTerms(false);
       toast.success("Loan applied!");
-    } catch (err: any) { toast.error(err.message); }
+    } catch (err: any) { toast.error(saveError(err)); }
   };
 
   const statusConfig: Record<string, any> = {
@@ -329,7 +329,7 @@ export default function Loans() {
               </div>
             );
           })}
-          {loans.length === 0 && <p className="text-center text-muted-foreground py-8 text-sm">{t("loanpg.none")}</p>}
+          {loansLoaded && loans.length === 0 && <p className="text-center text-muted-foreground py-8 text-sm">{t("loanpg.none")}</p>}
         </div>
         </>}
       </div>
@@ -451,7 +451,7 @@ function RepayModal({ loanId, loan, onClose }: { loanId: string; loan: any; onCl
       });
       toast.success(`₹${amt} repaid`);
       setCustomAmount("");
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(saveError(e)); }
   };
 
   const handleCreateMandate = async () => {
@@ -461,7 +461,7 @@ function RepayModal({ loanId, loan, onClose }: { loanId: string; loan: any; onCl
       await createMandate.mutateAsync({ loanId, vpa, maxAmount });
       toast.success("UPI auto-debit mandate active");
       setVpa("");
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(saveError(e)); }
   };
 
   const handleRevoke = async () => {
@@ -470,7 +470,7 @@ function RepayModal({ loanId, loan, onClose }: { loanId: string; loan: any; onCl
     try {
       await revokeMandate.mutateAsync({ mandateId: mandate.id, loanId });
       toast.success("Mandate revoked");
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(saveError(e)); }
   };
 
   return (

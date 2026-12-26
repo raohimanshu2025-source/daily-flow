@@ -10,7 +10,7 @@ import { useLanguage } from "@/hooks/use-language";
 type Kind = "today" | "this_week" | "this_month";
 
 /** "पैसा आया, पैसा गया": money in, money out and what is left, from the person's own entries. */
-export default function MoneyInOutCard({ incomes, expenses }: { incomes: any[]; expenses: any[] }) {
+export default function MoneyInOutCard({ incomes, expenses, loaded }: { incomes: any[]; expenses: any[]; loaded: boolean }) {
   useLanguage();
   const navigate = useNavigate();
   const [kind, setKind] = useState<Kind>("this_week");
@@ -31,7 +31,9 @@ export default function MoneyInOutCard({ incomes, expenses }: { incomes: any[]; 
         ))}
       </div>
 
-      {r.entries === 0 ? (
+      {!loaded ? (
+        <div className="h-24 rounded-xl bg-muted animate-pulse" aria-label="…" />
+      ) : r.entries === 0 ? (
         <div className="text-center py-3">
           <p className="text-sm text-muted-foreground mb-3">{t(`io.empty.${kind}`)}</p>
           <button onClick={() => navigate("/income")} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl gradient-success text-white text-sm font-bold">

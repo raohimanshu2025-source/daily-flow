@@ -40,8 +40,11 @@ export function useSafeToSpend() {
 
   const isLoading = incomes.isLoading || expenses.isLoading || loans.isLoading || savings.isLoading || (open.length > 0 && balances.isLoading);
 
+  // Without all the records the estimate would be wrong, so there is none.
+  const allHere = incomes.isSuccess && expenses.isSuccess && loans.isSuccess && savings.isSuccess;
+
   const result = useMemo(() => {
-    if (isLoading) return null;
+    if (isLoading || !allHere) return null;
     return safeToSpend({
       incomes: (incomes.data ?? []).map((i) => ({ amount: i.amount, date: i.date })),
       expenses: (expenses.data ?? []).map((e) => ({ amount: e.amount, date: e.date, category: e.category })),
@@ -58,7 +61,7 @@ export function useSafeToSpend() {
       })),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoading, incomes.data, expenses.data, loans.data, savings.data, balances.data]);
+  }, [isLoading, allHere, incomes.data, expenses.data, loans.data, savings.data, balances.data]);
 
   return { data: result, isLoading };
 }

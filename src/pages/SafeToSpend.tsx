@@ -34,7 +34,7 @@ export default function SafeToSpend() {
           <h1 className="text-xl font-bold text-foreground">{t("sts.title")}</h1>
         </div>
 
-        {(isLoading || !data) && (
+        {isLoading && (
           <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
         )}
 

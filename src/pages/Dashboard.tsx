@@ -45,7 +45,7 @@ export default function Dashboard() {
   useEffect(() => { preloadMainTabs(); }, []);
   const { data: savings = [], isSuccess: savingsLoaded } = useSavingsGoals();
   const { data: loans = [], isSuccess: loansLoaded } = useLoans();
-  const { data: transactions = [] } = useTransactions();
+  const { data: transactions = [], isSuccess: txnsLoaded } = useTransactions();
   const { data: notifications = [] } = useNotifications();
   const { data: expensesAll = [], isSuccess: expensesLoaded } = useExpenses();
 
@@ -420,7 +420,9 @@ export default function Dashboard() {
             </button>
           </div>
           <div className="space-y-2">
-            {transactions.length === 0 ? (
+            {!txnsLoaded ? (
+              [0, 1].map((k) => <div key={k} className="h-[4.5rem] bg-card rounded-2xl border border-border/50 shadow-card animate-pulse" aria-label="…" />)
+            ) : transactions.length === 0 ? (
               <div className="bg-card rounded-2xl p-8 text-center border border-border/50 shadow-card">
                 <p className="text-4xl mb-3">📊</p>
                 <p className="text-muted-foreground text-sm font-semibold">{t('common.noData')}</p>

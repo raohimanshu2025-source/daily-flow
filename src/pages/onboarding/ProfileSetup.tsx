@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, User, Check } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { useUpdateProfile } from "@/hooks/use-cloud-data";
+import { useUpdateProfile, saveError } from "@/hooks/use-cloud-data";
 import { claimCoins } from "@/hooks/use-coins";
 import { useLanguage } from "@/hooks/use-language";
 import { t } from "@/lib/i18n";
@@ -56,7 +56,7 @@ export default function ProfileSetup() {
       toast.success(t("ps.toast.welcome"));
       navigate("/dashboard");
     } catch (err: any) {
-      toast.error(err.message || t("ps.toast.saveFailed"));
+      toast.error(err?.message ? saveError(err) : t("ps.toast.saveFailed"));
     }
   };
 

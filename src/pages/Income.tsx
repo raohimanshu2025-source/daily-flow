@@ -3,7 +3,7 @@ import { validAmount, type EntryDay } from "@/lib/dates";
 import { localDayKey } from "@/lib/dates";
 import { dateLocale } from "@/lib/i18n";
 import { useCloseOnBack } from "@/lib/back-stack";
-import { useIncomeLogs, useAddIncome } from "@/hooks/use-cloud-data";
+import { useIncomeLogs, useAddIncome, saveError } from "@/hooks/use-cloud-data";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/hooks/use-language";
 import MobileLayout from "@/components/MobileLayout";
@@ -65,7 +65,7 @@ export default function Income() {
       setDay("today");
       toast.success(t("toast.incomeAdded"));
     } catch (err: any) {
-      toast.error(err.message);
+      toast.error(saveError(err));
     }
   };
 
@@ -100,7 +100,9 @@ export default function Income() {
               ))}
             </div>
           </div>
-          {byWork.rows.length === 0 ? (
+          {!rowsLoaded ? (
+            <span className="block h-4 w-40 rounded-md bg-muted animate-pulse" aria-label="…" />
+          ) : byWork.rows.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t('wk.empty')}</p>
           ) : (
             <div className="space-y-3">
@@ -151,7 +153,7 @@ export default function Income() {
               <TrashEntryButton kind="income" id={inc.id} pending={(inc as any).pending} label={entryLine("income", inc, sourceLabel)} />
             </div>
           ))}
-          {incomes.length === 0 && <p className="text-center text-muted-foreground py-8 text-sm">{t('common.noData')}</p>}
+          {rowsLoaded && incomes.length === 0 && <p className="text-center text-muted-foreground py-8 text-sm">{t('common.noData')}</p>}
         </div>
       </div>
 

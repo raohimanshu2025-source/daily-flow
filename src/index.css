@@ -268,3 +268,16 @@
    The owner can turn it off in Netlify (Project configuration > General); this hides it
    until that setting is changed from the account that owns the project. */
 #nl-badge-frame { display: none !important; }
+
+/* People who turned animations off on their phone: no moving decoration. The loading circle stays,
+   because a still circle would look like the app is stuck. */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

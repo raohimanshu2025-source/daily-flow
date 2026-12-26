@@ -46,9 +46,9 @@ type Stage = "idle" | "recording" | "thinking" | "answer" | "unclear";
 export default function AskSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   useLanguage();
   useCloseOnBack(open, onClose);
-  const { data: incomes = [] } = useIncomeLogs();
-  const { data: expenses = [] } = useExpenses();
-  const { data: savings = [] } = useSavingsGoals();
+  const { data: incomes = [], isSuccess: incLoaded } = useIncomeLogs();
+  const { data: expenses = [], isSuccess: expLoaded } = useExpenses();
+  const { data: savings = [], isSuccess: savLoaded } = useSavingsGoals();
   const [stage, setStage] = useState<Stage>("idle");
   const [text, setText] = useState("");
   const [asked, setAsked] = useState("");
@@ -76,6 +76,8 @@ export default function AskSheet({ open, onClose }: { open: boolean; onClose: ()
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const show = (q: AskQuery, via: string, how: "phone" | "ai") => {
+    // Never answer "₹0" from records that did not load.
+    if (!(incLoaded && expLoaded && savLoaded)) { toast.error(t("load.notSaved")); setStage("idle"); return; }
     const res = answer(q, { incomes: incomes as any, expenses: expenses as any, savings: savings as any }, (iso) => localDayKey(iso));
     const out = answerText(res, {
       lang: getLang(),

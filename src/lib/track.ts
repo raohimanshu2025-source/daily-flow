@@ -40,15 +40,17 @@ let errorsSent = 0;
  * the page path and the app build are kept — never form contents.
  */
 export function installErrorReporting() {
-  const send = (kind: string, message: unknown) => {
-    if (errorsSent >= 5) return; // at most 5 per page load
-    errorsSent++;
-    const msg = String((message as any)?.message ?? message ?? "unknown")
-      .replace(/\b\d{6,}\b/g, "#")          // drop long digit runs (phone, account, OTP)
-      .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "@") // drop email addresses
-      .slice(0, 160);
-    track("client_error", { kind, msg, page: window.location.pathname.slice(0, 60) });
-  };
-  window.addEventListener("error", (e) => send("error", e.error ?? e.message));
-  window.addEventListener("unhandledrejection", (e) => send("promise", e.reason));
+  window.addEventListener("error", (e) => reportError("error", e.error ?? e.message));
+  window.addEventListener("unhandledrejection", (e) => reportError("promise", e.reason));
+}
+
+/** Also called by the error screen: React does not pass those crashes to the window listeners. */
+export function reportError(kind: string, message: unknown) {
+  if (errorsSent >= 5) return; // at most 5 per page load
+  errorsSent++;
+  const msg = String((message as any)?.message ?? message ?? "unknown")
+    .replace(/\b\d{6,}\b/g, "#")          // drop long digit runs (phone, account, OTP)
+    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "@") // drop email addresses
+    .slice(0, 160);
+  track("client_error", { kind, msg, page: window.location.pathname.slice(0, 60) });
 }

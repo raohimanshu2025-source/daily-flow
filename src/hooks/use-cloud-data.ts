@@ -104,6 +104,18 @@ function pendingRows(userId: string | undefined, kind: 'income' | 'expense') {
   }));
 }
 
+/**
+ * `isSuccess` here means "the person's records have arrived", even if a later refresh failed.
+ * Before that, `fallback` (entries still waiting on this phone) is all there is to show.
+ */
+function arrived<Q extends { data: any }>(q: Q, fallback: any[] = []): Q {
+  if (q.data !== undefined) return { ...q, isSuccess: true };
+  return { ...q, isSuccess: false, data: fallback.length ? fallback : undefined };
+}
+
+/** What to tell the user when saving failed: plain words for "no internet", else the server's reason. */
+export const saveError = (err: any): string => (isNetworkError(err) ? t('load.notSaved') : err?.message || t('err.title'));
+
 // ====== PROFILE ======
 export function useProfile() {
   const { user } = useAuth();
@@ -146,7 +158,7 @@ export function useUpdateProfile() {
 export function useIncomeLogs() {
   const { user } = useAuth();
   const qc = useQueryClient();
-  return useQuery({
+  return arrived(useQuery({
     queryKey: ['income', user?.id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -154,14 +166,15 @@ export function useIncomeLogs() {
         .select('*')
         .eq('user_id', user!.id)
         .order('date', { ascending: false });
-      // Offline: keep showing what we had (plus pending entries) instead of an error.
-      if (error) { if (isNetworkError(error)) return (qc.getQueryData(['income', user?.id]) as any[]) ?? []; throw error; }
+      // Offline: keep showing what we had (plus pending entries). With nothing earlier to show,
+      // fail, so the screen says "no internet" instead of "no data".
+      if (error) { const had = qc.getQueryData<any[]>(['income', user?.id]); if (had && isNetworkError(error)) return had; throw error; }
       return data;
     },
     // Show entries saved offline (not yet sent) at the top, marked pending.
     select: (rows: any[]) => [...pendingRows(user?.id, 'income'), ...rows.filter((r) => !outbox.forUser(user?.id).some((e) => e.id === r.id))],
     enabled: !!user,
-  });
+  }), pendingRows(user?.id, 'income'));
 }
 
 export function useAddIncome() {
@@ -189,7 +202,7 @@ export function useAddIncome() {
 // ====== SAVINGS ======
 export function useSavingsGoals() {
   const { user } = useAuth();
-  return useQuery({
+  return arrived(useQuery({
     queryKey: ['savings', user?.id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -201,7 +214,7 @@ export function useSavingsGoals() {
       return data;
     },
     enabled: !!user,
-  });
+  }));
 }
 
 export function useAddSavingsGoal() {
@@ -220,10 +233,10 @@ export function useAddToSavings() {
   const { user } = useAuth();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ goalId, amount }: { goalId: string; amount: number; goalName?: string }) => {
-      // One atomic server step (add_to_savings). The id makes a repeated tap/retry a no-op
-      // instead of saving twice.
-      const { error } = await (supabase as any).rpc('add_to_savings', { p_goal_id: goalId, p_amount: amount, p_tx_id: newIds().txId });
+    mutationFn: async ({ goalId, amount, txId }: { goalId: string; amount: number; goalName?: string; txId: string }) => {
+      // One atomic server step (add_to_savings). The caller keeps the same txId until the deposit
+      // succeeds, so trying again after a dropped connection can never save it twice.
+      const { error } = await (supabase as any).rpc('add_to_savings', { p_goal_id: goalId, p_amount: amount, p_tx_id: txId });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -237,7 +250,7 @@ export function useAddToSavings() {
 // ====== LOANS ======
 export function useLoans() {
   const { user } = useAuth();
-  return useQuery({
+  return arrived(useQuery({
     queryKey: ['loans', user?.id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -249,7 +262,7 @@ export function useLoans() {
       return data;
     },
     enabled: !!user,
-  });
+  }));
 }
 
 export function useAddLoan() {
@@ -377,7 +390,7 @@ export function useRevokeMandate() {
 // ====== TRANSACTIONS ======
 export function useTransactions() {
   const { user } = useAuth();
-  return useQuery({
+  return arrived(useQuery({
     queryKey: ['transactions', user?.id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -389,14 +402,14 @@ export function useTransactions() {
       return data;
     },
     enabled: !!user,
-  });
+  }));
 }
 
 // ====== EXPENSES ======
 export function useExpenses() {
   const { user } = useAuth();
   const qc = useQueryClient();
-  return useQuery({
+  return arrived(useQuery({
     queryKey: ['expenses', user?.id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -404,13 +417,14 @@ export function useExpenses() {
         .select('*')
         .eq('user_id', user!.id)
         .order('date', { ascending: false });
-      // Offline: keep showing what we had (plus pending entries) instead of an error.
-      if (error) { if (isNetworkError(error)) return (qc.getQueryData(['expenses', user?.id]) as any[]) ?? []; throw error; }
+      // Offline: keep showing what we had (plus pending entries). With nothing earlier to show,
+      // fail, so the screen says "no internet" instead of "no data".
+      if (error) { const had = qc.getQueryData<any[]>(['expenses', user?.id]); if (had && isNetworkError(error)) return had; throw error; }
       return data;
     },
     select: (rows: any[]) => [...pendingRows(user?.id, 'expense'), ...rows.filter((r) => !outbox.forUser(user?.id).some((e) => e.id === r.id))],
     enabled: !!user,
-  });
+  }), pendingRows(user?.id, 'expense'));
 }
 
 export function useAddExpense() {
@@ -593,7 +607,7 @@ export function useAddGroup() {
 // ====== NOTIFICATIONS ======
 export function useNotifications() {
   const { user } = useAuth();
-  return useQuery({
+  return arrived(useQuery({
     queryKey: ['notifications', user?.id],
     queryFn: async () => {
       const { data, error } = await supabase.from('notifications').select('*').eq('user_id', user!.id).order('created_at', { ascending: false });
@@ -601,7 +615,7 @@ export function useNotifications() {
       return data;
     },
     enabled: !!user,
-  });
+  }));
 }
 
 export function useMarkNotificationsRead() {

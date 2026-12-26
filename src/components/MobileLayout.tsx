@@ -6,6 +6,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Home, TrendingUp, PiggyBank, LayoutGrid, BarChart3 } from "lucide-react";
 import { t } from "@/lib/i18n";
+import LoadProblem from "@/components/LoadProblem";
 import { useLanguage } from "@/hooks/use-language";
 
 const navItems = [
@@ -32,6 +33,7 @@ export default function MobileLayout({ children }: { children: ReactNode }) {
         animate={{ opacity: 1 }}
         transition={{ duration: 0.2 }}
       >
+        <LoadProblem />
         {children}
       </motion.div>
 

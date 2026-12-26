@@ -23,10 +23,11 @@ export default function CreditExport() {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { data: profile } = useProfile();
-  const { data: income = [] } = useIncomeLogs();
-  const { data: savings = [] } = useSavingsGoals();
-  const { data: loans = [] } = useLoans();
-  const { data: expenses = [] } = useExpenses();
+  const { data: income = [], isSuccess: a } = useIncomeLogs();
+  const { data: savings = [], isSuccess: b } = useSavingsGoals();
+  const { data: loans = [], isSuccess: c } = useLoans();
+  const { data: expenses = [], isSuccess: d } = useExpenses();
+  const loaded = a && b && c && d && !!profile; // never a report from records that did not load
 
   const score = profile?.credit_score || 300;
   const daysActive = new Set(income.map((i: any) => i.date?.slice(0, 10))).size;
@@ -52,6 +53,7 @@ export default function CreditExport() {
   ];
 
   const handleExport = async (share: boolean) => {
+    if (!loaded) { toast.error(t("load.notSaved")); return; }
     setExporting(true);
     try {
       const blob = await (await import("@/lib/credit-report")).generateCreditReport({
@@ -152,12 +154,12 @@ export default function CreditExport() {
         <div className="bg-card rounded-2xl p-6 shadow-elevated text-center mb-6">
           <Award className="h-10 w-10 mx-auto mb-3 text-primary" />
           <p className="text-sm text-muted-foreground mb-1">{t("cex.scoreName")}</p>
-          <h2 className={`text-5xl font-bold ${scoreColor}`}>{score}</h2>
-          <p className={`text-sm font-semibold ${scoreColor} mt-1`}>{scoreLabelShown}</p>
+          <h2 className={`text-5xl font-bold ${scoreColor}`}>{loaded ? score : "…"}</h2>
+          <p className={`text-sm font-semibold ${scoreColor} mt-1`}>{loaded ? scoreLabelShown : "\u00a0"}</p>
           <div className="w-full h-3 rounded-full bg-muted mt-4">
             <div
               className="h-full rounded-full gradient-accent transition-all"
-              style={{ width: `${(score / 900) * 100}%` }}
+              style={{ width: `${loaded ? (score / 900) * 100 : 0}%` }}
             />
           </div>
           <div className="flex justify-between text-xs text-muted-foreground mt-1">
@@ -178,13 +180,13 @@ export default function CreditExport() {
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
                       <p className="text-sm font-medium text-foreground">{factorsShown[i].label}</p>
-                      <span className="text-xs text-muted-foreground">{f.score}/100</span>
+                      <span className="text-xs text-muted-foreground">{loaded ? `${f.score}/100` : "…"}</span>
                     </div>
-                    <p className="text-xs text-muted-foreground">{factorsShown[i].value}</p>
+                    <p className="text-xs text-muted-foreground">{loaded ? factorsShown[i].value : "…"}</p>
                   </div>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-muted">
-                  <div className="h-full rounded-full gradient-primary transition-all" style={{ width: `${f.score}%` }} />
+                  <div className="h-full rounded-full gradient-primary transition-all" style={{ width: `${loaded ? f.score : 0}%` }} />
                 </div>
               </div>
             ))}

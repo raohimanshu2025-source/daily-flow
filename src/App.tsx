@@ -3,13 +3,19 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router-dom";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy as reactLazy, Suspense, useEffect, type ComponentType } from "react";
+import { MotionConfig } from "framer-motion";
+import { isNetworkError } from "@/lib/outbox";
+import { loadScreen } from "@/lib/load-screen";
 import { listenForReminderTaps, refreshReminderText } from "@/lib/reminders";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { listenForAuthRedirect } from "@/lib/native";
 import { toast } from "sonner";
 import { t } from "@/lib/i18n";
 import Welcome from "./pages/Welcome";
+
+// Opens a screen; if its file is gone because the app was updated meanwhile, reloads once by itself.
+const lazy = (load: () => Promise<{ default: ComponentType<any> }>) => reactLazy(() => loadScreen(load));
 const PhoneLogin = lazy(() => import("./pages/onboarding/PhoneLogin"));
 const OtpVerify = lazy(() => import("./pages/onboarding/OtpVerify"));
 const ProfileSetup = lazy(() => import("./pages/onboarding/ProfileSetup"));
@@ -55,7 +61,19 @@ const Support = lazy(() => import("./pages/Support"));
 const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
-const queryClient = new QueryClient();
+// networkMode "always": without internet the app must still run its own code, which keeps income and
+// expense entries on the phone (outbox) and says "no internet". The library's default silently
+// freezes everything instead: the save button hung and an entry was lost if the app was closed.
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      networkMode: "always",
+      refetchOnReconnect: true, // off by default with "always"
+      retry: (count, err) => count < 3 && !(isNetworkError(err) && navigator.onLine === false),
+    },
+    mutations: { networkMode: "always" },
+  },
+});
 
 // Each screen is downloaded only when it is first opened, so the first screen loads fast on weak signal.
 function PageLoading() {
@@ -155,10 +173,12 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
+        <MotionConfig reducedMotion="user">
         <BrowserRouter>
           <ReminderTaps />
           <AppRoutes />
         </BrowserRouter>
+        </MotionConfig>
       </TooltipProvider>
     </AuthProvider>
   </QueryClientProvider>

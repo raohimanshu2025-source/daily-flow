@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { validAmount } from "@/lib/dates";
 import { useCloseOnBack } from "@/lib/back-stack";
-import { useSavingsGoals, useAddSavingsGoal, useAddToSavings } from "@/hooks/use-cloud-data";
+import { useSavingsGoals, useAddSavingsGoal, useAddToSavings, saveError } from "@/hooks/use-cloud-data";
+import { newIds } from "@/lib/outbox";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/hooks/use-language";
 import MobileLayout from "@/components/MobileLayout";
@@ -24,6 +25,7 @@ export default function Savings() {
   const [autoSave, setAutoSave] = useState("50");
   const [category, setCategory] = useState("emergency");
   const [depositAmount, setDepositAmount] = useState("");
+  const [depositTxId, setDepositTxId] = useState(""); // same id until this deposit succeeds
 
   const { data: goals = [], isSuccess: goalsLoaded } = useSavingsGoals();
   const addGoal = useAddSavingsGoal();
@@ -38,18 +40,18 @@ export default function Savings() {
       setGoalName("");
       setTargetAmount("");
       toast.success(t("toast.goalCreated"));
-    } catch (err: any) { toast.error(err.message); }
+    } catch (err: any) { toast.error(saveError(err)); }
   };
 
   const handleDeposit = async () => {
     if (!showDeposit || !depositAmount) return;
     if (!validAmount(depositAmount)) { toast.error(t('err.amountRange')); return; }
     try {
-      await addToSavings.mutateAsync({ goalId: showDeposit, amount: parseInt(depositAmount), goalName: depositGoalName });
+      await addToSavings.mutateAsync({ goalId: showDeposit, amount: parseInt(depositAmount), goalName: depositGoalName, txId: depositTxId });
       setShowDeposit(null);
       setDepositAmount("");
       toast.success(t("toast.saved"));
-    } catch (err: any) { toast.error(err.message); }
+    } catch (err: any) { toast.error(saveError(err)); }
   };
 
   return (
@@ -86,7 +88,7 @@ export default function Savings() {
                     <p className="font-semibold text-foreground">{goal.name}</p>
                     <p className="text-xs text-muted-foreground">{t("sav.autoSave").replace("{n}", String(goal.auto_save_amount))}</p>
                   </div>
-                  <button onClick={() => { setShowDeposit(goal.id); setDepositGoalName(goal.name); }}
+                  <button onClick={() => { setShowDeposit(goal.id); setDepositGoalName(goal.name); setDepositTxId(newIds().txId); }}
                     className="min-h-11 px-4 py-2 rounded-lg gradient-primary text-primary-foreground text-xs font-semibold">
                     {t("sav.addBtn")}
                   </button>

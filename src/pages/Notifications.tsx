@@ -17,7 +17,7 @@ const typeColors: Record<string, string> = {
 export default function Notifications() {
   useLanguage();
   const navigate = useNavigate();
-  const { data: notifications = [] } = useNotifications();
+  const { data: notifications = [], isSuccess } = useNotifications();
   const markRead = useMarkNotificationsRead();
   const markOne = useMarkOneNotificationRead();
   const del = useDeleteNotification();
@@ -68,7 +68,7 @@ export default function Notifications() {
               </div>
             </div>
           ))}
-          {notifications.length === 0 && (
+          {isSuccess && notifications.length === 0 && (
             <div className="text-center py-12">
               <p className="text-4xl mb-3">🔔</p>
               <p className="text-muted-foreground text-sm">{t('notif.empty')}</p>

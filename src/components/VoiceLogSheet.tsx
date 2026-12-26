@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { Mic, Square, Loader2, Keyboard, Check, RotateCcw, X, Camera } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useAddIncome, useAddExpense } from "@/hooks/use-cloud-data";
+import { useAddIncome, useAddExpense, saveError } from "@/hooks/use-cloud-data";
 import { t } from "@/lib/i18n";
 
 type Draft = {
@@ -162,7 +162,7 @@ export default function VoiceLogSheet({ open, onClose }: { open: boolean; onClos
       toast.success(draft.kind === "income" ? t("voice.savedIncome") : t("voice.savedExpense"));
       onClose();
     } catch (e: any) {
-      toast.error(e?.message || t("voice.failed"));
+      toast.error(saveError(e));
     }
   };
 

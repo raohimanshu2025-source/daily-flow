@@ -25,7 +25,7 @@ const typeColors: Record<TxnType, string> = {
 
 export default function Transactions() {
   // Real activity from the backend (was previously browser-only demo data).
-  const { data: transactions = [], isLoading } = useTransactions();
+  const { data: transactions = [], isLoading, isSuccess } = useTransactions();
 
   return (
     <MobileLayout>
@@ -64,7 +64,7 @@ export default function Transactions() {
               </div>
             );
           })}
-          {!isLoading && transactions.length === 0 && (
+          {isSuccess && transactions.length === 0 && (
             <p className="text-center text-muted-foreground py-16 text-sm">{t("txn.empty")}</p>
           )}
         </div>
