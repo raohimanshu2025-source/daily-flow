@@ -6,6 +6,7 @@ import { Lock, Eye, EyeOff, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-language";
 import { t } from "@/lib/i18n";
+import { authErrorKey } from "@/lib/auth-error";
 import LangToggle from "@/components/LangToggle";
 import logo from "@/assets/rozanapay-logo.png";
 
@@ -47,7 +48,7 @@ export default function ResetPassword() {
     const { error } = await supabase.auth.updateUser({ password });
     setLoading(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(t(authErrorKey(error)));
       return;
     }
     setSuccess(true);

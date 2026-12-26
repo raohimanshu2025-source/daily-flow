@@ -807,6 +807,18 @@ const translations = {
   'login.otpSent': { en: 'OTP sent!', hi: 'OTP भेज दिया!' },
   'login.created': { en: 'Account created!', hi: 'खाता बन गया!' },
   'login.exists': { en: 'This email already has an account. Sign in with your password, or use "Forgot password".', hi: 'इस ईमेल से पहले से खाता है। अपने पासवर्ड से साइन इन करें, या "पासवर्ड भूल गए" दबाएँ।' },
+  'auth.err.wrong': { en: 'Email or password is wrong. New here? Create an account first.', hi: 'ईमेल या पासवर्ड गलत है। नए हैं तो पहले खाता बनाएं।' },
+  'auth.err.notConfirmed': { en: 'Your email is not verified yet. Open your email and tap our link.', hi: 'आपका ईमेल अभी पक्का नहीं हुआ। अपना ईमेल खोलें और हमारे लिंक पर दबाएं।' },
+  'auth.err.weak': { en: 'This password is too easy. Use at least 8 letters and numbers.', hi: 'यह पासवर्ड बहुत आसान है। कम से कम 8 अक्षर और अंक रखें।' },
+  'auth.err.samePassword': { en: 'This is your old password. Please choose a new one.', hi: 'यह आपका पुराना पासवर्ड है। कोई नया पासवर्ड चुनें।' },
+  'auth.err.tooMany': { en: 'Too many tries. Please wait a few minutes and try again.', hi: 'बहुत बार कोशिश हो गई। कुछ मिनट रुककर फिर कोशिश करें।' },
+  'auth.err.captcha': { en: 'The security check did not pass. Please try again.', hi: 'सुरक्षा चेक पूरा नहीं हुआ। फिर से कोशिश करें।' },
+  'auth.err.email': { en: 'Please check the email address. It does not look right.', hi: 'ईमेल पता सही नहीं लग रहा। एक बार देख लें।' },
+  'auth.err.net': { en: 'No internet. Please check it and try again.', hi: 'इंटरनेट नहीं चल रहा। देखकर फिर से कोशिश करें।' },
+  'auth.err.other': { en: 'That did not work. Please try again in a little while.', hi: 'यह नहीं हो पाया। थोड़ी देर बाद फिर से कोशिश करें।' },
+  'login.orEmail': { en: 'or use email', hi: 'या ईमेल से बनाएं' },
+  'login.nowSignin': { en: 'Email verified? Now sign in with your password.', hi: 'ईमेल पक्का हो गया? अब अपने पासवर्ड से साइन इन करें।' },
+  've.spam': { en: 'Not there? Look in Spam too.', hi: 'नहीं मिला? Spam में भी देखें।' },
   'login.googleNA': { en: "Google sign-in isn't available yet — please use email.", hi: 'Google से साइन इन अभी उपलब्ध नहीं है — कृपया ईमेल इस्तेमाल करें।' },
 
   // Safe to spend (income forecast)

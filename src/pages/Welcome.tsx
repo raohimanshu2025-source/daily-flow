@@ -163,7 +163,7 @@ export default function Welcome() {
           transition={{ delay: 0.9, type: "spring" }}
         >
           <motion.button
-            onClick={() => navigate("/onboarding/phone")}
+            onClick={() => navigate("/onboarding/phone?signup=1")}
             className="w-full py-4 rounded-2xl gradient-hero text-white font-bold text-lg shadow-glow active:scale-[0.97] transition-all flex items-center justify-center gap-2 group animated-gradient relative overflow-hidden"
             whileTap={{ scale: 0.97 }}
           >

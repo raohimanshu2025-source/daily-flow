@@ -7,6 +7,7 @@ import { ArrowLeft, Mail, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-language";
 import { t } from "@/lib/i18n";
+import { authErrorKey } from "@/lib/auth-error";
 import LangToggle from "@/components/LangToggle";
 import logo from "@/assets/rozanapay-logo.png";
 
@@ -30,7 +31,7 @@ export default function ForgotPassword() {
     setLoading(false);
     botCheck.current?.reset(); // each check works once
     if (error) {
-      toast.error(error.message);
+      toast.error(t(authErrorKey(error)));
       return;
     }
     setSent(true);

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import BotCheck, { BOT_CHECK_ON, type BotCheckHandle } from "@/components/BotCheck";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { t } from "@/lib/i18n";
+import { authErrorKey } from "@/lib/auth-error";
+import { pendingEmail, rememberPendingEmail } from "@/lib/pending-email";
 import LangToggle from "@/components/LangToggle";
 import logo from "@/assets/rozanapay-logo.png";
 
@@ -15,31 +17,46 @@ const verifySteps = ["ve.step1", "ve.step2", "ve.step3", "ve.step4"];
 
 export default function VerifyEmail() {
   useLanguage();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  // Right after sign-up there is no session yet, only the address we sent the link to.
+  const email = user?.email ?? pendingEmail();
   const [loading, setLoading] = useState(false);
   const [captcha, setCaptcha] = useState<string | null>(null);
   const botCheck = useRef<BotCheckHandle>(null);
   const navigate = useNavigate();
 
+  // Link opened in this browser (e.g. another tab): carry on by itself. Nothing to verify: go back.
+  useEffect(() => {
+    if (authLoading) return;
+    if (user?.email_confirmed_at) { rememberPendingEmail(null); navigate("/dashboard", { replace: true }); }
+    else if (!email) navigate("/", { replace: true });
+  }, [authLoading, user, email, navigate]);
+
   const handleResend = async () => {
-    if (!user?.email) return;
+    if (!email) return;
     if (BOT_CHECK_ON && !captcha) { toast.error(t("bot.wait")); return; }
     setLoading(true);
     const { error } = await supabase.auth.resend({
       type: 'signup',
-      email: user.email,
+      email,
       options: { captchaToken: captcha ?? undefined },
     });
     setLoading(false);
     botCheck.current?.reset(); // each check works once
     if (error) {
-      toast.error(error.message);
+      toast.error(t(authErrorKey(error)));
       return;
     }
     toast.success(t("ve.toast.resent"));
   };
 
   const handleCheckVerification = async () => {
+    if (!user) {
+      // The link may have been opened in another browser: sign in here with the same email.
+      toast.info(t("login.nowSignin"));
+      navigate("/onboarding/phone", { state: { email } });
+      return;
+    }
     // Refresh the session to check if email is now verified
     const { data, error } = await supabase.auth.refreshSession();
     if (error) {
@@ -55,7 +72,7 @@ export default function VerifyEmail() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col relative overflow-hidden">
+    <div className="min-h-screen bg-background flex flex-col relative overflow-hidden overflow-clip">
       <div className="absolute -top-40 -right-40 w-80 h-80 rounded-full bg-accent/5 blur-3xl" />
       <div className="absolute inset-0 dots-pattern opacity-20" />
 
@@ -85,7 +102,7 @@ export default function VerifyEmail() {
           <p className="text-sm text-muted-foreground mb-2 font-medium">
             {t("ve.sentTo")}
           </p>
-          <p className="text-base font-bold text-primary mb-6">{user?.email}</p>
+          <p className="text-base font-bold text-primary mb-6">{email}</p>
 
           <div className="bg-card rounded-2xl p-5 shadow-card border border-border/50 mb-5 text-left">
             <h3 className="text-sm font-bold text-foreground mb-3">{t("ve.stepsTitle")}</h3>
@@ -99,6 +116,7 @@ export default function VerifyEmail() {
                 </div>
               ))}
             </div>
+            <p className="text-xs font-semibold text-foreground mt-3">{t("ve.spam")}</p>
           </div>
 
           <div className="space-y-3">
