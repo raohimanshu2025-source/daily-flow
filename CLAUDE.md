@@ -3,7 +3,7 @@
 Claude Code reads this file automatically. Read it fully before you change anything, then read `HANDOVER.md` (setup), `BACKEND_SETUP.md` (backend rebuild) and `CONVERSATION.md` (the full chat history between the owner and the AI that built this app — every decision, correction and open item, oldest first).
 
 ## Goal for whoever picks this up
-The app must look and behave **exactly** as it does on the live demo (https://rozana-pocket-power.lovable.app). Do not redesign, rename, re-theme or "clean up" the UI unless the owner asks for it. Reference screenshots are in `docs/screenshots/`.
+The app must look and behave **exactly** as it does on the live site (https://rozanapay.app); the old Lovable demo still shows the purple colours from before 2026-12-26. Do not redesign, rename, re-theme or "clean up" the UI unless the owner asks for it. Reference screenshots are in `docs/screenshots/`.
 
 ## What the app is
 RozanaPay is a mobile-first PWA fintech app for India's unbanked gig workers (delivery riders, drivers, daily-wage workers). Users track daily income, save small amounts automatically, get a behavioral credit score (300–900) and instant micro-loans (₹500–₹10,000), plus BNPL, digital gold, UPI QR, bill pay, insurance, group savings (chit funds), rewards, an AI chatbot and smart nudges. Built to work with an RBI-licensed NBFC/bank partner (Key Fact Statement, grievance portal with SLA, DPDP data export).
@@ -33,8 +33,8 @@ Users have low digital literacy: big tap targets, little text, Hindi + English t
 ## Design system (keep identical)
 - Font: **Plus Jakarta Sans** (Google Fonts, imported at top of `src/index.css`), heavy weights (800/900) for headings and numbers.
 - All colours are HSL CSS variables in `src/index.css`, mapped in `tailwind.config.ts`. Never hardcode hex colours in components — use tokens (`bg-primary`, `text-muted-foreground`, etc.).
-- Key tokens: background `250 100% 98%`, primary purple `262 83% 58%`, secondary pink `340 82% 52%`, accent yellow `45 100% 51%`, success `152 69% 45%`, plus warning/info/orange/pink/cyan.
-- Gradients: `--gradient-primary`, `--gradient-hero` (purple → magenta → pink → orange), `--gradient-warm`, `--gradient-cool`, `--gradient-success`, etc.
+- Colours (since 2026-12-26, owner's choice "C — neutral warm" after a tester found the old purple/pink too strong): background cream `40 33% 97%`, primary dark green `170 42% 30%`, secondary `170 25% 40%`, accent amber `36 62% 50%`, success `152 45% 34%`, destructive `4 58% 48%`, plus muted warning/info/orange/pink/cyan; no glow shadows. Dark mode: warm near-black `30 10% 7%`, primary `168 38% 44%`. Status bar / theme-color `#2c6c61`. The logo stays purple (owner's logo choice, 2026-12-15) unless the owner asks. Old palette (before 2026-12-26): primary purple `262 83% 58%`, pink `340 82% 52%`, yellow `45 100% 51%`.
+- Gradients keep their names (`--gradient-primary`, `--gradient-hero`, `--gradient-warm`, `--gradient-cool`, `--gradient-success`, etc.) but are now soft two-tone greens/ambers. Chart colours in Analytics use the CSS tokens (`hsl(var(--primary))`), never hard-coded hsl. The saved light/dark choice is applied in `src/main.tsx` before the first render.
 - Radius `1rem`; rounded cards, glassmorphism panels, Framer Motion entrance animations.
 - Dark mode is supported via the same variables — keep both themes working.
 

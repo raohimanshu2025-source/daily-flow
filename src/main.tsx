@@ -40,6 +40,9 @@ if ('serviceWorker' in navigator) {
 // Initialize Capacitor native features (no-op on web)
 initNative();
 
+// Apply the saved light/dark choice before any screen renders (it used to wait for the Home screen).
+try { document.documentElement.classList.toggle("dark", localStorage.getItem("rozanapay_theme") === "dark"); } catch { /* storage blocked */ }
+
 createRoot(document.getElementById("root")!).render(
   <ErrorBoundary>
     <App />

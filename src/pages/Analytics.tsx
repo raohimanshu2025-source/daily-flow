@@ -13,7 +13,7 @@ import { AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, Cart
 const fadeUp = { hidden: { opacity: 0, y: 15 }, show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 120 } } };
 const stagger = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.06 } } };
 
-const COLORS = ['hsl(262, 83%, 58%)', 'hsl(340, 82%, 52%)', 'hsl(45, 100%, 51%)', 'hsl(152, 69%, 45%)', 'hsl(210, 100%, 56%)', 'hsl(24, 95%, 53%)'];
+const COLORS = ['hsl(var(--primary))', 'hsl(var(--orange))', 'hsl(var(--accent))', 'hsl(var(--success))', 'hsl(var(--info))', 'hsl(var(--pink))'];
 
 export default function Analytics() {
   useLanguage();
@@ -98,7 +98,7 @@ export default function Analytics() {
               <Tooltip />
               <Legend wrapperStyle={{ fontSize: 11 }} />
               <Bar dataKey="income" name={t("an.income")} fill="hsl(152, 69%, 45%)" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="expense" name={t("an.expense")} fill="hsl(340, 82%, 52%)" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="expense" name={t("an.expense")} fill="hsl(var(--destructive))" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </motion.div>
@@ -111,15 +111,15 @@ export default function Analytics() {
               <AreaChart data={monthlyData}>
                 <defs>
                   <linearGradient id="incGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="hsl(262, 83%, 58%)" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="hsl(262, 83%, 58%)" stopOpacity={0} />
+                    <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(250, 20%, 92%)" />
                 <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Area type="monotone" dataKey="amount" stroke="hsl(262, 83%, 58%)" fill="url(#incGrad)" strokeWidth={2} />
+                <Area type="monotone" dataKey="amount" stroke="hsl(var(--primary))" fill="url(#incGrad)" strokeWidth={2} />
               </AreaChart>
             </ResponsiveContainer>
           </motion.div>

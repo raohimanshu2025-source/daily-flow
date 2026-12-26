@@ -16,7 +16,7 @@ export async function initNative() {
   if (!isNative()) return;
   try {
     await StatusBar.setStyle({ style: Style.Dark });
-    await StatusBar.setBackgroundColor({ color: '#7C3AED' });
+    await StatusBar.setBackgroundColor({ color: '#2C6C61' });
   } catch {}
   try {
     await SplashScreen.hide({ fadeOutDuration: 300 });
