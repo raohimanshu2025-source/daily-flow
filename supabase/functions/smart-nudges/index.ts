@@ -97,7 +97,7 @@ Credit score: ${userData.profile?.credit_score || 300}
 Return JSON array with exactly 5 nudges.`;
 
     const AI_FALLBACK = Deno.env.get("AI_FALLBACK_MODEL") ?? "gemini-3.5-flash-lite";
-    const callModel = (model: string) => fetch(`${AI_BASE_URL}/chat/completions`, {
+    const callModel = (model: string, limitMs: number) => fetch(`${AI_BASE_URL}/chat/completions`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${AI_API_KEY}`,
@@ -139,17 +139,32 @@ Return JSON array with exactly 5 nudges.`;
         }],
         tool_choice: "required",
       }),
+      signal: AbortSignal.timeout(limitMs),
     });
-    // Retry busy providers once, then fall back to a lighter model.
+    // Retry busy or slow providers once, then fall back to a lighter model.
+    // Each try has its own time limit (about 57 s in total), so nobody waits forever.
     const attempts = [AI_MODEL, AI_MODEL, AI_FALLBACK];
-    let response = await callModel(attempts[0]);
-    for (let i = 1; i < attempts.length && !response.ok && [429, 500, 503].includes(response.status); i++) {
-      console.warn(`AI provider busy (${response.status}); retrying with ${attempts[i]}`);
+    const limitMs = [25_000, 15_000, 15_000];
+    let response: Response | null = null;
+    let aiData: any = null;
+    for (let i = 0; i < attempts.length; i++) {
+      try {
+        response = await callModel(attempts[i], limitMs[i]);
+        if (response.ok) { aiData = await response.json(); break; }
+      } catch (e) {
+        console.error("smart-nudges AI timeout/network:", attempts[i], String(e));
+        response = null;
+        continue;
+      }
+      if (![429, 500, 503].includes(response.status) || i === attempts.length - 1) break;
+      console.warn(`AI provider busy (${response.status}) on ${attempts[i]}; retrying`);
       await response.body?.cancel();
       await new Promise((r) => setTimeout(r, 800));
-      response = await callModel(attempts[i]);
     }
 
+    if (!response) {
+      return new Response(JSON.stringify({ error: "Smart nudges are busy right now. Please try again in a minute." }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     if (!response.ok) {
       const status = response.status;
       if (status === 429 || status === 503) return new Response(JSON.stringify({ error: "Smart nudges are busy right now. Please try again in a minute." }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -158,7 +173,6 @@ Return JSON array with exactly 5 nudges.`;
       throw new Error("AI request failed");
     }
 
-    const aiData = await response.json();
     const toolCall = aiData.choices?.[0]?.message?.tool_calls?.[0];
     let nudges = [];
     if (toolCall) {

@@ -33,6 +33,9 @@ const typeIcons: Record<string, any> = {
   reward: PiggyBank,
 };
 
+/** Longest wait for the AI; the server itself gives up at about 57 s. Then the ready-made tips show. */
+const AI_WAIT_MS = 65_000;
+
 export default function SmartNudges() {
   useLanguage();
   const [nudges, setNudges] = useState<Nudge[]>([]);
@@ -46,7 +49,7 @@ export default function SmartNudges() {
     if (!user) return;
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke('smart-nudges');
+      const { data, error } = await supabase.functions.invoke('smart-nudges', { timeout: AI_WAIT_MS });
       if (error) throw error;
       if (data?.nudges) {
         setNudges(data.nudges);
@@ -70,7 +73,7 @@ export default function SmartNudges() {
     if (!user || nudges.length === 0) return;
     setSaving(true);
     try {
-      const { data, error } = await supabase.functions.invoke('smart-nudges', { body: { persist: true } });
+      const { data, error } = await supabase.functions.invoke('smart-nudges', { body: { persist: true }, timeout: AI_WAIT_MS });
       if (error) throw error;
       if (data?.nudges) setNudges(data.nudges);
       qc.invalidateQueries({ queryKey: ['notifications'] });

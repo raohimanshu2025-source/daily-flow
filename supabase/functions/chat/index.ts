@@ -81,18 +81,34 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Busy (503) or rate-limited (429) providers are common on free tiers:
     // retry the main model once, then try a lighter fallback model.
+    // Each try has its own time limit for the answer to START (about 47 s in total), so nobody
+    // waits forever; the app itself gives up when a started answer goes silent (ChatBot.tsx).
     const attempts = [primary, primary, fallback];
+    const startLimitMs = [20_000, 15_000, 10_000];
     let response: Response | null = null;
+    let timedOut = false;
     for (let i = 0; i < attempts.length; i++) {
-      response = await fetch(`${baseUrl}/chat/completions`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: attempts[i],
-          messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
-          stream: true,
-        }),
-      });
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), startLimitMs[i]);
+      try {
+        response = await fetch(`${baseUrl}/chat/completions`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: attempts[i],
+            messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
+            stream: true,
+          }),
+          signal: ctrl.signal,
+        });
+      } catch (e) {
+        console.error("chat AI timeout/network:", attempts[i], String(e));
+        response = null; timedOut = true;
+        continue;
+      } finally {
+        clearTimeout(timer); // the answer has started: let it stream
+      }
+      timedOut = false;
       if (response.ok || ![429, 500, 503].includes(response.status) || i === attempts.length - 1) break;
       console.warn(`AI provider busy (${response.status}) on ${attempts[i]}; retrying`);
       await response.body?.cancel();
@@ -102,7 +118,7 @@ const handler = async (req: Request): Promise<Response> => {
     if (!response || !response.ok) {
       const status = response?.status ?? 0;
       console.error("AI provider error:", status, response ? await response.text() : "no response");
-      if (status === 429 || status === 503) {
+      if (timedOut || status === 429 || status === 503) {
         return json({ error: "The assistant is busy right now. Please try again in a minute." }, 503);
       }
       return json({ error: "AI service unavailable" }, 502);

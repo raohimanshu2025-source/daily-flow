@@ -34,6 +34,10 @@ export default function ChatBotPage() {
     setIsLoading(true);
 
     let assistantSoFar = "";
+    // Never leave the user on the "typing" dots: give up if the answer has not started in
+    // 55 s (the server gives up at about 47 s), or if it goes silent for 30 s half-way.
+    const ctrl = new AbortController();
+    let timer = setTimeout(() => ctrl.abort(), 55_000);
     try {
       // Send the signed-in user's token so the server can confirm who is asking
       // (the public key alone would let anyone on the internet use the AI).
@@ -51,11 +55,12 @@ export default function ChatBotPage() {
           Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({ messages: newMessages }),
+        signal: ctrl.signal,
       });
 
       if (!resp.ok) {
         const err = await resp.json().catch(() => ({ error: "Request failed" }));
-        toast.error(err.error || t("chat.err.generic"));
+        toast.error(resp.status === 503 ? t("voice.busy") : err.error || t("chat.err.generic"));
         setIsLoading(false);
         return;
       }
@@ -78,6 +83,8 @@ export default function ChatBotPage() {
       };
 
       while (true) {
+        clearTimeout(timer);
+        timer = setTimeout(() => ctrl.abort(), 30_000);
         const { done, value } = await reader.read();
         if (done) break;
         textBuffer += decoder.decode(value, { stream: true });
@@ -103,7 +110,9 @@ export default function ChatBotPage() {
       }
     } catch (e) {
       console.error(e);
-      toast.error(t("chat.err.noResponse"));
+      toast.error(t(ctrl.signal.aborted ? "voice.busy" : "chat.err.noResponse"));
+    } finally {
+      clearTimeout(timer);
     }
     setIsLoading(false);
   };
