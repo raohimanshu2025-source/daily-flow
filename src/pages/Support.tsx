@@ -11,6 +11,8 @@ import { useLanguage } from "@/hooks/use-language";
 
 // `value` is what is stored in the database (keep in English); `key` is only for the displayed label.
 const categoryOptions = [
+  { value: "App problem", key: "app" },
+  { value: "Income / expense record", key: "record" },
   { value: "Loan / repayment", key: "loan" },
   { value: "KYC & documents", key: "kyc" },
   { value: "Auto-debit / UPI mandate", key: "autodebit" },
@@ -18,7 +20,9 @@ const categoryOptions = [
   { value: "Data privacy (DPDP)", key: "privacy" },
   { value: "Other", key: "other" },
 ];
-const categories = categoryOptions.map((c) => c.value);
+// Loan and auto-debit complaints are offered only while lending is on; older tickets still show their label.
+const LENDING_ONLY = ["loan", "autodebit"];
+const categories = categoryOptions.filter((c) => FEATURES.lending || !LENDING_ONLY.includes(c.key)).map((c) => c.value);
 
 const categoryLabel = (value: string) => {
   const opt = categoryOptions.find((c) => c.value === value);
@@ -124,7 +128,7 @@ export default function Support() {
             onChange={(e) => setDescription(e.target.value)}
             maxLength={2000}
             rows={4}
-            placeholder={t("sup.descPh")}
+            placeholder={t(FEATURES.lending ? "sup.descPh" : "sup.descPhSimple")}
             className="w-full px-3 py-3 rounded-xl bg-muted text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/40 resize-none"
           />
           <button
