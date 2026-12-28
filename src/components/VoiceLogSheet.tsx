@@ -57,7 +57,7 @@ const imageToJpegBase64 = (file: File) =>
   });
 
 /** Bottom sheet: speak (or type) one money entry, review the draft, tap Save. */
-export default function VoiceLogSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export default function VoiceLogSheet({ open, onClose, autoStart = false }: { open: boolean; onClose: () => void; autoStart?: boolean }) {
   useCloseOnBack(open, onClose);
   const [stage, setStage] = useState<"idle" | "recording" | "thinking" | "review">("idle");
   const [typing, setTyping] = useState(false);
@@ -83,7 +83,7 @@ export default function VoiceLogSheet({ open, onClose }: { open: boolean; onClos
     setStage("idle"); setDraft(null); setText(""); setSeconds(0); setTyping(!canRecord); setFromPhoto(false);
   };
 
-  useEffect(() => { if (open) reset(); return () => { clearTimer(); stopTracks(); }; }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open) { reset(); if (autoStart && canRecord) void startRecording(); } return () => { clearTimer(); stopTracks(); }; }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const send = async (payload: { audio?: string; mimeType?: string; text?: string; image?: string }) => {
     setStage("thinking");

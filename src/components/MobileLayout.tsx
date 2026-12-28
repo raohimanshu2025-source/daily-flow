@@ -6,6 +6,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Home, TrendingUp, PiggyBank, LayoutGrid, BarChart3 } from "lucide-react";
 import { t } from "@/lib/i18n";
+import MicButton from "@/components/MicButton";
 import LoadProblem from "@/components/LoadProblem";
 import { useLanguage } from "@/hooks/use-language";
 
@@ -28,7 +29,7 @@ export default function MobileLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background flex flex-col max-w-md mx-auto relative">
       <motion.div
-        className="flex-1 overflow-y-auto pb-24"
+        className="flex-1 overflow-y-auto pb-44"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.2 }}
@@ -36,6 +37,8 @@ export default function MobileLayout({ children }: { children: ReactNode }) {
         <LoadProblem />
         {children}
       </motion.div>
+
+      <MicButton />
 
       {/* Bottom Navigation - Bold Floating Style */}
       <div className="fixed bottom-0 left-0 right-0 px-3 pb-2 z-50 safe-bottom">

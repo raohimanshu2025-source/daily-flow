@@ -51,6 +51,9 @@ jobs:
           sed -i "s/versionName \"[^\"]*\"/versionName \"1.0.${GITHUB_RUN_NUMBER}\"/" android/app/build.gradle
           # RozanaPay icon and splash (R + rupee mark), replacing Capacitor's defaults
           cp -r native-res/android/res/. android/app/src/main/res/
+          # Floating mic (off until the person turns it on): Java code + manifest entries
+          cp -r native-res/android/java/. android/app/src/main/java/
+          python3 native-res/android/patch_manifest.py $M
           npx cap sync android
 
       - name: Build debug APK (for testing on a phone)

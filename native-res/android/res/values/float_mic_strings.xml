@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="floating_mic_channel">Floating mic</string>
+    <string name="floating_mic_title">RozanaPay mic is on</string>
+    <string name="floating_mic_text">Tap to speak your income or spending</string>
+    <string name="floating_mic_off">Turn off</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="floating_mic_channel">तैरता माइक</string>
+    <string name="floating_mic_title">RozanaPay माइक चालू है</string>
+    <string name="floating_mic_text">कमाई या खर्च बोलने के लिए दबाएं</string>
+    <string name="floating_mic_off">बंद करें</string>
+</resources>

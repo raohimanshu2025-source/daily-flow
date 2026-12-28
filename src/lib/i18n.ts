@@ -343,6 +343,13 @@ const translations = {
   'delete.failed': { en: 'Could not delete your account. Please try again or contact support.', hi: 'खाता नहीं हटाया जा सका। फिर से कोशिश करें या सहायता से संपर्क करें।' },
 
   // Voice logging
+  'mic.label': { en: 'Speak', hi: 'बोलें' },
+  'mic.floatTitle': { en: 'Keep the mic on your screen', hi: 'माइक को हमेशा स्क्रीन पर रखें' },
+  'mic.floatBody': { en: 'It stays on top of other apps. Tap it and speak. Stop your vehicle first.', hi: 'दूसरे ऐप के ऊपर भी दिखेगा। दबाएं और बोलें। गाड़ी रोककर ही इस्तेमाल करें।' },
+  'mic.floatHow': { en: 'Your phone will ask once: turn RozanaPay on there, then come back.', hi: 'फ़ोन एक बार पूछेगा: वहाँ RozanaPay चालू करें, फिर वापस आएं।' },
+  'mic.floatSetting': { en: 'Floating mic', hi: 'स्क्रीन पर तैरता माइक' },
+  'mic.floatOnToast': { en: 'Mic is on. Leave the app to see it.', hi: 'माइक चालू है। ऐप से बाहर जाकर देखें।' },
+  'mic.floatFailed': { en: 'The floating mic could not start on this phone.', hi: 'इस फ़ोन में तैरता माइक चालू नहीं हो पाया।' },
   'voice.cta': { en: 'Speak to log income or spending', hi: 'बोलकर कमाई या खर्च लिखें' },
   'voice.ctaHint': { en: 'Speak, type, or add a payout screenshot', hi: 'बोलें, लिखें या पेमेंट का स्क्रीनशॉट डालें' },
   'voice.title': { en: 'Speak to log', hi: 'बोलकर लिखें' },
