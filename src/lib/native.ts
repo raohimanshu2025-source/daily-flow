@@ -6,6 +6,7 @@ import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { Preferences } from '@capacitor/preferences';
 import { closeTopPopup } from './back-stack';
 import { Browser } from '@capacitor/browser';
+import { isSpeakUrl, requestSpeak } from './speak';
 import { supabase } from '@/integrations/supabase/client';
 
 export const isNative = () => Capacitor.isNativePlatform();
@@ -20,6 +21,11 @@ export async function initNative() {
   } catch {}
   try {
     await SplashScreen.hide({ fadeOutDuration: 300 });
+  } catch {}
+
+  // The floating mic opened the app (see src/lib/speak.ts).
+  try {
+    App.addListener('appUrlOpen', ({ url }) => { if (isSpeakUrl(url)) requestSpeak(); });
   } catch {}
 
   // Android hardware back button: close an open popup first; on Home (or the

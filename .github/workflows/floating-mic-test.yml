@@ -1,0 +1,58 @@
+name: Floating mic test (temporary)
+on:
+  push:
+    branches: [floating-mic-test]
+permissions:
+  contents: read
+jobs:
+  emu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci --no-audit --no-fund && npm run build
+      - name: Build
+        run: |
+          python3 - <<'P'
+          import re,subprocess,textwrap
+          y=open('.github/workflows/android.yml').read()
+          b=y.split('- name: Create Android project\n        run: |\n')[1].split('\n      - name:')[0]
+          open('/tmp/mk.sh','w').write('set -e\n'+textwrap.dedent(b))
+          P
+          bash /tmp/mk.sh
+          cd android && ./gradlew assembleDebug --no-daemon -q
+          grep -n "FloatingMic\|SPECIAL_USE\|SYSTEM_ALERT" app/src/main/AndroidManifest.xml
+      - name: Emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator
+          IMG="system-images;android-34;google_apis;x86_64"
+          (yes || true) | sdkmanager --install emulator platform-tools "$IMG" >/dev/null
+          echo no | avdmanager create avd -n t -k "$IMG" -d pixel_5 --force
+          nohup emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot >/tmp/emu.log 2>&1 &
+          adb wait-for-device; for i in $(seq 90); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
+          sleep 15; mkdir -p shots; P=in.rozanapay.app
+          shot(){ adb exec-out screencap -p > shots/$1.png; }
+          adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+          adb shell pm grant $P android.permission.POST_NOTIFICATIONS
+          echo "== A: switched off: no service"; adb shell am start -W -n $P/.MainActivity | tail -2; sleep 12; adb shell dumpsys activity services $P | grep -c FloatingMicService || true
+          echo "== B: on, but no permission"; adb shell am force-stop $P
+          adb shell "run-as $P mkdir -p shared_prefs"; adb shell "run-as $P sh -c 'echo \"<map><boolean name=\\\"on\\\" value=\\\"true\\\" /></map>\" > shared_prefs/floating_mic.xml'"; adb shell run-as $P cat shared_prefs/floating_mic.xml
+          adb shell am start -W -n $P/.MainActivity | tail -1; sleep 6; adb shell dumpsys activity services $P | grep -c FloatingMicService || true
+          echo "== C: permission given"; adb shell am force-stop $P; adb shell appops set $P SYSTEM_ALERT_WINDOW allow
+          adb shell am start -W -n $P/.MainActivity | tail -1; sleep 8; shot 1_app_open; adb shell dumpsys activity services $P | grep -E "ServiceRecord|isForeground|types=" | head
+          adb shell input keyevent HOME; sleep 3; shot 2_home; adb shell dumpsys window windows | grep -A12 "$P" | grep -E "Window #|ty=|frame=" | head -8
+          adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 4; shot 3_other_app
+          echo "== D: drag"; W=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | cut -dx -f1); H=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | cut -dx -f2); X=$((W-80)); Y=$((H/3+80))
+          adb shell input swipe $X $Y 250 $((H*2/3)) 800; sleep 2; shot 4_dragged; adb shell run-as $P cat shared_prefs/floating_mic.xml
+          echo "== E: tap opens the app"; adb logcat -c; NY=$(adb shell run-as $P cat shared_prefs/floating_mic.xml | grep 'name="y"' | grep -o 'value="[0-9]*"' | grep -o '[0-9]*'); adb shell input tap 80 $((NY+80)); sleep 6; shot 5_tapped; adb shell dumpsys activity activities | grep -m1 topResumedActivity; adb logcat -d | grep -iE "appUrlOpen|speak" | head -5
+          echo "== F: notification"; adb shell input keyevent HOME; sleep 2; adb shell cmd statusbar expand-notifications; sleep 3; shot 6_notification; adb shell cmd statusbar collapse
+          echo "== G: crashes"; adb logcat -d -b crash | grep -A8 "$P" | head -30; adb logcat -d | grep "FloatingMic" | head
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: shots }

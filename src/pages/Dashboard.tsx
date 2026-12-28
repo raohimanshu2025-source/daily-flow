@@ -18,6 +18,7 @@ import { t } from "@/lib/i18n";
 import { useLanguage } from "@/hooks/use-language";
 import { useTheme } from "@/hooks/use-theme";
 import logo from "@/assets/rozanapay-logo.png";
+import FloatingMicCard from "@/components/FloatingMicCard";
 import ReminderCard from "@/components/ReminderCard";
 import StreakCard from "@/components/StreakCard";
 import EShramCard from "@/components/EShramCard";
@@ -208,6 +209,7 @@ export default function Dashboard() {
           </div>
           <ChevronRight className="h-4 w-4 text-muted-foreground ml-auto shrink-0" />
         </motion.button>
+        <FloatingMicCard variant="tip" />
         <VoiceLogSheet open={voiceOpen} onClose={() => setVoiceOpen(false)} />
 
         {/* Ask about my money (answers added up from the person's own entries) */}
