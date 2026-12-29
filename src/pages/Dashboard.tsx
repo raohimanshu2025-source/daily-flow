@@ -115,13 +115,13 @@ export default function Dashboard() {
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <button onClick={toggleLang} className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center hover:bg-primary/10 transition-colors">
+            <button onClick={toggleLang} aria-label={t("a11y.lang")} className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center hover:bg-primary/10 transition-colors">
               <span className="text-xs font-extrabold text-foreground">{lang === 'en' ? 'हि' : 'En'}</span>
             </button>
-            <button onClick={toggleTheme} className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center hover:bg-primary/10 transition-colors">
+            <button onClick={toggleTheme} aria-label={t("a11y.theme")} className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center hover:bg-primary/10 transition-colors">
               {theme === 'light' ? <Moon className="h-4 w-4 text-muted-foreground" /> : <Sun className="h-4 w-4 text-accent" />}
             </button>
-            <button onClick={() => navigate('/notifications')} className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center relative hover:bg-primary/10 transition-colors">
+            <button onClick={() => navigate('/notifications')} aria-label={t("a11y.notifications")} className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center relative hover:bg-primary/10 transition-colors">
               <Bell className="h-4 w-4 text-muted-foreground" />
               {unreadNotifs > 0 && (
                 <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -top-0.5 -right-0.5 w-4.5 h-4.5 rounded-full bg-secondary flex items-center justify-center border-2 border-background">
@@ -129,7 +129,7 @@ export default function Dashboard() {
                 </motion.div>
               )}
             </button>
-            <button onClick={signOut} className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center hover:bg-destructive/10 transition-colors">
+            <button onClick={signOut} aria-label={t("acc.signOut")} className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center hover:bg-destructive/10 transition-colors">
               <LogOut className="h-4 w-4 text-muted-foreground" />
             </button>
           </div>
