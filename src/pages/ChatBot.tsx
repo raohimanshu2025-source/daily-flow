@@ -161,7 +161,7 @@ export default function ChatBotPage() {
           <div ref={bottomRef} />
         </div>
 
-        <div className="px-5 py-2 flex gap-2 overflow-x-auto no-scrollbar">
+        <div className="px-5 py-2 flex gap-2 overflow-x-auto no-scrollbar md:flex-wrap">
           {quickReplies.map((qr) => (
             <button key={qr} onClick={() => sendMessage(qr)} disabled={isLoading}
               className="shrink-0 px-3 py-1.5 rounded-full bg-secondary/10 text-secondary text-xs font-semibold disabled:opacity-50">

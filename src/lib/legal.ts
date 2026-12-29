@@ -83,9 +83,9 @@ const privacyEn = (): LegalDoc => ({
     {
       heading: "6. Your rights",
       body: [
-        "See your data: download everything we hold about you from Financial Identity → Download my data.",
+        "See your data: download everything we hold about you from My account → Download my data.",
         "Correct your data: edit your profile at any time.",
-        "Delete your data: use Financial Identity → Delete my account. You must repay any loan first.",
+        "Delete your data: open My account. \"Delete all my records\" removes your money records and keeps the account; \"Delete my account\" removes everything. You must repay any loan before deleting the account.",
         "Withdraw consent: you can stop using the app and delete your account at any time.",
         "Nominate someone: you may name a person to use these rights for you if you die or cannot act. Contact us through Support.",
         "Complain: raise a ticket in Help & Grievance. If you are not satisfied, you can complain to the Data Protection Board of India.",
@@ -168,9 +168,9 @@ const privacyHi = (): LegalDoc => ({
     {
       heading: "6. आपके अधिकार",
       body: [
-        "अपनी जानकारी देखें: वित्तीय पहचान → मेरा डेटा डाउनलोड करें से सब कुछ डाउनलोड करें।",
+        "अपनी जानकारी देखें: मेरा खाता → मेरा डेटा डाउनलोड करें से सब कुछ डाउनलोड करें।",
         "जानकारी सुधारें: अपनी प्रोफ़ाइल कभी भी बदलें।",
-        "जानकारी हटाएँ: वित्तीय पहचान → मेरा खाता हटाएँ का उपयोग करें। पहले कोई भी बकाया लोन चुकाना होगा।",
+        "जानकारी हटाएँ: \"मेरा खाता\" खोलें। \"मेरा सारा हिसाब मिटाएँ\" से सिर्फ़ हिसाब मिटता है और खाता बना रहता है; \"मेरा खाता हटाएँ\" से सब कुछ हटता है। पहले कोई भी बकाया लोन चुकाना होगा।",
         "अनुमति वापस लें: आप कभी भी ऐप का उपयोग बंद करके खाता हटा सकते हैं।",
         "किसी को नामित करें: आपकी मृत्यु या असमर्थता की स्थिति में आपके अधिकारों का उपयोग करने के लिए आप किसी व्यक्ति को नामित कर सकते हैं। मदद और शिकायत के ज़रिए संपर्क करें।",
         "शिकायत करें: मदद और शिकायत में टिकट बनाएँ। संतुष्ट न हों तो आप भारत के डेटा संरक्षण बोर्ड से शिकायत कर सकते हैं।",
@@ -248,7 +248,7 @@ const termsEn = (): LegalDoc => ({
     {
       heading: "8. Closing your account",
       body: [
-        "You can delete your account at any time from Financial Identity → Delete my account, after repaying any loan. See the Privacy Policy for what is deleted and what the law requires us to keep.",
+        "You can delete your account at any time from My account → Delete my account, after repaying any loan. See the Privacy Policy for what is deleted and what the law requires us to keep.",
       ],
     },
     {
@@ -319,7 +319,7 @@ const termsHi = (): LegalDoc => ({
     {
       heading: "8. खाता बंद करना",
       body: [
-        "बकाया लोन चुकाने के बाद आप कभी भी वित्तीय पहचान → मेरा खाता हटाएँ से अपना खाता हटा सकते हैं। क्या हटाया जाता है और कानून के अनुसार क्या रखना ज़रूरी है, यह गोपनीयता नीति में देखें।",
+        "बकाया लोन चुकाने के बाद आप कभी भी मेरा खाता → मेरा खाता हटाएँ से अपना खाता हटा सकते हैं। क्या हटाया जाता है और कानून के अनुसार क्या रखना ज़रूरी है, यह गोपनीयता नीति में देखें।",
       ],
     },
     {
@@ -347,8 +347,9 @@ const deleteEn = (): LegalDoc => ({
     {
       heading: "1. In the app (fastest)",
       body: [
-        "Sign in, open Services → RozanaPay Score (the Financial Identity screen), and tap \"Delete my account\".",
+        "Sign in, tap the round letter at the top of the home screen (or Services → My account), and tap \"Delete my account\".",
         "Your account is deleted straight away.",
+        "If you only want to start fresh, choose \"Delete all my records\" there: your income, spending, savings goals and Trash are removed and your account stays.",
       ],
     },
     {
@@ -382,8 +383,9 @@ const deleteHi = (): LegalDoc => ({
     {
       heading: "1. ऐप में (सबसे जल्दी)",
       body: [
-        "साइन इन करें, सेवाएं → RozanaPay स्कोर (पैसों की पहचान) खोलें और \"मेरा खाता हटाएँ\" दबाएँ।",
+        "साइन इन करें, होम स्क्रीन पर सबसे ऊपर अपने नाम का अक्षर दबाएँ (या सेवाएं → मेरा खाता) और \"मेरा खाता हटाएँ\" दबाएँ।",
         "आपका खाता तुरंत हट जाता है।",
+        "अगर सिर्फ़ नए सिरे से शुरू करना है, तो वहीं \"मेरा सारा हिसाब मिटाएँ\" चुनें: कमाई, खर्च, बचत के लक्ष्य और कचरा मिट जाएगा, खाता बना रहेगा।",
       ],
     },
     {

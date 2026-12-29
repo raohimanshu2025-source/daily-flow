@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ChevronDown, Share2 } from "lucide-react";
 import { track } from "@/lib/track";
 import MobileLayout from "@/components/MobileLayout";
-import { QrCode, ShoppingBag, Coins, Shield, Gift, Smartphone, MessageCircle, Users, Award, Brain, Receipt, LifeBuoy, Landmark, Wallet, GraduationCap } from "lucide-react";
+import { QrCode, ShoppingBag, Coins, Shield, Gift, Smartphone, MessageCircle, Users, Award, Brain, Receipt, LifeBuoy, Landmark, Wallet, GraduationCap, UserRound } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/hooks/use-language";
 
@@ -20,6 +20,7 @@ const services: Service[] = [
   { icon: Brain, label: "svc.nudges", desc: "svc.nudgesDesc", path: "/smart-nudges", color: "bg-primary/10 text-primary" },
   { icon: MessageCircle, label: "svc.chat", desc: "svc.chatDesc", path: "/chatbot", color: "bg-info/10 text-info" },
   { icon: LifeBuoy, label: "svc.support", desc: "svc.supportDesc", path: "/support", color: "bg-info/10 text-info" },
+  { icon: UserRound, label: "acc.title", desc: "acc.desc", path: "/account", color: "bg-secondary/10 text-secondary" },
   { icon: QrCode, label: "soon.upiQr.name", desc: "svc.upiDesc", path: "/upi-qr", color: "bg-primary/10 text-primary", live: LIVE_SERVICES.upiQr },
   { icon: ShoppingBag, label: "soon.bnpl.name", desc: "svc.bnplDesc", path: "/bnpl", color: "bg-warning/10 text-warning", live: LIVE_SERVICES.bnpl },
   { icon: Coins, label: "soon.gold.name", desc: "svc.goldDesc", path: "/gold", color: "bg-accent/10 text-accent", live: LIVE_SERVICES.gold },

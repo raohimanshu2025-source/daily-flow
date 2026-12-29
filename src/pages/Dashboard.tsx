@@ -99,14 +99,16 @@ export default function Dashboard() {
         {/* Header */}
         <motion.div variants={fadeUp} className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-3">
-            <motion.div
-              className="w-12 h-12 rounded-2xl gradient-hero flex items-center justify-center shadow-glow"
+            <motion.button
+              onClick={() => navigate("/account")}
+              aria-label={t("acc.title")}
+              className="w-12 h-12 shrink-0 rounded-2xl gradient-hero flex items-center justify-center shadow-glow"
               whileTap={{ scale: 0.9 }}
             >
               <span className="text-white font-black text-base">
                 {profile?.name?.charAt(0) || "R"}
               </span>
-            </motion.div>
+            </motion.button>
             <div>
               <p className="text-xs text-muted-foreground font-medium">{greeting()} 👋</p>
               <p className="font-black text-foreground text-lg">{profile ? (profile.name || "User") : <span className="inline-block h-5 w-24 rounded-md bg-muted animate-pulse align-middle" aria-label="…" />}</p>
@@ -386,7 +388,8 @@ export default function Dashboard() {
               {t('common.seeAll')} <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
-          <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+          {/* All five fit in one row: a sideways row cannot be scrolled with a mouse */}
+          <div className="grid grid-cols-5 gap-2">
             {[
               { icon: Wallet, label: t('sts.service'), path: "/safe-to-spend", bg: "gradient-success", emoji: "💵" },
               { icon: Landmark, label: t('ben.service'), path: "/benefits", bg: "gradient-accent", emoji: "🏛️" },
@@ -397,17 +400,17 @@ export default function Dashboard() {
               <motion.button
                 key={s.path}
                 onClick={() => navigate(s.path)}
-                className="flex flex-col items-center gap-1.5 shrink-0"
+                className="flex flex-col items-center gap-1.5 min-w-0"
                 whileTap={{ scale: 0.85 }}
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.2 + i * 0.06 }}
               >
-                <div className={`w-14 h-14 rounded-2xl ${s.bg} flex items-center justify-center shadow-card relative`}>
+                <div className={`w-full max-w-14 aspect-square rounded-2xl ${s.bg} flex items-center justify-center shadow-card relative`}>
                   <s.icon className="h-6 w-6 text-white" />
                   <span className="absolute -top-1 -right-1 text-xs">{s.emoji}</span>
                 </div>
-                <span className="text-xs font-bold text-foreground whitespace-nowrap">{s.label}</span>
+                <span className="text-[11px] leading-tight font-bold text-foreground text-center">{s.label}</span>
               </motion.button>
             ))}
           </div>
